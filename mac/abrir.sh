@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lo que hace Atlas.app al abrirla: arrancar Docker, ofrecer actualizar si hay versión nueva,
-# arrancar Atlas y abrirlo en el navegador. Sin terminal: avisa con notificaciones y diálogos.
+# Lo que hace Atlas.app al abrirla: arrancar Docker, arrancar Atlas y abrirlo en el navegador.
+# No toca git: para actualizar, ./actualizar.sh. Sin terminal: avisa con notificaciones y diálogos.
 # Log: ~/Library/Logs/Atlas.log
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -13,17 +13,8 @@ echo; echo "=== $(date '+%F %T') ==="
 PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.rd/bin:/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"
 for d in /opt/homebrew/opt/postgresql@*/bin /Library/PostgreSQL/*/bin; do [[ -d "$d" ]] && PATH="$PATH:$d"; done
 export PATH
-# Que git no se quede esperando una contraseña que nadie va a escribir
-export GIT_TERMINAL_PROMPT=0
 
 notify() { osascript -e "display notification \"$1\" with title \"Atlas\""; }
-ask() {  # ask "mensaje" "botón no" "botón sí" -> 0 si pulsa el botón sí
-  local r
-  r=$(osascript -e 'tell me to activate' \
-    -e "display dialog \"$1\" with title \"Atlas\" buttons {\"$2\", \"$3\"} default button \"$3\"" \
-    -e 'button returned of result' 2>/dev/null)
-  [[ "$r" == "$3" ]]
-}
 die() {
   echo "ERROR: $1"
   local r
@@ -47,19 +38,7 @@ if ! docker info >/dev/null 2>&1; then
   docker info >/dev/null 2>&1 || die "Docker no ha arrancado en 3 minutos. Ábrelo a mano y vuelve a abrir Atlas."
 fi
 
-# 2. ¿Versión nueva? Si no hay internet o falla, se sigue con la que hay
-if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 fetch --quiet; then
-  nuevos=$(git rev-list --count 'HEAD..@{u}')
-  if (( nuevos > 0 )) && ask "Hay una versión nueva de Atlas. ¿Actualizar ahora?\n\nTarda unos minutos; antes se hace un backup de tus datos." "Más tarde" "Actualizar"; then
-    notify "Actualizando Atlas… te aviso al terminar"
-    ./actualizar.sh || die "Ha fallado la actualización. Tus datos no se han tocado: hay un backup en la carpeta backups."
-    notify "Atlas actualizado"
-  fi
-else
-  echo "No se ha podido buscar actualizaciones (¿sin internet?): sigo con la versión actual"
-fi
-
-# 3. Arrancar (si las imágenes no existen, compose las construye)
+# 2. Arrancar (si las imágenes no existen, compose las construye)
 if ! curl -sf -o /dev/null "$URL"; then
   notify "Arrancando Atlas…"
   docker compose up -d --wait || die "Docker no ha podido arrancar Atlas. Mira el log para ver el motivo."

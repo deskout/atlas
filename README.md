@@ -19,9 +19,9 @@ gh repo clone deskout/atlas ~/atlas
 cd ~/atlas && ./instalar.sh     # pide usuario/contraseña de Postgres, crea el .env y la BD, arranca y abre el navegador
 ```
 
-El instalador crea **`~/Applications/Atlas.app`** (Launchpad, Spotlight, arrastrable al Dock): al abrirla arranca Docker si hace falta, pregunta si actualizar cuando hay versión nueva en GitHub, arranca Atlas y lo abre en el navegador. Su log está en `~/Library/Logs/Atlas.log`; el código, en `mac/` (si mueves la carpeta de Atlas, vuelve a crearla con `./mac/crear_app.sh`).
+El instalador crea **`~/Applications/Atlas.app`** (Launchpad, Spotlight, arrastrable al Dock): al abrirla arranca Docker si hace falta, arranca Atlas y lo abre en el navegador. No consulta git: las actualizaciones son siempre a mano. Su log está en `~/Library/Logs/Atlas.log`; el código, en `mac/` (si mueves la carpeta de Atlas, vuelve a crearla con `./mac/crear_app.sh`).
 
-Para actualizar a mano: `./actualizar.sh` (hace backup de las BD, `git pull` y reconstruye). Los datos no viajan por git: para llevarlos de un Mac a otro, **Exportar/Importar** espacio.
+Para actualizar: `./actualizar.sh` (hace backup de las BD, `git pull` y reconstruye). Los datos no viajan por git: para llevarlos de un Mac a otro, **Exportar/Importar** espacio.
 
 ## Arrancar con Docker (uso normal)
 

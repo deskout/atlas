@@ -1,0 +1,79 @@
+<div class="dialog-overlay" (click)="closed.emit()">
+  <form class="dialog-box dialog-wide form" role="dialog" aria-modal="true"
+    (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+    <div class="form-head">
+      <h2 class="dialog-title">{{ item() ? 'Editar 1:1' : 'Nuevo 1:1' }}</h2>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="closed.emit()">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="o-person">Persona</label>
+        <select id="o-person" class="input" name="person" required
+          [ngModel]="person()" (ngModelChange)="person.set($event); loadPrevious()">
+          <option [ngValue]="null" disabled>Elige…</option>
+          @for (p of people(); track p.id) {
+            <option [ngValue]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="o-day">Fecha</label>
+        <input id="o-day" class="input" type="date" name="day" required
+          [ngModel]="day()" (ngModelChange)="day.set($event); loadPrevious()" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Ánimo <span class="optional">(opcional)</span></label>
+      <div class="segmented">
+        @for (m of moods; track m.value) {
+          <button type="button" [class.active]="mood() === m.value" [title]="m.label"
+            (click)="mood.set(mood() === m.value ? null : m.value)">
+            {{ m.emoji }} {{ m.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (previous() !== undefined) {
+      <div class="card previous">
+        @if (previous(); as prev) {
+          <span class="faint">Acuerdos del 1:1 del {{ fmtDate(prev.day) }}</span>
+          <p>{{ prev.agreements || '(sin acuerdos registrados)' }}</p>
+        } @else {
+          <span class="faint">Es el primer 1:1 con esta persona.</span>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label for="o-topics">Temas</label>
+      <textarea id="o-topics" class="input" name="topics" rows="4"
+        placeholder="Proyectos, bloqueos, carrera, feedback…"
+        [ngModel]="topics()" (ngModelChange)="topics.set($event)"></textarea>
+    </div>
+    <div class="field">
+      <label for="o-agreements">Acuerdos</label>
+      <textarea id="o-agreements" class="input" name="agreements" rows="3"
+        placeholder="Próximos pasos, uno por línea"
+        [ngModel]="agreements()" (ngModelChange)="agreements.set($event)"></textarea>
+    </div>
+    <div class="field">
+      <label for="o-private">Notas privadas <span class="optional">(solo para ti)</span></label>
+      <textarea id="o-private" class="input" name="privateNotes" rows="2"
+        [ngModel]="privateNotes()" (ngModelChange)="privateNotes.set($event)"></textarea>
+    </div>
+
+    @if (error()) {
+      <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancelar</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!person() || !day() || submitting()">Guardar</button>
+    </div>
+  </form>
+</div>

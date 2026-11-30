@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.team.knowledge.mapper.LearningGoalMapper">
+
+    <resultMap id="goalResultMap" type="dev.deskout.atlas.team.knowledge.model.LearningGoal" autoMapping="true">
+        <id property="id" column="goal_id" />
+    </resultMap>
+
+    <sql id="selectGoal">
+        SELECT g.goal_id, g.person_id, p.name AS person_name, g.skill_id, s.name AS skill_name,
+               g.mentor_id, m.name AS mentor_name, g.target_level, g.status, g.due_date, g.notes,
+               coalesce(ps.level, 0) AS current_level, g.created_at, g.updated_at
+        FROM team.learning_goals g
+        JOIN team.people p ON p.person_id = g.person_id
+        JOIN team.skills s ON s.skill_id = g.skill_id
+        LEFT JOIN team.people m ON m.person_id = g.mentor_id
+        LEFT JOIN team.person_skills ps ON ps.person_id = g.person_id AND ps.skill_id = g.skill_id
+    </sql>
+
+    <select id="findAll" resultMap="goalResultMap">
+        <include refid="selectGoal" />
+        <where>
+            <choose>
+                <when test="status == 'ACTIVE'">g.status IN ('INTERESTED', 'IN_PROGRESS') AND p.active</when>
+                <when test="status != null">g.status = #{status}</when>
+            </choose>
+        </where>
+        ORDER BY CASE g.status WHEN 'IN_PROGRESS' THEN 0 WHEN 'INTERESTED' THEN 1 WHEN 'DONE' THEN 2 ELSE 3 END,
+                 g.due_date NULLS LAST, g.created_at DESC
+    </select>
+
+    <select id="findById" resultMap="goalResultMap">
+        <include refid="selectGoal" />
+        WHERE g.goal_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="goal_id">
+        INSERT INTO team.learning_goals (person_id, skill_id, mentor_id, target_level, status, due_date, notes)
+        VALUES (#{personId}, #{skillId}, #{mentorId}, #{targetLevel}, #{status}, #{dueDate}, #{notes})
+    </insert>
+
+    <update id="update">
+        UPDATE team.learning_goals SET
+            person_id = #{personId},
+            skill_id = #{skillId},
+            mentor_id = #{mentorId},
+            target_level = #{targetLevel},
+            status = #{status},
+            due_date = #{dueDate},
+            notes = #{notes},
+            updated_at = now()
+        WHERE goal_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM team.learning_goals WHERE goal_id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,74 @@
+<app-page-header
+  title="Tareas"
+  subtitle="Arrastra las tarjetas entre columnas para cambiar su estado."
+  icon="kanban"
+  color="var(--section-tareas)"
+>
+  <button class="btn btn-primary" type="button" (click)="form.set({ task: null, status: 'TODO' })">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva tarea
+  </button>
+</app-page-header>
+
+<div class="toolbar">
+  <select class="input" aria-label="Proyecto" [ngModel]="projectFilter()" (ngModelChange)="projectFilter.set($event); load()">
+    <option [ngValue]="null">Todos los proyectos</option>
+    @for (p of projects(); track p.id) {
+      <option [ngValue]="p.id">{{ p.code }} · {{ p.name }}</option>
+    }
+  </select>
+  <select class="input" aria-label="Persona" [ngModel]="personFilter()" (ngModelChange)="personFilter.set($event); load()">
+    <option [ngValue]="null">Todo el equipo</option>
+    <option [ngValue]="-1">Sin asignar</option>
+    @for (p of people(); track p.id) {
+      <option [ngValue]="p.id">{{ p.name }}</option>
+    }
+  </select>
+  <input class="input" type="search" placeholder="Buscar (texto o API-12)…" [ngModel]="search()" (ngModelChange)="onSearch($event)" />
+  <label class="checkbox">
+    <input type="checkbox" [ngModel]="hideOldDone()" (ngModelChange)="hideOldDone.set($event); load()" />
+    Ocultar hechas hace más de 14 días
+  </label>
+</div>
+
+<div class="board" cdkDropListGroup>
+  @for (col of columns(); track col.status) {
+    <section class="column" cdkDropList [cdkDropListData]="col.status" (cdkDropListDropped)="drop($event)">
+      <header>
+        <h2>{{ statusLabels[col.status] }}</h2>
+        <span class="count">{{ col.tasks.length }}</span>
+        <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Nueva tarea aquí"
+          (click)="form.set({ task: null, status: col.status })">
+          <app-icon name="plus" [size]="15" />
+        </button>
+      </header>
+      @for (t of col.tasks; track t.id) {
+        <article class="task-card" cdkDrag [cdkDragData]="t" [style.--prio]="priorityColors[t.priority]"
+          [class.late]="overdue(t)" (click)="form.set({ task: t, status: t.status })">
+          <div class="task-top">
+            <span class="key">{{ taskKey(t) }}</span>
+            @if (t.priority >= 3) {
+              <span class="prio">{{ priorityLabels[t.priority] }}</span>
+            }
+          </div>
+          <p class="title">{{ t.title }}</p>
+          <div class="meta">
+            <span class="who" [class.nobody]="!t.assigneeName">{{ t.assigneeName ?? 'Sin asignar' }}</span>
+            @if (t.estimateHours) {
+              <span title="Estimación">{{ fmtNumber(t.estimateHours) }} h</span>
+            }
+            @if (t.dueDate) {
+              <span class="due"><app-icon name="calendar" [size]="12" /> {{ shortDate(t.dueDate) }}</span>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">Suelta aquí</p>
+      }
+    </section>
+  }
+</div>
+
+@if (form(); as f) {
+  <app-task-form [task]="f.task" [status]="f.status" [projectId]="projectFilter()"
+    (closed)="form.set(undefined)" (saved)="onSaved()" (deleted)="remove($event)" />
+}

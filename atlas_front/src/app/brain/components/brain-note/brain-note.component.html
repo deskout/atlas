@@ -1,0 +1,233 @@
+@if (note(); as n) {
+  <article class="note">
+    <header class="topbar">
+      <button
+        class="btn btn-ghost btn-sm btn-icon back"
+        type="button"
+        aria-label="Volver a la lista"
+        (click)="back.emit()"
+      >
+        <app-icon name="arrowLeft" [size]="18" />
+      </button>
+
+      <nav class="crumbs" aria-label="Carpeta">
+        @for (crumb of breadcrumbs(); track $index; let last = $last) {
+          <span>{{ crumb }}</span>
+          @if (!last) {
+            <app-icon name="chevronRight" [size]="12" />
+          }
+        }
+      </nav>
+
+      <span [class]="'save-state ' + saveState()">
+        <span class="dot"></span>
+        @switch (saveState()) {
+          @case ('saved') {
+            Guardado<span class="ago"> · {{ editedAgo() }}</span>
+          }
+          @case ('pending') {
+            Sin guardar…
+          }
+          @case ('saving') {
+            Guardando…
+          }
+          @case ('error') {
+            No se ha podido guardar, reintentando…
+          }
+          @case ('conflict') {
+            Cambiada fuera de Atlas
+          }
+        }
+      </span>
+
+      <div class="segmented modes" role="group" aria-label="Modo">
+        <button
+          type="button"
+          title="Editar"
+          [class.active]="effectiveMode() === 'edit'"
+          (click)="setMode('edit')"
+        >
+          <app-icon name="pencil" [size]="15" />
+        </button>
+        <button
+          type="button"
+          title="Leer"
+          [class.active]="effectiveMode() === 'read'"
+          (click)="setMode('read')"
+        >
+          <app-icon name="bookOpen" [size]="15" />
+        </button>
+        @if (isWide()) {
+          <button
+            type="button"
+            title="Editar y leer a la vez"
+            [class.active]="effectiveMode() === 'split'"
+            (click)="setMode('split')"
+          >
+            <app-icon name="columns" [size]="15" />
+          </button>
+        }
+      </div>
+
+      <button
+        class="btn btn-ghost btn-sm btn-icon"
+        type="button"
+        title="Mover a otra carpeta"
+        (click)="openMove()"
+      >
+        <app-icon name="folderInput" [size]="16" />
+      </button>
+      <button
+        class="btn btn-ghost btn-sm btn-icon trash"
+        type="button"
+        title="Borrar"
+        (click)="remove()"
+      >
+        <app-icon name="trash" [size]="16" />
+      </button>
+    </header>
+
+    @if (saveState() === 'conflict') {
+      <div class="conflict" role="alert">
+        <app-icon name="alert" [size]="18" />
+        <p>
+          <b>Esta nota ha cambiado en disco</b> (¿desde Obsidian?) mientras la editabas. Tus últimos
+          cambios no se han guardado.
+        </p>
+        <button class="btn btn-sm" type="button" (click)="reloadFromDisk()">
+          Cargar la de disco
+        </button>
+        <button class="btn btn-sm btn-danger" type="button" (click)="keepMine()">
+          Guardar la mía
+        </button>
+      </div>
+    }
+
+    <input
+      #titleInput
+      class="title-input"
+      maxlength="120"
+      aria-label="Nombre de la nota"
+      [ngModel]="title()"
+      (ngModelChange)="title.set($event)"
+      (blur)="commitTitle()"
+      (keydown.enter)="titleInput.blur()"
+      (keydown.escape)="onTitleEscape()"
+    />
+
+    @if (effectiveMode() !== 'read') {
+      <div class="format-bar" role="toolbar" aria-label="Formato">
+        <button type="button" title="Negrita (Ctrl/Cmd+B)" (click)="insert('bold')">
+          <app-icon name="bold" [size]="16" />
+        </button>
+        <button type="button" title="Cursiva (Ctrl/Cmd+I)" (click)="insert('italic')">
+          <app-icon name="italic" [size]="16" />
+        </button>
+        <button type="button" title="Título" (click)="insert('heading')">
+          <app-icon name="heading" [size]="16" />
+        </button>
+        <span class="sep"></span>
+        <button type="button" title="Lista" (click)="insert('list')">
+          <app-icon name="list" [size]="16" />
+        </button>
+        <button type="button" title="Checklist" (click)="insert('check')">
+          <app-icon name="listChecks" [size]="16" />
+        </button>
+        <button type="button" title="Código" (click)="insert('code')">
+          <app-icon name="hash" [size]="16" />
+        </button>
+        <span class="sep"></span>
+        <span class="table-tool">
+          <button
+            type="button"
+            title="Tabla (Tab salta de celda)"
+            [attr.aria-expanded]="tablePicker()"
+            [class.on]="tablePicker()"
+            (click)="toggleTablePicker()"
+          >
+            <app-icon name="table" [size]="16" />
+          </button>
+          @if (tablePicker()) {
+            <div class="picker-backdrop" (click)="tablePicker.set(false)"></div>
+            <div
+              class="table-picker"
+              role="dialog"
+              aria-label="Tamaño de la tabla"
+              (keydown.escape)="tablePicker.set(false)"
+            >
+              <div class="picker-grid">
+                @for (r of pickerRows; track r) {
+                  @for (c of pickerCols; track c) {
+                    <button
+                      type="button"
+                      class="cell"
+                      [class.header]="r === 1"
+                      [class.on]="r <= tableSize().rows + 1 && c <= tableSize().cols"
+                      [attr.aria-label]="(r - 1 || 1) + ' filas × ' + c + ' columnas'"
+                      (mouseenter)="tableSize.set({ rows: r - 1 || 1, cols: c })"
+                      (focus)="tableSize.set({ rows: r - 1 || 1, cols: c })"
+                      (click)="insertTable(r - 1 || 1, c)"
+                    ></button>
+                  }
+                }
+              </div>
+              <p class="picker-label">
+                {{ tableSize().cols }} {{ tableSize().cols === 1 ? 'columna' : 'columnas' }} ×
+                {{ tableSize().rows }} {{ tableSize().rows === 1 ? 'fila' : 'filas' }}
+                <span>+ cabecera</span>
+              </p>
+            </div>
+          }
+        </span>
+        <button type="button" title="Enlazar otra nota (Ctrl/Cmd+K)" (click)="insert('link')">
+          <app-icon name="link" [size]="16" />
+        </button>
+        <span class="hint">Cmd/Ctrl + clic abre un [[enlace]]</span>
+      </div>
+    }
+
+    <div class="body" [class.split]="effectiveMode() === 'split'">
+      @if (effectiveMode() !== 'read') {
+        <!-- Un editor nuevo por nota: así el deshacer no mezcla notas -->
+        @for (key of [n.path]; track key) {
+          <app-markdown-editor
+            #editor
+            class="pane"
+            [initialContent]="content()"
+            [titles]="store.titles()"
+            (contentChange)="onContentChange($event)"
+            (linkOpen)="openTarget($event)"
+          />
+        }
+      }
+      @if (effectiveMode() !== 'edit') {
+        <app-markdown-view
+          class="pane preview"
+          [content]="content()"
+          [resolve]="resolve()"
+          emptyText="Esta nota está vacía. Pulsa el lápiz para escribir."
+          (openPath)="openPath($event)"
+          (createMissing)="createMissing($event)"
+          (taskToggle)="onTaskToggle($event)"
+        />
+      }
+    </div>
+  </article>
+} @else if (notFound()) {
+  <div class="empty-state">
+    <span class="empty-icon"><app-icon name="search" [size]="24" /></span>
+    <h3>Esta nota no existe</h3>
+    <p>Puede que se haya movido o borrado (también desde Obsidian).</p>
+    <button class="btn btn-sm" type="button" (click)="back.emit()">Volver</button>
+  </div>
+} @else if (loading()) {
+  <div class="loading" aria-busy="true">
+    <span class="sk title"></span>
+    <span class="sk"></span>
+    <span class="sk short"></span>
+  </div>
+}
+
+@if (moveDialog(); as config) {
+  <app-name-dialog [config]="config" (closed)="moveDialog.set(null)" (done)="onMoved($event)" />
+}

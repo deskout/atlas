@@ -1,0 +1,151 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease-out),
+    background 0.2s var(--ease-out);
+}
+
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  border-color: color-mix(in srgb, var(--section-espacios) 45%, transparent);
+  background: var(--color-surface-hover);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--section-espacios) 16%, transparent);
+  color: var(--section-espacios);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.text small {
+  font-size: 11px;
+  color: var(--color-text-faint);
+}
+
+.name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-faint);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.chevron.up {
+  transform: rotate(180deg);
+}
+
+/* Barra superior: solo el icono y el nombre, más estrecho */
+.trigger.compact {
+  gap: 6px;
+  max-width: 150px;
+  padding: 4px 8px 4px 4px;
+}
+
+.trigger.compact .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.trigger.compact .name {
+  font-size: 13px;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  width: max-content;
+  max-width: 280px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-lg);
+  animation: dialog-in 0.25s var(--ease-out) both;
+}
+
+:host-context(.topbar) .menu {
+  left: auto;
+  right: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.item.current {
+  color: var(--color-text);
+  font-weight: 650;
+}
+
+.item.current app-icon {
+  color: var(--section-espacios);
+}
+
+.item-name {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--color-border);
+}

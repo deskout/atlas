@@ -1,0 +1,69 @@
+<div class="dialog-overlay" (click)="closed.emit()">
+  <form class="dialog-box form" role="dialog" aria-modal="true"
+    (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+    <div class="form-head">
+      <h2 class="dialog-title">{{ project() ? 'Editar proyecto' : 'Nuevo proyecto' }}</h2>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="closed.emit()">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <div class="form-row">
+      <div class="field" style="max-width: 150px">
+        <label for="pr-code">Código</label>
+        <input id="pr-code" class="input" name="code" maxlength="20" required autocomplete="off"
+          placeholder="API" style="text-transform: uppercase"
+          [ngModel]="code()" (ngModelChange)="code.set($event)" />
+      </div>
+      <div class="field">
+        <label for="pr-name">Nombre</label>
+        <input id="pr-name" class="input" name="name" maxlength="160" required autocomplete="off"
+          [ngModel]="name()" (ngModelChange)="name.set($event)" />
+      </div>
+    </div>
+    <p class="form-note">El código prefija sus tareas: {{ (code().trim() || 'API').toUpperCase() }}-12.</p>
+
+    <div class="field">
+      <label>Estado</label>
+      <div class="segmented">
+        @for (s of statuses; track s[0]) {
+          <button type="button" [class.active]="status() === s[0]" (click)="status.set(s[0])">{{ s[1] }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="pr-start">Inicio</label>
+        <input id="pr-start" class="input" type="date" name="start" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" />
+      </div>
+      <div class="field">
+        <label for="pr-end">Fin previsto</label>
+        <input id="pr-end" class="input" type="date" name="end" [min]="startDate()" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="pr-desc">Descripción <span class="optional">(opcional)</span></label>
+      <textarea id="pr-desc" class="input" name="description" rows="3"
+        [ngModel]="description()" (ngModelChange)="description.set($event)"></textarea>
+    </div>
+
+    @if (error()) {
+      <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <div class="dialog-actions">
+      @if (project()) {
+        <button type="button" class="btn btn-ghost danger-text" (click)="deleted.emit(project()!)">
+          <app-icon name="trash" [size]="15" /> Borrar
+        </button>
+        <span style="flex: 1"></span>
+      }
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancelar</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!code().trim() || !name().trim() || submitting()">
+        {{ project() ? 'Guardar' : 'Crear proyecto' }}
+      </button>
+    </div>
+  </form>
+</div>

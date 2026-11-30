@@ -1,0 +1,106 @@
+<app-page-header
+  title="Planificación"
+  subtitle="¿Quién va sobrecargado? Antes de que pase."
+  icon="gauge"
+  color="var(--section-planificacion)"
+/>
+
+<div class="toolbar">
+  <button class="btn btn-sm btn-icon" type="button" aria-label="Antes" (click)="move(-1)">
+    <app-icon name="chevronLeft" [size]="16" />
+  </button>
+  <h2 class="range">{{ range() }}</h2>
+  <button class="btn btn-sm btn-icon" type="button" aria-label="Después" (click)="move(1)">
+    <app-icon name="chevronRight" [size]="16" />
+  </button>
+  <button class="btn btn-sm" type="button" (click)="today()">Hoy</button>
+  <span class="spacer"></span>
+  <select class="input" aria-label="Semanas" [ngModel]="weeks()" (ngModelChange)="weeks.set($event); load()">
+    @for (w of weekOptions; track w) {
+      <option [ngValue]="w">{{ w }} semanas</option>
+    }
+  </select>
+</div>
+<p class="hint">
+  Las horas estimadas de cada tarea abierta se reparten entre los días laborables de
+  su asignado, desde el inicio previsto (u hoy) hasta la fecha límite. La capacidad descuenta festivos y
+  ausencias; la semana en curso cuenta desde hoy. Clic en una celda para ver sus tareas.
+</p>
+
+<div class="legend">
+  <span><i style="--dot: var(--section-personas)"></i>&lt; 70 % holgado</span>
+  <span><i style="--dot: var(--color-success)"></i>70–100 % bien</span>
+  <span><i style="--dot: var(--color-warning)"></i>100–120 % justo</span>
+  <span><i style="--dot: var(--color-danger)"></i>&gt; 120 % sobrecarga</span>
+</div>
+
+@if (plan(); as p) {
+  <div class="table-wrap plan">
+    <table>
+      <thead>
+        <tr>
+          <th class="name"></th>
+          @for (c of columns(); track c.key) {
+            <th [class.extra]="c.key === 'LATER' || c.key === 'NO_DATE'">{{ c.title }}<small>{{ c.sub }}</small></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of p.rows; track row.personId) {
+          <tr [class.unassigned]="row.personId === null">
+            <th class="name">{{ row.name }}</th>
+            @for (cell of row.cells; track cell.key; let i = $index) {
+              @let c = color(row, cell);
+              <td [style.--load]="c" [class.colored]="!!c" [class.clickable]="cell.tasks.length > 0"
+                [class.extra]="!isWeek(cell)" (click)="open(row, cell, i)">
+                @if (isWeek(cell) && row.personId !== null) {
+                  <b>{{ fmtNumber(cell.assigned, 0) }}</b><span class="cap"> / {{ fmtNumber(cell.capacity) }} h</span>
+                  @if (cell.occupancy !== null && cell.assigned > 0) {
+                    <small>{{ fmtNumber(cell.occupancy, 0) }} %</small>
+                  } @else if (cell.capacity === 0) {
+                    <small>ausente</small>
+                  }
+                } @else if (cell.assigned > 0) {
+                  <b>{{ fmtNumber(cell.assigned, 0) }} h</b>
+                } @else {
+                  <span class="faint">—</span>
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr><td class="table-empty" [attr.colspan]="columns().length + 1">No hay personas activas.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notes">
+    @if (p.overloaded.length) {
+      <p class="warn"><app-icon name="alert" [size]="15" /> Por encima de su capacidad en alguna semana: <b>{{ p.overloaded.join(', ') }}</b></p>
+    }
+    @if (p.unestimated) {
+      <p class="faint">{{ p.unestimated }} {{ p.unestimated === 1 ? 'tarea abierta no tiene' : 'tareas abiertas no tienen' }} estimación y no se cuentan.</p>
+    }
+  </div>
+}
+
+@if (detail(); as d) {
+  <div class="dialog-overlay" (click)="detail.set(null)">
+    <div class="dialog-box" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h2 class="dialog-title">{{ d.row.name }} · {{ d.label }}</h2>
+      <p class="dialog-message">
+        {{ fmtNumber(d.cell.assigned) }} h asignadas
+        @if (d.cell.capacity) {
+          de {{ fmtNumber(d.cell.capacity) }} h disponibles
+        }
+      </p>
+      @for (t of d.cell.tasks; track t.taskId) {
+        <div class="task-line"><span>{{ t.label }}</span><b>{{ fmtNumber(t.hours) }} h</b></div>
+      }
+      <div class="dialog-actions" style="margin-top: 18px">
+        <button class="btn" type="button" (click)="detail.set(null)">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}

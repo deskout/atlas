@@ -1,0 +1,93 @@
+<app-page-header
+  title="Conocimiento"
+  subtitle="Quién sabe de qué, y qué depende de una sola persona."
+  icon="bulb"
+  color="var(--section-conocimiento)"
+>
+  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva skill
+  </button>
+</app-page-header>
+
+<app-tabs [tabs]="tabs" />
+
+<div class="legend">
+  @for (l of levelsList; track l) {
+    <span><i class="lvl" [attr.data-level]="l"></i>{{ l }} {{ levelLabels[l] }}</span>
+  }
+  <span class="faint">· Clic en una celda para fijar el nivel · <em>2→4</em> = objetivo de formación activo</span>
+</div>
+
+@if (matrix(); as m) {
+  @if (m.skills.length && m.people.length) {
+    <div class="table-wrap matrix">
+      <table>
+        <thead>
+          <tr>
+            <th class="name"></th>
+            @for (s of m.skills; track s.id) {
+              <th class="skill" [class]="'skill risk-' + risk(s)">
+                <button type="button" (click)="editing.set(s)" [title]="(s.category ? s.category + ' · ' : '') + 'Clic para editar'">
+                  {{ s.name }}
+                </button>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of m.people; track p.id) {
+            <tr>
+              <th class="name">{{ p.name }}</th>
+              @for (s of m.skills; track s.id) {
+                @let lvl = level(p.id, s.id!);
+                @let target = goal(p.id, s.id!);
+                <td [attr.data-level]="lvl || null" [class.goal]="!!target"
+                  [title]="p.name + ' · ' + s.name + ': ' + (lvl ? levelLabels[lvl] : 'sin conocimiento') + (target ? ' · objetivo ' + target : '')"
+                  (click)="pick(p, s)">
+                  @if (target) {
+                    {{ lvl }}→{{ target }}
+                  } @else if (lvl) {
+                    {{ lvl }}
+                  }
+                </td>
+              }
+            </tr>
+          }
+          <tr class="experts">
+            <th class="name">La dominan (≥3)</th>
+            @for (s of m.skills; track s.id) {
+              <td [class]="'risk-' + risk(s)" [title]="s.experts?.join(', ') || 'Nadie'">{{ s.experts?.length }}</td>
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><app-icon name="bulb" [size]="24" /></span>
+      <h3>{{ m.people.length ? 'Añade las skills del equipo' : 'Primero añade personas al equipo' }}</h3>
+      <p>Lenguajes, herramientas, partes del sistema o del negocio: lo que importa que alguien sepa.</p>
+    </div>
+  }
+}
+
+@if (picking(); as p) {
+  <div class="dialog-overlay" (click)="picking.set(null)">
+    <div class="dialog-box dialog-small" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h2 class="dialog-title">{{ p.personName }} · {{ p.skill.name }}</h2>
+      <div class="picker">
+        <button type="button" class="btn" [class.btn-primary]="p.level === 0" (click)="setLevel(0)">0 · Nada</button>
+        @for (l of levelsList; track l) {
+          <button type="button" class="btn" [class.btn-primary]="p.level === l" (click)="setLevel(l)">
+            {{ l }} · {{ levelLabels[l] }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+@if (editing() !== undefined) {
+  <app-skill-form [skill]="editing() ?? null" [categories]="categories()"
+    (closed)="editing.set(undefined)" (saved)="onSaved()" (deleted)="remove($event)" />
+}

@@ -1,0 +1,136 @@
+<app-page-header
+  [title]="greeting"
+  subtitle="Cómo está el equipo hoy y qué necesita tu atención."
+  icon="dashboard"
+  color="var(--section-panel)"
+/>
+
+@if (data(); as d) {
+  <section class="kpis stagger">
+    <div class="card kpi" appSpotlight style="--i: 0">
+      <div class="value">{{ d.availableToday }}<span class="of">/{{ d.activePeople }}</span></div>
+      <div class="label">Disponibles hoy</div>
+    </div>
+    <div class="card kpi" appSpotlight style="--i: 1">
+      <div class="value">{{ d.tasksDoing }}</div>
+      <div class="label">Tareas en curso</div>
+    </div>
+    <div class="card kpi" appSpotlight style="--i: 2" [class.alert]="d.tasksOverdue > 0">
+      <div class="value">{{ d.tasksOverdue }}</div>
+      <div class="label">Tareas vencidas</div>
+    </div>
+    <a class="card kpi interactive" appSpotlight style="--i: 3" routerLink="/ausencias">
+      <div class="value">{{ d.pendingAbsences }}</div>
+      <div class="label">Ausencias por aprobar</div>
+    </a>
+    <a
+      class="card kpi interactive"
+      appSpotlight
+      style="--i: 4"
+      routerLink="/1a1"
+      [class.alert]="d.pendingOneOnOnes.length > 0"
+      [title]="d.pendingOneOnOnes.join(', ')"
+    >
+      <div class="value">{{ d.pendingOneOnOnes.length }}</div>
+      <div class="label">1:1 pendientes</div>
+    </a>
+  </section>
+
+  <div class="grid">
+    <section class="card block wide">
+      <header>
+        <h2><app-icon name="users" [size]="18" /> Trabajo actual del equipo</h2>
+        <a class="btn btn-ghost btn-sm" routerLink="/tareas">Tablero</a>
+      </header>
+      @for (m of d.team; track m.personId) {
+        <div class="member" [class.away]="!m.availableToday">
+          <span class="avatar">{{ m.name.charAt(0) }}</span>
+          <div class="member-main">
+            <div class="member-name">
+              {{ m.name }}
+              @if (!m.availableToday) {
+                <span class="badge warn">{{ m.todayStatus }}</span>
+              }
+            </div>
+            <div class="member-doing">
+              @for (t of m.doing; track t) {
+                <span class="chip">{{ t }}</span>
+              } @empty {
+                <span class="faint">Nada en curso</span>
+              }
+            </div>
+          </div>
+          <div class="member-stats">
+            <span title="Tareas abiertas">{{ m.openCount }} abiertas</span>
+            <span title="Jornada semanal">{{ fmtNumber(m.weeklyHours) }} h/sem</span>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <span class="empty-icon"><app-icon name="users" [size]="24" /></span>
+          <h3>Aún no hay nadie en el equipo</h3>
+          <a class="btn btn-primary btn-sm" routerLink="/personas">Añadir personas</a>
+        </div>
+      }
+    </section>
+
+    <section class="card block">
+      <header>
+        <h2><app-icon name="umbrella" [size]="18" /> Ausencias (próximos 14 días)</h2>
+      </header>
+      @for (a of d.upcomingAbsences; track a.id) {
+        <div class="line">
+          <span class="dot" [style.background]="kindColors[a.kind]"></span>
+          <span class="grow"
+            ><b>{{ a.personName }}</b> · {{ kindLabels[a.kind] }}
+            @if (a.status === 'REQUESTED') {
+              <span class="badge warn">Por aprobar</span>
+            }
+          </span>
+          <span class="muted nowrap">{{ shortDate(a.startDate) }} → {{ shortDate(a.endDate) }}</span>
+        </div>
+      } @empty {
+        <p class="muted">Nadie se ausenta en las próximas dos semanas.</p>
+      }
+    </section>
+
+    <section class="card block">
+      <header>
+        <h2><app-icon name="alert" [size]="18" /> Vencidas o vencen en 7 días</h2>
+      </header>
+      @for (t of d.dueTasks; track t.id) {
+        @let due = dueText(t.dueDate!);
+        <div class="line">
+          <span class="grow"
+            ><span class="key">{{ taskKey(t) }}</span> {{ t.title }}
+            <span class="faint">· {{ t.assigneeName ?? 'Sin asignar' }}</span></span
+          >
+          <span class="badge" [class.danger]="due.late" [class.info]="!due.late">{{ due.text }}</span>
+        </div>
+      } @empty {
+        <p class="muted">Nada vence esta semana. 🎉</p>
+      }
+    </section>
+
+    <section class="card block">
+      <header>
+        <h2><app-icon name="bulb" [size]="18" /> Riesgo de conocimiento</h2>
+        <a class="btn btn-ghost btn-sm" routerLink="/formacion">Plan de formación</a>
+      </header>
+      @for (s of d.knowledgeRisks; track s.id) {
+        <div class="line">
+          <span class="grow"
+            ><b>{{ s.name }}</b><span class="faint"> {{ s.category }}</span></span
+          >
+          @if (s.experts?.length) {
+            <span class="badge warn">Solo {{ s.experts![0] }}</span>
+          } @else {
+            <span class="badge danger">Nadie</span>
+          }
+        </div>
+      } @empty {
+        <p class="muted">Todas las skills las dominan al menos dos personas.</p>
+      }
+    </section>
+  </div>
+}

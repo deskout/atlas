@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.team.people.mapper.PersonMapper">
+
+    <resultMap id="personResultMap" type="dev.deskout.atlas.team.people.model.Person" autoMapping="true">
+        <id property="id" column="person_id" />
+    </resultMap>
+
+    <sql id="selectPerson">
+        SELECT p.person_id, p.name, p.email, p.role, p.seniority, p.start_date, p.weekly_hours,
+               p.vacation_days, p.region, p.city, p.one_on_one_days, p.active, p.notes,
+               p.created_at, p.updated_at,
+               (SELECT count(*) FROM work.tasks t
+                 WHERE t.assignee_id = p.person_id AND t.status = 'DOING') AS doing_count,
+               (SELECT count(*) FROM work.tasks t
+                 WHERE t.assignee_id = p.person_id AND t.status &lt;&gt; 'DONE') AS open_count,
+               (SELECT max(o.day) FROM team.one_on_ones o WHERE o.person_id = p.person_id) AS last_one_on_one
+        FROM team.people p
+    </sql>
+
+    <select id="findAll" resultMap="personResultMap">
+        <include refid="selectPerson" />
+        <if test="!includeInactive">WHERE p.active</if>
+        ORDER BY p.active DESC, p.name
+    </select>
+
+    <select id="findById" resultMap="personResultMap">
+        <include refid="selectPerson" />
+        WHERE p.person_id = #{id}
+    </select>
+
+    <select id="findRefs" resultMap="personResultMap">
+        SELECT p.person_id, p.name, p.region, p.city, p.weekly_hours, p.one_on_one_days, p.active
+        FROM team.people p
+        <if test="!includeInactive">WHERE p.active</if>
+        ORDER BY p.name
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="person_id">
+        INSERT INTO team.people (name, email, role, seniority, start_date, weekly_hours, vacation_days,
+                                 region, city, one_on_one_days, active, notes)
+        VALUES (#{name}, #{email}, #{role}, #{seniority}, #{startDate}, #{weeklyHours}, #{vacationDays},
+                #{region}, #{city}, #{oneOnOneDays}, #{active}, #{notes})
+    </insert>
+
+    <update id="update">
+        UPDATE team.people SET
+            name = #{name},
+            email = #{email},
+            role = #{role},
+            seniority = #{seniority},
+            start_date = #{startDate},
+            weekly_hours = #{weeklyHours},
+            vacation_days = #{vacationDays},
+            region = #{region},
+            city = #{city},
+            one_on_one_days = #{oneOnOneDays},
+            active = #{active},
+            notes = #{notes},
+            updated_at = now()
+        WHERE person_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM team.people WHERE person_id = #{id}
+    </delete>
+</mapper>

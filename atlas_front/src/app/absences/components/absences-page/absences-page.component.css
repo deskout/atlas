@@ -1,0 +1,113 @@
+.month {
+  min-width: 170px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.table-wrap.calendar {
+  /* Esquinas rectas solo en el calendario: las redondeadas recortaban el último día */
+  border-radius: 0;
+}
+
+.calendar table {
+  /* Ocupa todo el ancho disponible: los días se estiran en pantallas grandes
+     y, si no caben a 30px, la tabla hace scroll horizontal */
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.calendar th,
+.calendar td {
+  min-width: 30px;
+  height: 34px;
+  padding: 0;
+  text-align: center;
+  border-bottom: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
+
+.calendar thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 42px;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.calendar thead th span,
+.calendar thead th small {
+  display: block;
+  line-height: 1.15;
+}
+
+.calendar thead th small {
+  font-size: 10.5px;
+  color: var(--color-text-faint);
+}
+
+.calendar .name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 1%;
+  min-width: 150px;
+  padding: 0 12px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  background: var(--color-surface);
+}
+
+.calendar thead .name {
+  z-index: 3;
+  background: var(--color-surface-2);
+}
+
+.calendar td {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.calendar td:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.calendar .weekend {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.calendar .today {
+  box-shadow: inset 0 0 0 1px var(--color-accent-glow);
+}
+
+.calendar thead .today {
+  color: var(--color-accent-glow);
+}
+
+.calendar td.holiday {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--color-text-faint);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.calendar td.absent {
+  background: color-mix(in srgb, var(--kind) 70%, transparent);
+}
+
+.calendar td.absent.requested {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--kind) 55%, transparent) 0 4px,
+    color-mix(in srgb, var(--kind) 20%, transparent) 4px 8px
+  );
+}
+
+.list-title {
+  margin: 28px 0 12px;
+  font-size: 16px;
+}

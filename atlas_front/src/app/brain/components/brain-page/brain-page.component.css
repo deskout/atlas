@@ -1,0 +1,233 @@
+.brain {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 16px;
+  height: calc(100dvh - 180px);
+  min-height: 480px;
+}
+
+.side,
+.main {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 10px;
+}
+
+.main {
+  padding: 18px 28px 28px;
+}
+
+/* ---------- Búsqueda ---------- */
+.search {
+  position: relative;
+  display: block;
+  margin: 0 4px;
+}
+
+.search app-icon {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+  color: var(--color-text-faint);
+  pointer-events: none;
+}
+
+.search .input {
+  width: 100%;
+  height: 36px;
+  padding-left: 34px;
+  font-size: 14px;
+}
+
+.hits {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--color-text);
+  transition: background 0.2s var(--ease-out);
+}
+
+.hit:hover,
+.hit.active {
+  background: var(--color-surface-hover);
+}
+
+.hit-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hit-folder {
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+
+.hit-snippet {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Grupos del árbol ---------- */
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.group-head span {
+  flex: 1;
+}
+
+.act {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--color-text-faint);
+  cursor: pointer;
+}
+
+.act:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.none {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--color-text-faint);
+}
+
+/* ---------- Sin nota abierta ---------- */
+.welcome {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.welcome code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--color-surface-2);
+  font-size: 0.92em;
+}
+
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recent-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon name date'
+    'icon folder date';
+  align-items: center;
+  column-gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--color-text);
+  transition: background 0.2s var(--ease-out);
+}
+
+.recent-note:hover {
+  background: var(--color-surface-hover);
+}
+
+.recent-note app-icon {
+  grid-area: icon;
+  color: var(--section-cerebro);
+}
+
+.recent-name {
+  grid-area: name;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-folder {
+  grid-area: folder;
+  font-size: 12.5px;
+  color: var(--color-text-faint);
+}
+
+.recent-date {
+  grid-area: date;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Pantallas estrechas: o la lista o la nota ---------- */
+@media (max-width: 899px) {
+  .brain {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+
+  .side,
+  .main {
+    overflow: visible;
+  }
+
+  .brain.has-note .side,
+  .brain:not(.has-note) .main {
+    display: none;
+  }
+
+  .main {
+    padding: 14px 16px 24px;
+  }
+}
+.welcome .section-title {
+  margin: 8px 0 10px;
+}
+
+.folder-hit {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folder-hit .hit-name app-icon {
+  color: var(--section-cerebro);
+}

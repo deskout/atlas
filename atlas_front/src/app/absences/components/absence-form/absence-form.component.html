@@ -1,0 +1,79 @@
+<div class="dialog-overlay" (click)="closed.emit()">
+  <form class="dialog-box form" role="dialog" aria-modal="true"
+    (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+    <div class="form-head">
+      <h2 class="dialog-title">{{ absence() ? 'Editar ausencia' : 'Nueva ausencia' }}</h2>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="closed.emit()">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="a-person">Persona</label>
+      <select id="a-person" class="input" name="person" required
+        [ngModel]="person()" (ngModelChange)="person.set($event); updateDays()">
+        <option [ngValue]="null" disabled>Elige…</option>
+        @for (p of people(); track p.id) {
+          <option [ngValue]="p.id">{{ p.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+        <label for="a-kind">Tipo</label>
+        <select id="a-kind" class="input" name="kind" [ngModel]="kind()" (ngModelChange)="kind.set($event)">
+          @for (k of kinds; track k[0]) {
+            <option [ngValue]="k[0]">{{ k[1] }}</option>
+          }
+        </select>
+    </div>
+      <div class="field">
+        <label>Estado</label>
+        <div class="segmented">
+          @for (s of statuses; track s[0]) {
+            <button type="button" [class.active]="status() === s[0]" (click)="status.set(s[0])">{{ s[1] }}</button>
+          }
+        </div>
+      </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="a-start">Desde</label>
+        <input id="a-start" class="input" type="date" name="start" required
+          [ngModel]="startDate()" (ngModelChange)="setStart($event)" />
+      </div>
+      <div class="field">
+        <label for="a-end">Hasta</label>
+        <input id="a-end" class="input" type="date" name="end" required [min]="startDate()"
+          [ngModel]="endDate()" (ngModelChange)="endDate.set($event); updateDays()" />
+      </div>
+    </div>
+    @if (daysInfo()) {
+      <p class="form-note">{{ daysInfo() }}</p>
+    }
+
+    <div class="field">
+      <label for="a-notes">Notas <span class="optional">(opcional)</span></label>
+      <textarea id="a-notes" class="input" name="notes" rows="2"
+        [ngModel]="notes()" (ngModelChange)="notes.set($event)"></textarea>
+    </div>
+
+    @if (error()) {
+      <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <div class="dialog-actions">
+      @if (absence()) {
+        <button type="button" class="btn btn-ghost danger-text" (click)="remove()">
+          <app-icon name="trash" [size]="15" /> Borrar
+        </button>
+        <span style="flex: 1"></span>
+      }
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancelar</button>
+      <button type="submit" class="btn btn-primary"
+        [disabled]="!person() || !startDate() || !endDate() || endDate() < startDate() || submitting()">
+        Guardar
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,83 @@
+<app-page-header
+  title="Personas"
+  subtitle="Tu equipo: quién es, cómo está y en qué anda."
+  icon="users"
+  color="var(--section-personas)"
+>
+  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva persona
+  </button>
+</app-page-header>
+
+<div class="toolbar">
+  <input class="input" type="search" placeholder="Buscar…" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  <label class="checkbox">
+    <input type="checkbox" [ngModel]="includeInactive()" (ngModelChange)="toggleInactive($event)" />
+    Mostrar inactivas
+  </label>
+</div>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Rol</th>
+        <th>Hoy</th>
+        <th class="num">En curso</th>
+        <th class="num">Jornada</th>
+        <th class="num">Vacaciones</th>
+        <th>1:1</th>
+        <th>Ubicación</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of visible(); track p.id) {
+        <tr class="clickable" [class.selected]="selected()?.id === p.id" (click)="selected.set(p)">
+          <td>
+            <b>{{ p.name }}</b>
+            @if (!p.active) {
+              <span class="badge" style="margin-left: 6px">Inactiva</span>
+            }
+          </td>
+          <td class="muted">{{ join([p.role, p.seniority], ' · ') }}</td>
+          <td>
+            <span class="badge" [class.ok]="p.availableToday" [class.warn]="!p.availableToday">{{ p.todayStatus }}</span>
+          </td>
+          <td class="num">{{ p.doingCount }}</td>
+          <td class="num">{{ fmtNumber(p.weeklyHours) }} h</td>
+          <td class="num">{{ p.vacationUsed }} / {{ p.vacationDays }}</td>
+          <td>
+            <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
+          </td>
+          <td class="muted">{{ join([p.city, p.region], ', ') }}</td>
+          <td class="actions">
+            <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="$event.stopPropagation(); editing.set(p)">
+              <app-icon name="pencil" [size]="15" />
+            </button>
+            <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Borrar" (click)="remove(p, $event)">
+              <app-icon name="trash" [size]="15" />
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        @if (loaded()) {
+          <tr>
+            <td colspan="9" class="table-empty">
+              {{ search() ? 'Nadie coincide con la búsqueda.' : 'Añade a la primera persona del equipo.' }}
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (selected(); as p) {
+  <app-person-panel [person]="p" (closed)="selected.set(null)" (edit)="editing.set($event)" />
+}
+
+@if (editing() !== undefined) {
+  <app-person-form [person]="editing() ?? null" (closed)="editing.set(undefined)" (saved)="onSaved()" />
+}

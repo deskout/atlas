@@ -1,0 +1,101 @@
+<div class="panel-backdrop" (click)="closed.emit()"></div>
+<aside class="side-panel" role="dialog" aria-modal="true">
+  @let p = person();
+  <header class="head">
+    <span class="avatar">{{ p.name.charAt(0) }}</span>
+    <div class="grow">
+      <h2>{{ p.name }}</h2>
+      <p class="muted">{{ join([p.role, p.seniority], ' · ') }}</p>
+    </div>
+    <button class="btn btn-sm" type="button" (click)="edit.emit(p)">
+      <app-icon name="pencil" [size]="14" /> Editar
+    </button>
+    <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="closed.emit()">
+      <app-icon name="x" [size]="18" />
+    </button>
+  </header>
+
+  <div class="body">
+    <dl class="facts">
+      <div><dt>Hoy</dt><dd>{{ p.todayStatus }}</dd></div>
+      <div><dt>Jornada</dt><dd>{{ fmtHours(p.weeklyHours) }} a la semana</dd></div>
+      <div><dt>Vacaciones este año</dt><dd>{{ p.vacationUsed }} de {{ p.vacationDays }} días</dd></div>
+      <div><dt>1:1</dt><dd>{{ p.oneOnOne?.label }}</dd></div>
+      @if (p.email) {
+        <div><dt>Email</dt><dd>{{ p.email }}</dd></div>
+      }
+      @if (p.region || p.city) {
+        <div><dt>Ubicación</dt><dd>{{ join([p.city, p.region], ', ') }}</dd></div>
+      }
+      @if (p.startDate) {
+        <div><dt>En el equipo desde</dt><dd>{{ fmtDate(p.startDate) }}</dd></div>
+      }
+    </dl>
+
+    @if (detail(); as d) {
+      <section>
+        <h3>Trabajo actual</h3>
+        @for (t of d.tasks; track t.id) {
+          <div class="item">
+            <span class="key">{{ taskKey(t) }}</span>
+            <span class="grow">{{ t.title }}</span>
+            <span class="badge" [class.info]="t.status === 'DOING'">{{ statusLabels[t.status] }}</span>
+          </div>
+        } @empty {
+          <p class="faint">Sin tareas abiertas.</p>
+        }
+      </section>
+
+      <section>
+        <h3>Ausencias próximas</h3>
+        @for (a of d.absences; track a.id) {
+          <div class="item">
+            <span class="grow">{{ kindLabels[a.kind] }}: {{ fmtDate(a.startDate) }} → {{ fmtDate(a.endDate) }}</span>
+            <span class="faint">{{ a.workingDays }} días lab.</span>
+            @if (a.status === 'REQUESTED') {
+              <span class="badge warn">Solicitada</span>
+            }
+          </div>
+        } @empty {
+          <p class="faint">Ninguna.</p>
+        }
+      </section>
+
+      <section>
+        <h3>Conocimiento</h3>
+        <div class="skills">
+          @for (s of d.skills; track s.name) {
+            <span class="chip" [title]="levelLabels[s.level]">{{ s.name }} · {{ s.level }}</span>
+          } @empty {
+            <p class="faint">Sin skills registradas.</p>
+          }
+        </div>
+      </section>
+
+      <section>
+        <h3>Último 1:1</h3>
+        @if (d.lastOneOnOne; as o) {
+          <p>
+            <b>{{ fmtDate(o.day) }}</b>
+            @if (o.mood) {
+              · {{ moods[o.mood].emoji }} {{ moods[o.mood].label }}
+            }
+          </p>
+          @if (o.agreements) {
+            <p class="pre"><span class="faint">Acuerdos:</span><br />{{ o.agreements }}</p>
+          }
+        } @else {
+          <p class="faint">Aún no hay ninguno.</p>
+        }
+        <a class="btn btn-sm" routerLink="/1a1" [queryParams]="{ persona: p.id }">Ir a sus 1:1</a>
+      </section>
+    }
+
+    @if (p.notes) {
+      <section>
+        <h3>Notas</h3>
+        <p class="pre">{{ p.notes }}</p>
+      </section>
+    }
+  </div>
+</aside>

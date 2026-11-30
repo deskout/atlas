@@ -1,0 +1,10 @@
+<header class="page-header" [style.--section-color]="color()">
+  <span class="icon"><app-icon [name]="icon()" [size]="22" /></span>
+  <div class="text">
+    <h1>{{ title() }}</h1>
+    @if (subtitle()) {
+      <p>{{ subtitle() }}</p>
+    }
+  </div>
+  <div class="actions"><ng-content /></div>
+</header>

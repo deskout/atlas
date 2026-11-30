@@ -1,0 +1,102 @@
+<app-page-header
+  title="Ausencias"
+  subtitle="Vacaciones, bajas y permisos: quién está y quién no."
+  icon="umbrella"
+  color="var(--section-ausencias)"
+>
+  <button class="btn btn-primary" type="button" (click)="form.set({ absence: null, personId: null, day: null })">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva ausencia
+  </button>
+</app-page-header>
+
+<app-tabs [tabs]="tabs" />
+
+<div class="toolbar">
+  <button class="btn btn-sm btn-icon" type="button" aria-label="Mes anterior" (click)="move(-1)">
+    <app-icon name="chevronLeft" [size]="16" />
+  </button>
+  <h2 class="month">{{ title() }}</h2>
+  <button class="btn btn-sm btn-icon" type="button" aria-label="Mes siguiente" (click)="move(1)">
+    <app-icon name="chevronRight" [size]="16" />
+  </button>
+  <button class="btn btn-sm" type="button" (click)="goToday()">Hoy</button>
+</div>
+
+<div class="legend">
+  @for (k of kinds; track k[0]) {
+    <span><i [style.--dot]="kindColors[k[0]]"></i>{{ k[1] }}</span>
+  }
+  <span><i style="--dot: var(--color-text-faint)"></i>Festivo</span>
+  <span class="faint">Rayado = solicitada · Clic en una celda para añadir o editar</span>
+</div>
+
+<div class="table-wrap calendar">
+  <table>
+    <thead>
+      <tr>
+        <th class="name"></th>
+        @for (d of days(); track d.iso) {
+          <th [class.weekend]="isWeekend(d.iso)" [class.today]="d.iso === today">
+            <span>{{ d.num }}</span><small>{{ d.initial }}</small>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of grid(); track r.personId) {
+        <tr>
+          <th class="name">{{ r.name }}</th>
+          @for (c of r.cells; track c.day) {
+            <td
+              [class.weekend]="isWeekend(c.day)"
+              [class.today]="c.day === today"
+              [class.holiday]="c.holiday && !c.absence"
+              [class.requested]="c.absence?.status === 'REQUESTED'"
+              [style.--kind]="c.absence ? kindColors[c.absence.kind] : null"
+              [class.absent]="!!c.absence"
+              [title]="cellTitle(r.name, c)"
+              (click)="cellClick(r.personId, c)"
+            >
+              @if (c.holiday && !c.absence) {
+                F
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr><td class="table-empty" [attr.colspan]="days().length + 1">No hay personas activas.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<h3 class="list-title">Ausencias del mes</h3>
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Persona</th><th>Tipo</th><th>Estado</th><th>Desde</th><th>Hasta</th><th class="num">Días lab.</th><th>Notas</th></tr>
+    </thead>
+    <tbody>
+      @for (a of list(); track a.id) {
+        <tr class="clickable" (click)="form.set({ absence: a, personId: null, day: null })">
+          <td><b>{{ a.personName }}</b></td>
+          <td><span class="badge" [style.--badge-color]="kindColors[a.kind]">{{ kindLabels[a.kind] }}</span></td>
+          <td>
+            <span class="badge" [class.warn]="a.status === 'REQUESTED'" [class.ok]="a.status === 'APPROVED'">{{ statusLabels[a.status] }}</span>
+          </td>
+          <td class="nowrap">{{ fmtDate(a.startDate) }}</td>
+          <td class="nowrap">{{ fmtDate(a.endDate) }}</td>
+          <td class="num">{{ a.workingDays }}</td>
+          <td class="muted clip">{{ a.notes }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="table-empty">Nadie se ausenta este mes.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (form(); as f) {
+  <app-absence-form [absence]="f.absence" [personId]="f.personId" [day]="f.day"
+    (closed)="form.set(undefined)" (saved)="onSaved()" (deleted)="onSaved('Ausencia borrada.')" />
+}

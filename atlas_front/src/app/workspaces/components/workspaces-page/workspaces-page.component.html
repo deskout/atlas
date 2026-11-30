@@ -1,0 +1,120 @@
+<app-page-header
+  title="Espacios"
+  subtitle="Un espacio por cliente o proyecto grande: cada uno con su equipo, proyectos, tareas y notas."
+  icon="layers"
+  color="var(--section-espacios)"
+>
+  <label class="btn" [class.disabled]="importing()">
+    @if (importing()) {
+      <span class="spinner"></span> Importando…
+    } @else {
+      <app-icon name="upload" [size]="16" /> Importar
+    }
+    <input
+      type="file"
+      accept=".zip,application/zip"
+      hidden
+      [disabled]="importing()"
+      (change)="onFilePicked($event)"
+    />
+  </label>
+  <button class="btn btn-primary" type="button" (click)="create()">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nuevo espacio
+  </button>
+</app-page-header>
+
+<div class="grid stagger">
+  @for (w of workspaces.all(); track w.id; let i = $index) {
+    <article class="card space" [class.current]="w.current" [style.--i]="i">
+      <header>
+        <span class="space-icon"><app-icon name="layers" [size]="18" /></span>
+        <h2>{{ w.name }}</h2>
+        @if (w.current) {
+          <span class="badge ok">Abierto</span>
+        }
+      </header>
+
+      <dl>
+        <div>
+          <dt>Creado</dt>
+          <dd>{{ relativeDate(w.createdAt) }}</dd>
+        </div>
+        <div>
+          <dt>Abierto por última vez</dt>
+          <dd>{{ w.lastOpenedAt ? relativeDate(w.lastOpenedAt) : 'nunca' }}</dd>
+        </div>
+        <div>
+          <dt>Base de datos</dt>
+          <dd>
+            <code>{{ w.dbName }}</code>
+          </dd>
+        </div>
+        <div>
+          <dt>Notas</dt>
+          <dd>
+            <code>cerebro/{{ w.brainFolder }}</code>
+          </dd>
+        </div>
+      </dl>
+
+      <footer>
+        @if (!w.current) {
+          <button class="btn btn-primary btn-sm" type="button" (click)="open(w)">Abrir</button>
+        }
+        <a
+          class="btn btn-sm"
+          [href]="workspaces.exportUrl(w.id)"
+          download
+          title="Descargar un .zip con sus datos y notas"
+        >
+          <app-icon name="download" [size]="15" /> Exportar
+        </a>
+        <span class="spacer"></span>
+        <button
+          class="btn btn-ghost btn-sm btn-icon"
+          type="button"
+          title="Renombrar"
+          (click)="rename(w)"
+        >
+          <app-icon name="pencil" [size]="15" />
+        </button>
+        @if (!w.current && !w.main) {
+          <button
+            class="btn btn-ghost btn-sm btn-icon danger"
+            type="button"
+            title="Borrar"
+            (click)="remove(w)"
+          >
+            <app-icon name="trash" [size]="15" />
+          </button>
+        }
+      </footer>
+    </article>
+  }
+</div>
+
+<section class="card info">
+  <h3><app-icon name="bulb" [size]="16" /> Cómo funciona</h3>
+  <ul>
+    <li>
+      <b>Todo se guarda solo.</b> Cambiar de espacio no pierde nada: cuando vuelvas, está como lo
+      dejaste.
+    </li>
+    <li>
+      <b>Compartido entre todos:</b> los <b>festivos</b> y las notas de <b>Común</b> del Cerebro. Lo
+      demás (personas, ausencias, 1:1, conocimiento, proyectos, tareas y notas de proyectos) es de
+      cada espacio.
+    </li>
+    <li><b>Un espacio nuevo</b> empieza vacío, con la misma estructura.</li>
+    <li>
+      <b>Exportar</b> descarga un <code>.zip</code> con su base de datos y sus notas, para
+      archivarlo o llevarlo a otro ordenador. <b>Importar</b> crea un espacio nuevo a partir de ese
+      fichero.
+    </li>
+    <li>Los <b>backups</b> automáticos copian todos los espacios.</li>
+  </ul>
+</section>
+
+@if (dialog(); as config) {
+  <app-name-dialog [config]="config" (closed)="dialog.set(null)" (done)="onDialogDone($event)" />
+}

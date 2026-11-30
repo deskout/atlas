@@ -1,0 +1,133 @@
+.matrix table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.matrix th,
+.matrix td {
+  height: 40px;
+  border-bottom: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
+
+.matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-surface-2);
+}
+
+.matrix .name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 160px;
+  padding: 0 14px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  background: var(--color-surface);
+}
+
+.matrix thead .name {
+  z-index: 3;
+  background: var(--color-surface-2);
+}
+
+.skill button {
+  width: 100%;
+  min-width: 84px;
+  height: 46px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skill button:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.skill.risk-none button {
+  border-bottom-color: var(--color-danger);
+}
+
+.skill.risk-one button {
+  border-bottom-color: var(--color-warning);
+}
+
+.matrix td {
+  text-align: center;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.matrix td:hover {
+  filter: brightness(1.25);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+[data-level='1'] {
+  background: color-mix(in srgb, var(--section-conocimiento) 14%, transparent);
+}
+
+[data-level='2'] {
+  background: color-mix(in srgb, var(--section-conocimiento) 28%, transparent);
+}
+
+[data-level='3'] {
+  background: color-mix(in srgb, var(--section-conocimiento) 45%, transparent);
+}
+
+[data-level='4'] {
+  background: color-mix(in srgb, var(--section-conocimiento) 65%, transparent);
+}
+
+[data-level='5'] {
+  background: color-mix(in srgb, var(--section-conocimiento) 88%, transparent);
+  color: #1b1030;
+}
+
+.lvl {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+td.goal {
+  font-style: italic;
+  box-shadow: inset 0 0 0 2px var(--section-planificacion);
+}
+
+.experts td,
+.experts th {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.experts td.risk-none {
+  color: var(--color-danger);
+}
+
+.experts td.risk-one {
+  color: var(--color-warning);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.picker .btn {
+  justify-content: flex-start;
+}

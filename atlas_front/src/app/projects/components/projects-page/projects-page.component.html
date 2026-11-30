@@ -1,0 +1,64 @@
+<app-page-header
+  title="Proyectos"
+  subtitle="Avance y horas de cada proyecto. Clic para ver sus tareas."
+  icon="folder"
+  color="var(--section-proyectos)"
+>
+  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nuevo proyecto
+  </button>
+</app-page-header>
+
+<div class="toolbar">
+  <div class="segmented">
+    @for (f of filters; track f[0]) {
+      <button type="button" [class.active]="filter() === f[0]" (click)="filter.set(f[0])">{{ f[1] }}</button>
+    }
+  </div>
+</div>
+
+<div class="grid stagger">
+  @for (p of visible(); track p.id; let i = $index) {
+    <article class="card interactive project" appSpotlight tabindex="0" [style.--i]="i"
+      (click)="open(p)" (keydown.enter)="open(p)">
+      <header>
+        <span class="code">{{ p.code }}</span>
+        <span class="badge" [class.ok]="p.status === 'ACTIVE'" [class.warn]="p.status === 'PAUSED'">{{ statusLabels[p.status] }}</span>
+        <button class="btn btn-ghost btn-sm btn-icon edit" type="button" title="Editar"
+          (click)="$event.stopPropagation(); editing.set(p)">
+          <app-icon name="pencil" [size]="15" />
+        </button>
+      </header>
+      <h2>{{ p.name }}</h2>
+      @if (p.description) {
+        <p class="description">{{ p.description }}</p>
+      }
+      <div class="progress" [title]="p.doneTasks + ' de ' + ((p.openTasks ?? 0) + (p.doneTasks ?? 0)) + ' tareas hechas'">
+        <span [style.width.%]="progress(p)"></span>
+      </div>
+      <footer>
+        <span><b>{{ p.openTasks }}</b> abiertas · <b>{{ p.doneTasks }}</b> hechas</span>
+        @if (p.estimateHours) {
+          <span title="Suma de las estimaciones de sus tareas">{{ fmtNumber(p.estimateHours) }} h estimadas</span>
+        }
+      </footer>
+      @if (p.endDate) {
+        <span class="end" [class.late]="late(p)"><app-icon name="target" [size]="13" /> {{ fmtDate(p.endDate) }}</span>
+      }
+    </article>
+  } @empty {
+    @if (loaded()) {
+      <div class="empty-state">
+        <span class="empty-icon"><app-icon name="folder" [size]="24" /></span>
+        <h3>{{ projects().length ? 'Ningún proyecto en este estado' : 'Tu primer proyecto' }}</h3>
+        @if (!projects().length) {
+          <button class="btn btn-primary btn-sm" type="button" (click)="editing.set(null)">Crear proyecto</button>
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (editing() !== undefined) {
+  <app-project-form [project]="editing() ?? null" (closed)="editing.set(undefined)" (saved)="onSaved()" (deleted)="remove($event)" />
+}

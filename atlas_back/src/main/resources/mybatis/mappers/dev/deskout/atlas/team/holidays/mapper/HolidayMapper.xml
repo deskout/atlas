@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.team.holidays.mapper.HolidayMapper">
+
+    <resultMap id="holidayResultMap" type="dev.deskout.atlas.team.holidays.model.Holiday" autoMapping="true">
+        <id property="id" column="holiday_id" />
+    </resultMap>
+
+    <select id="findBetween" resultMap="holidayResultMap">
+        SELECT holiday_id, day, name, scope, area
+        FROM team.holidays
+        WHERE day BETWEEN #{from} AND #{to}
+        ORDER BY day, scope, name
+    </select>
+
+    <select id="findById" resultMap="holidayResultMap">
+        SELECT holiday_id, day, name, scope, area FROM team.holidays WHERE holiday_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="holiday_id">
+        INSERT INTO team.holidays (day, name, scope, area) VALUES (#{day}, #{name}, #{scope}, #{area})
+    </insert>
+
+    <update id="update">
+        UPDATE team.holidays SET day = #{day}, name = #{name}, scope = #{scope}, area = #{area}
+        WHERE holiday_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM team.holidays WHERE holiday_id = #{id}
+    </delete>
+</mapper>

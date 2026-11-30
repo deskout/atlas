@@ -1,0 +1,135 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(220px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 320px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.015);
+  transition: background 0.2s;
+}
+
+.column.cdk-drop-list-receiving,
+.column.cdk-drop-list-dragging {
+  background: color-mix(in srgb, var(--section-tareas) 6%, transparent);
+}
+
+.column header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 6px;
+}
+
+.column h2 {
+  font-size: 14px;
+}
+
+.count {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.column header .btn {
+  margin-left: auto;
+}
+
+.task-card {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--prio);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: grab;
+  transition:
+    border-color 0.2s,
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s;
+}
+
+.task-card:hover {
+  border-color: var(--color-border-strong);
+  border-left-color: var(--prio);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.task-card.late {
+  background: linear-gradient(0deg, var(--color-danger-soft), var(--color-danger-soft)), var(--color-surface);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating,
+.column.cdk-drop-list-dragging .task-card:not(.cdk-drag-placeholder) {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.task-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.key {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--section-tareas);
+}
+
+.prio {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--prio);
+}
+
+.title {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.who.nobody {
+  color: var(--color-text-faint);
+  font-style: italic;
+}
+
+.due {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.late .due {
+  color: var(--color-danger);
+}
+
+.empty {
+  margin: 0;
+  padding: 18px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-faint);
+}

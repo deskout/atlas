@@ -1,0 +1,17 @@
+# Credenciales locales: nunca a git
+.env
+
+# Datos de cada Mac (la BD está en Postgres; esto son los backups y las notas)
+backups/
+cerebro/
+
+# Dependencias y compilados: se regeneran al construir
+node_modules/
+dist/
+target/
+.angular/
+
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/

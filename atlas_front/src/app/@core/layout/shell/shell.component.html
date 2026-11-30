@@ -1,0 +1,101 @@
+<aside class="sidebar">
+  <a class="brand" routerLink="/panel">
+    <img class="brand-logo" src="favicon.svg" alt="" width="36" height="36" />
+    <span class="brand-text">
+      <span class="brand-name">Atlas</span>
+      <span class="brand-tagline">tu equipo, en orden</span>
+    </span>
+  </a>
+
+  <app-workspace-switcher class="switcher" />
+
+  <nav class="nav" aria-label="Secciones">
+    <span class="nav-group">Equipo</span>
+    @for (section of teamSections; track section.path) {
+      <a
+        class="nav-link"
+        [routerLink]="section.path"
+        [class.active]="isActive(section)"
+        [style.--section-color]="section.color"
+      >
+        <span class="nav-icon"><app-icon [name]="section.icon" [size]="18" /></span>
+        <span>{{ section.label }}</span>
+      </a>
+    }
+
+    <span class="nav-group">Trabajo</span>
+    @for (section of workSections; track section.path) {
+      <a
+        class="nav-link"
+        [routerLink]="section.path"
+        [class.active]="isActive(section)"
+        [style.--section-color]="section.color"
+      >
+        <span class="nav-icon"><app-icon [name]="section.icon" [size]="18" /></span>
+        <span>{{ section.label }}</span>
+      </a>
+    }
+
+    <span class="nav-group">Cerebro</span>
+    @for (section of brainSections; track section.path) {
+      <a
+        class="nav-link"
+        [routerLink]="section.path"
+        [class.active]="isActive(section)"
+        [style.--section-color]="section.color"
+      >
+        <span class="nav-icon"><app-icon [name]="section.icon" [size]="18" /></span>
+        <span>{{ section.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="footer">
+    <a
+      class="nav-link"
+      routerLink="/espacios"
+      routerLinkActive="active"
+      style="--section-color: var(--section-espacios)"
+    >
+      <span class="nav-icon"><app-icon name="layers" [size]="18" /></span>
+      <span>Espacios</span>
+    </a>
+    <a
+      class="nav-link"
+      routerLink="/backups"
+      routerLinkActive="active"
+      style="--section-color: var(--section-backups)"
+    >
+      <span class="nav-icon"><app-icon name="database" [size]="18" /></span>
+      <span>Backups</span>
+    </a>
+  </div>
+</aside>
+
+<header class="topbar">
+  <a class="brand" routerLink="/panel">
+    <img class="brand-logo" src="favicon.svg" alt="" width="30" height="30" />
+    <span class="brand-name">Atlas</span>
+  </a>
+  <app-workspace-switcher [compact]="true" />
+  <nav class="top-nav" aria-label="Secciones">
+    @for (section of allSections; track section.path) {
+      <a
+        class="top-link"
+        [routerLink]="section.path"
+        [class.active]="isActive(section)"
+        [style.--section-color]="section.color"
+        [title]="section.label"
+      >
+        <app-icon [name]="section.icon" [size]="18" />
+      </a>
+    }
+  </nav>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>
+
+<app-confirm-dialog />
+<app-toasts />

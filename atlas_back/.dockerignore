@@ -1,0 +1,8 @@
+target
+logs
+.idea
+.git
+.gitignore
+*.md
+data
+.env*

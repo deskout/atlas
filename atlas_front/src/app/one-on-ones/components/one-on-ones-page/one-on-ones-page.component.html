@@ -1,0 +1,88 @@
+<app-page-header
+  title="1:1"
+  subtitle="Historial de cada persona, con sus acuerdos y quién te toca ya."
+  icon="message"
+  color="var(--section-oneonones)"
+>
+  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nuevo 1:1
+  </button>
+</app-page-header>
+
+<div class="layout">
+  <div class="table-wrap people">
+    <table class="table">
+      <thead>
+        <tr><th>Persona</th><th>Último</th><th>Próximo</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        @for (p of people(); track p.personId) {
+          <tr class="clickable" [class.selected]="selectedPerson() === p.personId" (click)="selectPerson(p.personId)">
+            <td><b>{{ p.name }}</b><span class="faint"> · cada {{ p.frequencyDays }} d</span></td>
+            <td class="nowrap">{{ fmtDate(p.status.last) || '—' }}</td>
+            <td class="nowrap">{{ fmtDate(p.status.nextDue) }}</td>
+            <td><span class="badge" [class]="'badge ' + statusClass(p)">{{ p.status.label }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="table-empty">No hay personas activas.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="history">
+    @if (selectedPerson()) {
+      <div class="history-list">
+        @for (o of history(); track o.id) {
+          <button type="button" class="entry" [class.active]="current()?.id === o.id" (click)="selectedItem.set(o.id!)">
+            <span class="entry-date">{{ fmtDate(o.day) }}</span>
+            @if (o.mood) {
+              <span [title]="moods[o.mood].label">{{ moods[o.mood].emoji }}</span>
+            }
+            <span class="entry-text faint">{{ firstLine(o.topics) }}</span>
+          </button>
+        } @empty {
+          <div class="empty-state">
+            <span class="empty-icon"><app-icon name="message" [size]="24" /></span>
+            <h3>Sin 1:1 con {{ personName() }}</h3>
+            <button class="btn btn-primary btn-sm" type="button" (click)="editing.set(null)">Registrar el primero</button>
+          </div>
+        }
+      </div>
+
+      @if (current(); as o) {
+        <article class="card detail">
+          <header>
+            <h2>1:1 con {{ o.personName }} · {{ fmtDate(o.day) }}</h2>
+            <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="editing.set(o)">
+              <app-icon name="pencil" [size]="15" />
+            </button>
+            <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Borrar" (click)="remove(o)">
+              <app-icon name="trash" [size]="15" />
+            </button>
+          </header>
+          @if (o.mood) {
+            <p>Ánimo: {{ moods[o.mood].emoji }} {{ moods[o.mood].label }}</p>
+          }
+          @if (o.topics) {
+            <h3>Temas</h3>
+            <p class="pre">{{ o.topics }}</p>
+          }
+          @if (o.agreements) {
+            <h3>Acuerdos</h3>
+            <p class="pre">{{ o.agreements }}</p>
+          }
+          @if (o.privateNotes) {
+            <h3>Notas privadas</h3>
+            <p class="pre muted">{{ o.privateNotes }}</p>
+          }
+        </article>
+      }
+    }
+  </div>
+</div>
+
+@if (editing() !== undefined) {
+  <app-one-on-one-form [item]="editing() ?? null" [personId]="selectedPerson()"
+    (closed)="editing.set(undefined)" (saved)="onSaved($event)" />
+}

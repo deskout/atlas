@@ -1,0 +1,84 @@
+<ul class="tree" [style.--depth]="depth()">
+  @for (item of items(); track item.node.path) {
+    @let node = item.node;
+    @if (node.type === 'FOLDER') {
+      <li class="folder" [class.muted]="item.muted">
+        <div class="row" [attr.data-folder]="node.path" [class.flash]="store.flash() === node.path">
+          <button
+            class="row-main"
+            type="button"
+            [attr.aria-expanded]="store.isExpanded(node.path)"
+            (click)="store.toggle(node.path)"
+          >
+            <app-icon
+              class="chevron"
+              [class.open]="store.isExpanded(node.path)"
+              name="chevronRight"
+              [size]="14"
+            />
+            <app-icon class="kind" name="folder" [size]="15" />
+            <span class="label">{{ item.label ?? node.name }}</span>
+            @if (count(node); as n) {
+              <span class="count">{{ n }}</span>
+            }
+          </button>
+          <span class="actions">
+            <button
+              class="act"
+              type="button"
+              title="Nueva nota aquí"
+              (click)="store.actions.next({ kind: 'newNote', folder: node.path })"
+            >
+              <app-icon name="filePlus" [size]="14" />
+            </button>
+            <button
+              class="act"
+              type="button"
+              title="Nueva carpeta dentro"
+              (click)="store.actions.next({ kind: 'newFolder', folder: node.path })"
+            >
+              <app-icon name="folderPlus" [size]="14" />
+            </button>
+            @if (!item.virtual) {
+              <button
+                class="act"
+                type="button"
+                title="Renombrar o mover"
+                (click)="store.actions.next({ kind: 'rename', item })"
+              >
+                <app-icon name="pencil" [size]="13" />
+              </button>
+              <button
+                class="act danger"
+                type="button"
+                title="Borrar carpeta (si está vacía)"
+                (click)="store.actions.next({ kind: 'delete', item })"
+              >
+                <app-icon name="trash" [size]="13" />
+              </button>
+            }
+          </span>
+        </div>
+        @if (store.isExpanded(node.path)) {
+          @if (node.children?.length) {
+            <app-brain-tree [items]="children(node)" [depth]="depth() + 1" />
+          } @else {
+            <p class="empty" [style.--depth]="depth() + 1">{{ emptyText() }}</p>
+          }
+        }
+      </li>
+    } @else {
+      <li>
+        <a
+          class="row row-main note"
+          [class.active]="store.activePath() === node.path"
+          routerLink="/cerebro"
+          [queryParams]="{ nota: node.path }"
+        >
+          <app-icon class="kind" name="note" [size]="15" />
+          <span class="label">{{ node.name }}</span>
+        </a>
+      </li>
+    }
+  }
+</ul>

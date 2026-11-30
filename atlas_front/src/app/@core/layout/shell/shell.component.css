@@ -1,0 +1,220 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+/* ---------- Barra lateral (escritorio) ---------- */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 14px;
+  background: rgba(15, 17, 23, 0.72);
+  backdrop-filter: blur(18px);
+  border-right: 1px solid var(--color-border);
+  z-index: 10;
+  view-transition-name: sidebar;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px 18px;
+  color: var(--color-text);
+}
+
+.brand-logo {
+  border-radius: 10px;
+  transition:
+    transform 0.6s var(--ease-spring),
+    filter 0.4s var(--ease-out);
+}
+
+.brand:hover .brand-logo {
+  transform: rotate(-12deg) scale(1.08);
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.6));
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-tagline {
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+
+.switcher {
+  margin: -6px 0 6px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-group {
+  padding: 16px 12px 6px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.nav-group:first-child {
+  padding-top: 0;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-weight: 520;
+  transition:
+    background 0.25s var(--ease-out),
+    color 0.25s var(--ease-out);
+}
+
+.nav-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  transition:
+    transform 0.4s var(--ease-spring),
+    background 0.25s var(--ease-out),
+    color 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out);
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text);
+}
+
+.nav-link:hover .nav-icon {
+  transform: scale(1.12) rotate(-6deg);
+  color: var(--section-color);
+}
+
+.nav-link.active {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--section-color) 14%, transparent),
+    transparent
+  );
+  color: var(--color-text);
+}
+
+.nav-link.active .nav-icon {
+  background: color-mix(in srgb, var(--section-color) 18%, transparent);
+  color: var(--section-color);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--section-color) 35%, transparent);
+}
+
+/* Indicador lateral de la sección activa */
+.nav-link::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 0 3px 3px 0;
+  background: var(--section-color);
+  transform: translateY(-50%);
+  transition: height 0.35s var(--ease-spring);
+}
+
+.nav-link.active::before {
+  height: 22px;
+}
+
+.footer {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---------- Contenido ---------- */
+.content {
+  margin-left: var(--sidebar-width);
+  padding: 32px clamp(20px, 4vw, 48px) 48px;
+  max-width: calc(1440px + var(--sidebar-width));
+}
+
+/* ---------- Pantallas estrechas ---------- */
+.topbar {
+  display: none;
+  view-transition-name: topbar;
+}
+
+@media (max-width: 899px) {
+  .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(15, 17, 23, 0.8);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .topbar .brand {
+    padding: 0;
+    gap: 10px;
+  }
+
+  .top-nav {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+  }
+
+  .top-link {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: var(--color-text-faint);
+  }
+
+  .top-link.active {
+    color: var(--section-color);
+    background: color-mix(in srgb, var(--section-color) 16%, transparent);
+  }
+
+  .content {
+    margin-left: 0;
+    padding: 20px 16px 40px;
+  }
+}

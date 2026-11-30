@@ -1,0 +1,161 @@
+:host {
+  display: block;
+}
+
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  transition: background 0.2s var(--ease-out);
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--color-surface-hover);
+}
+
+.row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px 0 calc(8px + var(--depth, 0) * 16px);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-main:hover {
+  color: var(--color-text);
+}
+
+.note {
+  padding-left: calc(29px + var(--depth, 0) * 16px);
+}
+
+.note.active {
+  background: color-mix(in srgb, var(--section-cerebro) 14%, transparent);
+  color: var(--color-text);
+  box-shadow: inset 2px 0 0 var(--section-cerebro);
+}
+
+.note.active .kind {
+  color: var(--section-cerebro);
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-faint);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.chevron.open {
+  transform: rotate(90deg);
+}
+
+.kind {
+  flex: none;
+  color: var(--color-text-faint);
+}
+
+.folder > .row .kind {
+  color: color-mix(in srgb, var(--section-cerebro) 70%, var(--color-text-faint));
+}
+
+.label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.count {
+  margin-left: auto;
+  padding-left: 6px;
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+
+.muted > .row {
+  opacity: 0.55;
+}
+
+.actions {
+  display: none;
+  gap: 2px;
+  padding-right: 4px;
+}
+
+.row:hover .actions,
+.row:focus-within .actions {
+  display: flex;
+}
+
+.row:hover .count,
+.row:focus-within .count {
+  display: none;
+}
+
+.act {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--color-text-faint);
+  cursor: pointer;
+}
+
+.act:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.act.danger:hover {
+  color: var(--color-danger);
+}
+
+.empty {
+  margin: 0;
+  padding: 4px 8px 6px calc(29px + var(--depth, 0) * 16px);
+  font-size: 13px;
+  font-style: italic;
+  color: var(--color-text-faint);
+}
+
+/* En pantallas táctiles no hay hover: las acciones se ven siempre */
+@media (hover: none) {
+  .actions {
+    display: flex;
+  }
+
+  .count {
+    display: none;
+  }
+}
+
+/* Carpeta abierta desde la búsqueda */
+.row.flash {
+  animation: flash 1.8s var(--ease-out);
+}
+
+@keyframes flash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--section-cerebro) 22%, transparent);
+  }
+}

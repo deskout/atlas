@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.team.absences.mapper.AbsenceMapper">
+
+    <resultMap id="absenceResultMap" type="dev.deskout.atlas.team.absences.model.Absence" autoMapping="true">
+        <id property="id" column="absence_id" />
+    </resultMap>
+
+    <sql id="selectAbsence">
+        SELECT a.absence_id, a.person_id, p.name AS person_name, a.kind, a.status, a.start_date,
+               a.end_date, a.notes, a.created_at
+        FROM team.absences a
+        JOIN team.people p ON p.person_id = a.person_id
+    </sql>
+
+    <select id="findBetween" resultMap="absenceResultMap">
+        <include refid="selectAbsence" />
+        WHERE a.start_date &lt;= #{to} AND a.end_date &gt;= #{from}
+        <if test="personId != null">AND a.person_id = #{personId}</if>
+        <if test="!includeRejected">AND a.status &lt;&gt; 'REJECTED'</if>
+        ORDER BY a.start_date, p.name
+    </select>
+
+    <select id="findById" resultMap="absenceResultMap">
+        <include refid="selectAbsence" />
+        WHERE a.absence_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="absence_id">
+        INSERT INTO team.absences (person_id, kind, status, start_date, end_date, notes)
+        VALUES (#{personId}, #{kind}, #{status}, #{startDate}, #{endDate}, #{notes})
+    </insert>
+
+    <update id="update">
+        UPDATE team.absences SET
+            person_id = #{personId},
+            kind = #{kind},
+            status = #{status},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            notes = #{notes}
+        WHERE absence_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM team.absences WHERE absence_id = #{id}
+    </delete>
+</mapper>

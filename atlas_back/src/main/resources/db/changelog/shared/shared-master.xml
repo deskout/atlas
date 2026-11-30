@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!--
+        Solo en la BD principal (la de spring.datasource.url): lo que comparten todos los espacios.
+        Los festivos también son compartidos, pero su tabla (team.holidays) ya existía y sigue
+        en la BD principal. Cada espacio tiene su propia BD con db.changelog-master.xml.
+    -->
+    <includeAll path="db/changelog/shared/changes"/>
+</databaseChangeLog>

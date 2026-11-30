@@ -1,0 +1,27 @@
+@if (dialogService.activeConfirm(); as req) {
+  <div class="dialog-overlay" (click)="req.resolve(false)">
+    <div
+      class="dialog-box dialog-small"
+      role="alertdialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 class="dialog-title">{{ req.title }}</h2>
+      <p class="dialog-message">{{ req.message }}</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" (click)="req.resolve(false)">
+          {{ req.cancelText || 'Cancelar' }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-danger]="req.danger"
+          [class.btn-primary]="!req.danger"
+          (click)="req.resolve(true)"
+        >
+          {{ req.acceptText || 'Aceptar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

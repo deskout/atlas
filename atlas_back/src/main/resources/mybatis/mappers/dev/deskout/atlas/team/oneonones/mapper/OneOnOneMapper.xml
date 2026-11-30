@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.team.oneonones.mapper.OneOnOneMapper">
+
+    <resultMap id="oneOnOneResultMap" type="dev.deskout.atlas.team.oneonones.model.OneOnOne" autoMapping="true">
+        <id property="id" column="one_on_one_id" />
+    </resultMap>
+
+    <sql id="selectOneOnOne">
+        SELECT o.one_on_one_id, o.person_id, p.name AS person_name, o.day, o.mood, o.topics,
+               o.agreements, o.private_notes, o.created_at, o.updated_at
+        FROM team.one_on_ones o
+        JOIN team.people p ON p.person_id = o.person_id
+    </sql>
+
+    <select id="findByPerson" resultMap="oneOnOneResultMap">
+        <include refid="selectOneOnOne" />
+        WHERE o.person_id = #{personId}
+        ORDER BY o.day DESC, o.one_on_one_id DESC
+    </select>
+
+    <select id="findPrevious" resultMap="oneOnOneResultMap">
+        <include refid="selectOneOnOne" />
+        WHERE o.person_id = #{personId} AND o.day &lt;= #{before}
+        <if test="excludeId != null">AND o.one_on_one_id &lt;&gt; #{excludeId}</if>
+        ORDER BY o.day DESC, o.one_on_one_id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findById" resultMap="oneOnOneResultMap">
+        <include refid="selectOneOnOne" />
+        WHERE o.one_on_one_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="one_on_one_id">
+        INSERT INTO team.one_on_ones (person_id, day, mood, topics, agreements, private_notes)
+        VALUES (#{personId}, #{day}, #{mood}, #{topics}, #{agreements}, #{privateNotes})
+    </insert>
+
+    <update id="update">
+        UPDATE team.one_on_ones SET
+            person_id = #{personId},
+            day = #{day},
+            mood = #{mood},
+            topics = #{topics},
+            agreements = #{agreements},
+            private_notes = #{privateNotes},
+            updated_at = now()
+        WHERE one_on_one_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM team.one_on_ones WHERE one_on_one_id = #{id}
+    </delete>
+</mapper>

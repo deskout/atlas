@@ -1,0 +1,11 @@
+<div class="toasts" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast" [class]="'toast ' + toast.kind" (click)="toastService.dismiss(toast.id)">
+      <app-icon
+        [name]="toast.kind === 'error' ? 'alert' : toast.kind === 'success' ? 'check' : 'sparkles'"
+        [size]="16"
+      />
+      <span>{{ toast.message }}</span>
+    </div>
+  }
+</div>

@@ -1,0 +1,48 @@
+<button
+  class="trigger"
+  type="button"
+  [class.compact]="compact()"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="menu"
+  [title]="'Espacio: ' + (workspaces.current()?.name ?? '…')"
+  (click)="open.set(!open())"
+>
+  <span class="icon"><app-icon name="layers" [size]="16" /></span>
+  <span class="text">
+    @if (!compact()) {
+      <small>Espacio</small>
+    }
+    <span class="name">{{ workspaces.current()?.name ?? '…' }}</span>
+  </span>
+  <app-icon class="chevron" [class.up]="open()" name="chevronDown" [size]="15" />
+</button>
+
+@if (open()) {
+  <div class="menu" role="menu">
+    @for (w of workspaces.all(); track w.id) {
+      <button
+        class="item"
+        type="button"
+        role="menuitemradio"
+        [attr.aria-checked]="w.current"
+        [class.current]="w.current"
+        [disabled]="switching() !== null"
+        (click)="choose(w)"
+      >
+        <span class="item-name">{{ w.name }}</span>
+        @if (switching() === w.id) {
+          <span class="spinner"></span>
+        } @else if (w.current) {
+          <app-icon name="check" [size]="15" />
+        }
+      </button>
+    }
+    <span class="sep"></span>
+    <a class="item" routerLink="/espacios" [queryParams]="{ nuevo: 1 }" (click)="open.set(false)">
+      <app-icon name="plus" [size]="15" /> Nuevo espacio…
+    </a>
+    <a class="item" routerLink="/espacios" (click)="open.set(false)">
+      <app-icon name="layers" [size]="15" /> Gestionar, exportar, importar…
+    </a>
+  </div>
+}

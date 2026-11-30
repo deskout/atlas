@@ -1,0 +1,116 @@
+# Atlas
+
+Gestión del equipo (personas, ausencias, festivos, 1:1, conocimiento y formación), de su trabajo (proyectos, tareas y planificación) y de lo que sabe (el **Cerebro**: notas en Markdown). Las horas se imputan en otra herramienta, no aquí.
+
+- `atlas_back/`: Spring Boot 3.2, Java 17, MyBatis, Liquibase y PostgreSQL. Puerto **8084**.
+- `atlas_front/`: Angular 21 (standalone + signals). Puerto de desarrollo **4204**.
+
+```
+navegador ─▶ 127.0.0.1:4280 ─▶ frontend (nginx) ──/api──▶ backend (Spring Boot) ─▶ PostgreSQL del Mac
+             └──────────────── Docker ───────────────────────────────┘             (host.docker.internal)
+```
+
+## Instalar en otro Mac
+
+Requisitos: un runtime de Docker (Rancher Desktop con el motor **dockerd/moby**, OrbStack o Docker Desktop), PostgreSQL arrancado (17 o anterior, por el `pg_dump` de la imagen) y el GitHub CLI con sesión (`brew install gh && gh auth login`), porque el repo es privado.
+
+```bash
+gh repo clone deskout/atlas ~/atlas
+cd ~/atlas && ./instalar.sh     # pide usuario/contraseña de Postgres, crea el .env y la BD, arranca y abre el navegador
+```
+
+Para actualizar: `./actualizar.sh` (hace backup de las BD, `git pull` y reconstruye). Los datos no viajan por git: para llevarlos de un Mac a otro, **Exportar/Importar** espacio.
+
+## Arrancar con Docker (uso normal)
+
+Requisitos: un runtime de Docker ([OrbStack](https://orbstack.dev) es el más ligero en Mac: `brew install orbstack`) y la BD `atlas` creada en el Postgres del Mac (desde pgAdmin, o `createdb atlas`).
+
+```bash
+cp .env.example .env          # usuario/contraseña de Postgres, puerto, carpeta de backups
+docker compose up -d --build
+open http://localhost:4280
+```
+
+Las tablas las crea Liquibase al arrancar el backend. Para actualizar tras cambiar código: `docker compose up -d --build`.
+
+**Sin login**: Atlas solo se publica en `127.0.0.1` y nginx rechaza cualquier otro `Host`, así que solo se entra desde este Mac. Si algún día se expone a la red, hay que añadir autenticación antes (como Mewtwo).
+
+## Desarrollo en local
+
+Requisitos: Java 17, Maven y Node.
+
+```bash
+# Back (perfil dev: BD atlas en localhost con el usuario deskout)
+cd atlas_back && mvn spring-boot:run
+
+# Front
+cd atlas_front && npm install && npm start   # http://localhost:4204 (/api va al 8084 por proxy.conf.json)
+```
+
+Tests del back: `mvn test`.
+
+## Estructura de datos
+
+Una sola BD con dos esquemas:
+
+| Esquema | Contenido |
+|---------|-----------|
+| `team`  | Personas, ausencias, festivos, 1:1, skills (matriz de conocimiento) y objetivos de formación |
+| `work`  | Proyectos y tareas |
+
+El **Cerebro** no está en la BD: son ficheros `.md` en `BRAIN_DIR` (`./cerebro` por defecto, también en desarrollo):
+
+```
+cerebro/
+  Común/            conocimiento general
+  Proyectos/API/    una carpeta por proyecto, con su código (si cambia el código, la carpeta se renombra)
+  .trash/           lo borrado desde Atlas (la misma papelera que usa Obsidian)
+```
+
+Se puede abrir tal cual en Obsidian («Abrir carpeta como vault») o copiar a otro sitio. Los `[[enlaces]]` funcionan igual en los dos. Si una nota cambia en disco mientras se edita en Atlas, Atlas no la pisa: avisa y deja elegir. Ojo: no entra en los backups de `pg_dump`; cópiala aparte (o tenla en iCloud, git…).
+
+El trabajo referencia a las personas del equipo, nunca al revés. Los cambios de esquema van como changesets SQL nuevos en `atlas_back/src/main/resources/db/changelog/schemas/` (nunca se edita uno ya aplicado).
+
+## Espacios de trabajo
+
+Para cambiar de cliente (hoy banca, mañana seguros) sin mezclar datos. Se gestionan en **Espacios** y se cambia con el selector de la barra lateral.
+
+| Qué | Dónde |
+|-----|-------|
+| Lista de espacios (`core.workspaces`) y **festivos** (compartidos) | BD principal (`DB_NAME`, `atlas`) |
+| Personas, ausencias, 1:1, conocimiento, proyectos, tareas de cada espacio | Una BD por espacio: la principal para el primero, `atlas_<nombre>` para los demás |
+| Notas de **Común** (compartidas) | `cerebro/Común/` |
+| Notas de proyectos de cada espacio | `cerebro/<Espacio>/` |
+
+- Todo se guarda solo: cambiar de espacio no pierde nada.
+- Un espacio nuevo crea su BD (hace falta que el usuario de Postgres pueda crear BD: `ALTER ROLE deskout CREATEDB`) con todas las tablas, vacías.
+- **Exportar** descarga un `.zip` (`workspace.json`, `data.dump` de `pg_dump` y `cerebro/…` con sus notas). **Importar** crea un espacio nuevo con eso; si el nombre está cogido, le añade «(2)».
+- Al borrar un espacio se borra su BD y sus notas van a `cerebro/.trash/`. El espacio abierto y el principal no se pueden borrar.
+- La primera vez que arranca esta versión, lo que hubiera pasa a ser el espacio **«Principal»** (renómbralo) y sus notas de proyectos se mueven a `cerebro/Principal/`.
+- Las migraciones (Liquibase) las lanza Atlas al arrancar, en la principal y en cada espacio.
+
+## Cómo calcula las cosas
+
+- **Días laborables y capacidad**: lunes a viernes, sin festivos ni ausencias. Cada persona tiene comunidad autónoma y municipio: los festivos nacionales le cuentan a todos, los autonómicos y locales solo a quien coincida. Las ausencias solicitadas cuentan como previstas; las rechazadas no.
+- **Planificación**: las horas estimadas de cada tarea abierta se reparten entre los días laborables de su asignado, desde el inicio previsto (u hoy) hasta la fecha límite. Las vencidas caen hoy. La semana en curso solo cuenta desde hoy.
+- **Bus factor**: una skill está en riesgo si la dominan (nivel ≥ 3) una persona o ninguna. Las sugerencias de formación proponen como mentor a quien más nivel tiene y menos mentorías lleva.
+- **1:1**: cada persona tiene su frecuencia (14 días por defecto); se avisa cuando se pasa.
+
+## Backups
+
+El backend hace un `pg_dump` (formato custom) de la BD de cada espacio cada `BACKUP_EVERY_HOURS` horas, lo guarda en `BACKUP_DIR` (`./backups` por defecto) y conserva los `BACKUP_KEEP` últimos de cada BD. Desde la pantalla **Backups** se ve el estado y se puede lanzar uno a mano.
+
+Restaurar:
+
+```bash
+pg_restore -h localhost -U deskout -d atlas --clean --if-exists backups/atlas_atlas_AAAAMMDD_HHMMSS.dump
+```
+
+`pg_dump` tiene que ser de la misma versión mayor que el servidor (o más nueva). La imagen trae el de Postgres 17; si actualizas Postgres, cambia `PG_CLIENT` en `atlas_back/Dockerfile`.
+
+## Si el backend no conecta a Postgres desde Docker
+
+`docker compose logs backend`. Lo habitual:
+
+- **Contraseña**: si tu usuario de Postgres la tiene, ponla en `DB_PASSWORD`.
+- **Postgres solo escucha en localhost**: Docker Desktop y OrbStack reenvían `host.docker.internal` al Mac, así que normalmente funciona tal cual. Si no, en `postgresql.conf` pon `listen_addresses = '*'`, en `pg_hba.conf` permite la red de Docker con contraseña (p. ej. `host all deskout 192.168.0.0/16 scram-sha-256`: `all` y no `atlas`, porque cada espacio tiene su BD; la IP exacta sale en el error del log) y reinicia Postgres (`brew services restart postgresql@17`). El firewall de macOS impide que eso quede abierto a la red si está activado.

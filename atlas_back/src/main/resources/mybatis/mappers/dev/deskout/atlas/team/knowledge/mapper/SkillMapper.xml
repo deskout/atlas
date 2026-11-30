@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.team.knowledge.mapper.SkillMapper">
+
+    <resultMap id="skillResultMap" type="dev.deskout.atlas.team.knowledge.model.Skill" autoMapping="true">
+        <id property="id" column="skill_id" />
+    </resultMap>
+
+    <select id="findAll" resultMap="skillResultMap">
+        SELECT skill_id, name, category FROM team.skills
+        ORDER BY category NULLS LAST, lower(name)
+    </select>
+
+    <select id="findById" resultMap="skillResultMap">
+        SELECT skill_id, name, category FROM team.skills WHERE skill_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="skill_id">
+        INSERT INTO team.skills (name, category) VALUES (#{name}, #{category})
+    </insert>
+
+    <update id="update">
+        UPDATE team.skills SET name = #{name}, category = #{category} WHERE skill_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM team.skills WHERE skill_id = #{id}
+    </delete>
+
+    <select id="findLevels" resultType="dev.deskout.atlas.team.knowledge.model.SkillLevel">
+        SELECT ps.person_id, ps.skill_id, ps.level
+        FROM team.person_skills ps
+        JOIN team.people p ON p.person_id = ps.person_id
+        WHERE p.active
+    </select>
+
+    <select id="findLevel" resultType="java.lang.Integer">
+        SELECT level FROM team.person_skills WHERE person_id = #{personId} AND skill_id = #{skillId}
+    </select>
+
+    <insert id="upsertLevel">
+        INSERT INTO team.person_skills (person_id, skill_id, level)
+        VALUES (#{personId}, #{skillId}, #{level})
+        ON CONFLICT (person_id, skill_id) DO UPDATE SET level = EXCLUDED.level
+    </insert>
+
+    <delete id="deleteLevel">
+        DELETE FROM team.person_skills WHERE person_id = #{personId} AND skill_id = #{skillId}
+    </delete>
+
+    <select id="findMentors" resultType="dev.deskout.atlas.team.knowledge.model.MentorCandidate">
+        SELECT p.person_id, p.name, ps.level,
+               (SELECT count(*) FROM team.learning_goals g
+                 WHERE g.mentor_id = p.person_id
+                   AND g.status IN ('INTERESTED', 'IN_PROGRESS')) AS active_mentorships
+        FROM team.person_skills ps
+        JOIN team.people p ON p.person_id = ps.person_id
+        WHERE ps.skill_id = #{skillId} AND ps.level &gt;= #{minLevel} AND p.active
+    </select>
+</mapper>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!--
+        Dos esquemas de Postgres:
+          team -> el equipo: personas, ausencias, festivos, 1:1, conocimiento y formación
+          work -> el trabajo: proyectos, tareas e imputación de horas
+        El trabajo referencia a las personas del equipo, nunca al revés.
+    -->
+    <includeAll path="db/changelog/schemas"/>
+</databaseChangeLog>

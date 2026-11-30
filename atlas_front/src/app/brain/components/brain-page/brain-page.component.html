@@ -1,0 +1,158 @@
+<app-page-header
+  title="Cerebro"
+  subtitle="El conocimiento común y el de cada proyecto. Son ficheros Markdown: la carpeta se abre tal cual en Obsidian."
+  icon="brain"
+  color="var(--section-cerebro)"
+>
+  <button class="btn btn-primary" type="button" (click)="newNote()">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva nota
+  </button>
+</app-page-header>
+
+<div class="brain" [class.has-note]="!!nota()">
+  <aside class="card side" aria-label="Notas">
+    <label class="search">
+      <app-icon name="search" [size]="16" />
+      <input
+        class="input"
+        type="search"
+        placeholder="Buscar en el cerebro…"
+        aria-label="Buscar"
+        [ngModel]="query()"
+        (ngModelChange)="onQuery($event)"
+        (keydown.escape)="clearQuery()"
+      />
+    </label>
+
+    @if (results(); as results) {
+      <div class="hits">
+        @for (hit of results; track hit.path) {
+          @if (hit.type === 'FOLDER') {
+            <button class="hit folder-hit" type="button" (click)="openFolder(hit.path)">
+              <span class="hit-name"><app-icon name="folder" [size]="14" /> {{ hit.name }}</span>
+              <span class="hit-folder">{{ folderOf(hit.path) || 'Raíz' }} · carpeta</span>
+            </button>
+          } @else {
+            <a
+              class="hit"
+              [class.active]="hit.path === nota()"
+              routerLink="/cerebro"
+              [queryParams]="{ nota: hit.path }"
+            >
+              <span class="hit-name"><app-icon name="note" [size]="14" /> {{ hit.name }}</span>
+              <span class="hit-folder">{{ folderOf(hit.path) }}</span>
+              @if (hit.snippet) {
+                <span class="hit-snippet">{{ hit.snippet }}</span>
+              }
+            </a>
+          }
+        } @empty {
+          <p class="none">Nada con «{{ query().trim() }}».</p>
+        }
+      </div>
+    } @else {
+      <section class="group">
+        <header class="group-head">
+          <span>Común</span>
+          <button class="act" type="button" title="Nueva nota en Común" (click)="newNote(COMMON)">
+            <app-icon name="filePlus" [size]="14" />
+          </button>
+          <button
+            class="act"
+            type="button"
+            title="Nueva carpeta en Común"
+            (click)="newFolder(COMMON)"
+          >
+            <app-icon name="folderPlus" [size]="14" />
+          </button>
+        </header>
+        @if (commonItems().length) {
+          <app-brain-tree [items]="commonItems()" />
+        } @else if (store.loaded()) {
+          <p class="none">Lo que vale para todos: guías, convenciones, cómo se hace qué…</p>
+        }
+      </section>
+
+      <section class="group">
+        <header class="group-head">
+          <span>Proyectos</span>
+          <button
+            class="act"
+            type="button"
+            title="Nueva nota en un proyecto"
+            (click)="newProjectNote()"
+          >
+            <app-icon name="filePlus" [size]="14" />
+          </button>
+          <button
+            class="act"
+            type="button"
+            title="Nueva carpeta en Proyectos"
+            (click)="newFolder(PROJECTS)"
+          >
+            <app-icon name="folderPlus" [size]="14" />
+          </button>
+        </header>
+        @if (projectItems().length) {
+          <app-brain-tree [items]="projectItems()" emptyText="Sin notas todavía" />
+        } @else if (store.loaded()) {
+          <p class="none">Cada proyecto tendrá aquí su carpeta.</p>
+        }
+      </section>
+
+      @if (otherItems().length) {
+        <section class="group">
+          <header class="group-head">
+            <span>Otras</span>
+          </header>
+          <app-brain-tree [items]="otherItems()" />
+        </section>
+      }
+    }
+  </aside>
+
+  <section class="card main">
+    @if (nota(); as path) {
+      <app-brain-note [path]="path" (back)="back()" />
+    } @else {
+      <div class="welcome">
+        <div class="empty-state">
+          <span class="empty-icon"><app-icon name="brain" [size]="26" /></span>
+          <h3>Todo lo que sabe el equipo, en un sitio</h3>
+          <p>
+            Escribe en <b>Común</b> lo que vale para todos y en la carpeta de cada proyecto lo suyo.
+            Enlaza notas con <code>[[Nombre]]</code>.
+          </p>
+          <button class="btn btn-primary btn-sm" type="button" (click)="newNote()">
+            Nueva nota
+          </button>
+        </div>
+
+        @if (recent().length) {
+          <h2 class="section-title">Últimas modificadas</h2>
+          <div class="recent stagger">
+            @for (note of recent(); track note.path; let i = $index) {
+              <a
+                class="recent-note"
+                [style.--i]="i"
+                routerLink="/cerebro"
+                [queryParams]="{ nota: note.path }"
+              >
+                <app-icon name="note" [size]="16" />
+                <span class="recent-name">{{ note.name }}</span>
+                <span class="recent-folder">{{ folderOf(note.path) }}</span>
+                @if (note.updatedAt) {
+                  <span class="recent-date">{{ relativeDate(note.updatedAt) }}</span>
+                }
+              </a>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+@if (dialog(); as config) {
+  <app-name-dialog [config]="config" (closed)="dialog.set(null)" (done)="onDialogDone($event)" />
+}

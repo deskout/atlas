@@ -1,0 +1,61 @@
+<div class="dialog-overlay" (click)="closed.emit()">
+  <form class="dialog-box form" role="dialog" aria-modal="true"
+    (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+    <div class="form-head">
+      <h2 class="dialog-title">{{ holiday() ? 'Editar festivo' : 'Nuevo festivo' }}</h2>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="closed.emit()">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="h-day">Fecha</label>
+        <input id="h-day" class="input" type="date" name="day" required [ngModel]="day()" (ngModelChange)="day.set($event)" />
+      </div>
+      <div class="field">
+        <label for="h-name">Nombre</label>
+        <input id="h-name" class="input" name="name" maxlength="120" required autocomplete="off"
+          [ngModel]="name()" (ngModelChange)="name.set($event)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Ámbito</label>
+      <div class="segmented">
+        @for (s of scopes; track s[0]) {
+          <button type="button" [class.active]="scope() === s[0]" (click)="scope.set(s[0])">{{ s[1] }}</button>
+        }
+      </div>
+      <p class="form-note">{{ hint() }}</p>
+    </div>
+
+    @if (scope() !== 'NATIONAL') {
+      <div class="field">
+        <label for="h-area">{{ scope() === 'REGIONAL' ? 'Comunidad autónoma' : 'Municipio' }}</label>
+        <input id="h-area" class="input" name="area" required autocomplete="off"
+          [attr.list]="scope() === 'REGIONAL' ? 'h-regions' : 'h-cities'"
+          [ngModel]="area()" (ngModelChange)="area.set($event)" />
+        <datalist id="h-regions">
+          @for (r of regions; track r) {
+            <option [value]="r"></option>
+          }
+        </datalist>
+        <datalist id="h-cities">
+          @for (c of cities(); track c) {
+            <option [value]="c"></option>
+          }
+        </datalist>
+      </div>
+    }
+
+    @if (error()) {
+      <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancelar</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!valid() || submitting()">Guardar</button>
+    </div>
+  </form>
+</div>

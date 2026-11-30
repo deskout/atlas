@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.work.tasks.mapper.TaskMapper">
+
+    <resultMap id="taskResultMap" type="dev.deskout.atlas.work.tasks.model.Task" autoMapping="true">
+        <id property="id" column="task_id" />
+    </resultMap>
+
+    <sql id="selectTask">
+        SELECT t.task_id, t.project_id, pr.code AS project_code, pr.name AS project_name,
+               t.assignee_id, pe.name AS assignee_name, t.title, t.description, t.status, t.priority,
+               t.estimate_hours, t.start_date, t.due_date, t.completed_at, t.created_at, t.updated_at
+        FROM work.tasks t
+        JOIN work.projects pr ON pr.project_id = t.project_id
+        LEFT JOIN team.people pe ON pe.person_id = t.assignee_id
+    </sql>
+
+    <!-- Más prioritarias primero; a igualdad, las que antes vencen -->
+    <select id="findAll" resultMap="taskResultMap">
+        <include refid="selectTask" />
+        <where>
+            <if test="f.projectId != null">AND t.project_id = #{f.projectId}</if>
+            <if test="f.unassigned">AND t.assignee_id IS NULL</if>
+            <if test="!f.unassigned and f.assigneeId != null">AND t.assignee_id = #{f.assigneeId}</if>
+            <if test="f.q != null">
+                AND (t.title ILIKE '%' || #{f.q} || '%' OR t.description ILIKE '%' || #{f.q} || '%'
+                     OR (pr.code || '-' || t.task_id) ILIKE #{f.q} || '%')
+            </if>
+            <if test="f.onlyOpen">AND t.status &lt;&gt; 'DONE'</if>
+            <if test="f.hideOldDone">
+                AND NOT (t.status = 'DONE' AND t.completed_at &lt; now() - interval '14 days')
+            </if>
+        </where>
+        ORDER BY t.priority DESC, t.due_date NULLS LAST, t.task_id
+    </select>
+
+    <select id="findById" resultMap="taskResultMap">
+        <include refid="selectTask" />
+        WHERE t.task_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="task_id">
+        INSERT INTO work.tasks (project_id, assignee_id, title, description, status, priority,
+                                estimate_hours, start_date, due_date, completed_at)
+        VALUES (#{projectId}, #{assigneeId}, #{title}, #{description}, #{status}, #{priority},
+                #{estimateHours}, #{startDate}, #{dueDate},
+                CASE WHEN #{status} = 'DONE' THEN now() END)
+    </insert>
+
+    <update id="update">
+        UPDATE work.tasks SET
+            project_id = #{projectId},
+            assignee_id = #{assigneeId},
+            title = #{title},
+            description = #{description},
+            status = #{status},
+            priority = #{priority},
+            estimate_hours = #{estimateHours},
+            start_date = #{startDate},
+            due_date = #{dueDate},
+            completed_at = CASE WHEN #{status} = 'DONE' THEN coalesce(completed_at, now()) END,
+            updated_at = now()
+        WHERE task_id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE work.tasks SET
+            status = #{status},
+            completed_at = CASE WHEN #{status} = 'DONE' THEN coalesce(completed_at, now()) END,
+            updated_at = now()
+        WHERE task_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM work.tasks WHERE task_id = #{id}
+    </delete>
+</mapper>

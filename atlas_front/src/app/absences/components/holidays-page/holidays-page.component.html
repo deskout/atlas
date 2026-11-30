@@ -1,0 +1,64 @@
+<app-page-header
+  title="Ausencias"
+  subtitle="Festivos nacionales, autonómicos y locales de cada persona."
+  icon="umbrella"
+  color="var(--section-ausencias)"
+>
+  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nuevo festivo
+  </button>
+</app-page-header>
+
+<app-tabs [tabs]="tabs" />
+
+<div class="toolbar">
+  <button class="btn btn-sm btn-icon" type="button" aria-label="Año anterior" (click)="setYear(-1)">
+    <app-icon name="chevronLeft" [size]="16" />
+  </button>
+  <h2 style="font-size: 18px; min-width: 60px; text-align: center">{{ year() }}</h2>
+  <button class="btn btn-sm btn-icon" type="button" aria-label="Año siguiente" (click)="setYear(1)">
+    <app-icon name="chevronRight" [size]="16" />
+  </button>
+  <span class="spacer"></span>
+  <button class="btn btn-sm" type="button" (click)="loadNational()"
+    title="Los 10 festivos nacionales comunes, con Viernes Santo">
+    <app-icon name="download" [size]="15" /> Cargar nacionales de {{ year() }}
+  </button>
+</div>
+<p class="hint">
+  Los autonómicos y locales cambian cada año: añádelos según el boletín de cada comunidad. Se descuentan
+  de los días laborables, la capacidad y la planificación de quien le toquen.
+</p>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Fecha</th><th>Día</th><th>Nombre</th><th>Ámbito</th><th>Comunidad / municipio</th><th>Afecta a</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (h of holidays(); track h.id) {
+        <tr class="clickable" (click)="editing.set(h)">
+          <td class="nowrap"><b>{{ fmtDate(h.day) }}</b></td>
+          <td class="muted">{{ weekday(h.day) }}</td>
+          <td>{{ h.name }}</td>
+          <td><span class="badge" [class.info]="h.scope === 'NATIONAL'">{{ scopeLabels[h.scope] }}</span></td>
+          <td class="muted">{{ h.area }}</td>
+          <td class="muted clip">{{ h.wholeTeam ? 'Todo el equipo' : h.affects?.join(', ') || 'Nadie del equipo' }}</td>
+          <td class="actions">
+            <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Borrar" (click)="$event.stopPropagation(); remove(h)">
+              <app-icon name="trash" [size]="15" />
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        @if (loaded()) {
+          <tr><td colspan="7" class="table-empty">Sin festivos en {{ year() }}. Empieza cargando los nacionales.</td></tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (editing() !== undefined) {
+  <app-holiday-form [holiday]="editing() ?? null" [cities]="cities()" (closed)="editing.set(undefined)" (saved)="onSaved()" />
+}

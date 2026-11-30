@@ -1,0 +1,110 @@
+<div class="dialog-overlay" (click)="closed.emit()">
+  <form
+    class="dialog-box dialog-wide form"
+    role="dialog"
+    aria-modal="true"
+    (click)="$event.stopPropagation()"
+    (ngSubmit)="submit()"
+  >
+    <div class="form-head">
+      <h2 class="dialog-title">{{ person() ? 'Editar persona' : 'Nueva persona' }}</h2>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="closed.emit()">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="p-name">Nombre</label>
+        <input id="p-name" class="input" name="name" maxlength="120" required autocomplete="off"
+          [ngModel]="name()" (ngModelChange)="name.set($event)" />
+      </div>
+      <div class="field">
+        <label for="p-email">Email <span class="optional">(opcional)</span></label>
+        <input id="p-email" class="input" type="email" name="email" autocomplete="off"
+          [ngModel]="email()" (ngModelChange)="email.set($event)" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="p-role">Rol</label>
+        <input id="p-role" class="input" name="role" placeholder="Backend, QA, DevOps…"
+          [ngModel]="role()" (ngModelChange)="role.set($event)" />
+      </div>
+      <div class="field">
+        <label for="p-sen">Nivel</label>
+        <select id="p-sen" class="input" name="seniority"
+          [ngModel]="seniority()" (ngModelChange)="seniority.set($event)">
+          <option value="">— Sin indicar —</option>
+          @for (s of seniorityOptions(); track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="p-start">Fecha de alta</label>
+        <input id="p-start" class="input" type="date" name="startDate"
+          [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="p-hours">Jornada (h/semana)</label>
+        <input id="p-hours" class="input" type="number" name="weeklyHours" min="0" max="60" step="0.5"
+          [ngModel]="weeklyHours()" (ngModelChange)="weeklyHours.set($event)" />
+      </div>
+      <div class="field">
+        <label for="p-vac">Vacaciones (días/año)</label>
+        <input id="p-vac" class="input" type="number" name="vacationDays" min="0" max="60"
+          [ngModel]="vacationDays()" (ngModelChange)="vacationDays.set($event)" />
+      </div>
+      <div class="field">
+        <label for="p-1a1">1:1 cada (días)</label>
+        <input id="p-1a1" class="input" type="number" name="oneOnOneDays" min="1" max="180"
+          [ngModel]="oneOnOneDays()" (ngModelChange)="oneOnOneDays.set($event)" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="p-region">Comunidad autónoma</label>
+        <input id="p-region" class="input" name="region" list="regions" placeholder="Para festivos autonómicos"
+          [ngModel]="region()" (ngModelChange)="region.set($event)" />
+        <datalist id="regions">
+          @for (r of regions; track r) {
+            <option [value]="r"></option>
+          }
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="p-city">Municipio</label>
+        <input id="p-city" class="input" name="city" placeholder="Para festivos locales"
+          [ngModel]="city()" (ngModelChange)="city.set($event)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="p-notes">Notas <span class="optional">(objetivos, intereses, contexto…)</span></label>
+      <textarea id="p-notes" class="input" name="notes" rows="3"
+        [ngModel]="notes()" (ngModelChange)="notes.set($event)"></textarea>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" name="active" [ngModel]="active()" (ngModelChange)="active.set($event)" />
+      Activa en el equipo <span class="faint">(desmárcalo si se va: se conserva su historial)</span>
+    </label>
+
+    @if (error()) {
+      <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancelar</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!name().trim() || submitting()">
+        {{ person() ? 'Guardar' : 'Añadir persona' }}
+      </button>
+    </div>
+  </form>
+</div>

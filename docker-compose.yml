@@ -1,0 +1,68 @@
+# Atlas en el Mac: front (nginx) + back (Spring Boot) en Docker; la BD es el PostgreSQL del Mac.
+# Versiones fijas en todas las imágenes: se actualizan a mano.
+#
+#   navegador -> 127.0.0.1:${ATLAS_PORT} -> frontend:8080 (nginx) --/api--> backend:8084 -> Postgres del Mac
+
+# Ajustes comunes de endurecimiento
+x-hardening: &hardening
+  restart: unless-stopped
+  # Ningún proceso puede ganar privilegios (setuid, etc.)
+  security_opt:
+    - no-new-privileges:true
+  # Ninguna capacidad de root
+  cap_drop:
+    - ALL
+  # Logs acotados: que no puedan llenar el disco
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  backend:
+    <<: *hardening
+    build: ./atlas_back
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://host.docker.internal:${DB_PORT:-5432}/${DB_NAME:-atlas}
+      DB_USERNAME: ${DB_USERNAME:?Falta DB_USERNAME en el .env}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    # host.docker.internal = el Mac (Docker Desktop y OrbStack ya lo traen; esto lo asegura)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Los backups quedan en una carpeta normal del Mac
+      - ${BACKUP_DIR:-./backups}:/backups
+      # El cerebro: notas Markdown en una carpeta del Mac (se puede abrir como vault de Obsidian)
+      - ${BRAIN_DIR:-./cerebro}:/cerebro
+    # Sin "ports": solo lo alcanza el front
+    mem_limit: 768m
+    pids_limit: 200
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8084/projects || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  frontend:
+    <<: *hardening
+    build: ./atlas_front
+    read_only: true
+    tmpfs:
+      # nginx sin root guarda aquí su pid y sus temporales
+      - /tmp
+    depends_on:
+      backend:
+        condition: service_healthy
+    # Solo en 127.0.0.1: nadie de la red puede entrar (Atlas no tiene login)
+    ports:
+      - "127.0.0.1:${ATLAS_PORT:-4280}:8080"
+    mem_limit: 128m
+    pids_limit: 100

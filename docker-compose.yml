@@ -33,9 +33,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-}
       BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-24}
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
-    # host.docker.internal = el Mac (Docker Desktop y OrbStack ya lo traen; esto lo asegura)
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    # host.docker.internal = el Mac: lo resuelven solos OrbStack, Docker Desktop y Rancher Desktop.
+    # No forzarlo con extra_hosts "host-gateway": en Rancher Desktop apunta a su VM y no al Mac.
     volumes:
       # Los backups quedan en una carpeta normal del Mac
       - ${BACKUP_DIR:-./backups}:/backups

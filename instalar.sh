@@ -94,6 +94,10 @@ if ! docker compose up -d --build --wait; then
 fi
 ok "Atlas en marcha"
 
+step "6. App para el Launchpad y el Dock"
+./mac/crear_app.sh
+
 open "http://localhost:$ATLAS_PORT"
 printf '\n\033[1mListo:\033[0m http://localhost:%s\n' "$ATLAS_PORT"
-echo "Para actualizar a la última versión: ./actualizar.sh"
+echo "A partir de ahora abre Atlas desde el Launchpad o Spotlight (arrástrala al Dock si quieres)."
+echo "Al abrirla, si hay una versión nueva te pregunta si quieres actualizar."

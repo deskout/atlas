@@ -18,7 +18,9 @@ echo "Buscando cambios…"
 git fetch --quiet
 if [[ "$(git rev-parse HEAD)" == "$(git rev-parse '@{u}')" ]]; then
   ok "Ya tienes la última versión"
-  docker compose up -d --wait >/dev/null 2>&1 && ok "Atlas en marcha: http://localhost:$ATLAS_PORT"
+  # Por si el código se bajó a mano con git pull: reconstruir (con la caché de Docker, si no cambió nada es rápido)
+  docker compose up -d --build --wait >/dev/null || fail "Docker no ha podido arrancar Atlas."
+  ok "Atlas en marcha: http://localhost:$ATLAS_PORT"
   exit 0
 fi
 git log --oneline HEAD..'@{u}' | sed 's/^/    /'

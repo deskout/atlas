@@ -1,9 +1,10 @@
 # Credenciales locales: nunca a git
 .env
 
-# Datos de cada Mac (la BD está en Postgres; esto son los backups y las notas)
-backups/
-cerebro/
+# Datos de cada Mac (la BD está en Postgres; esto son los backups y las notas).
+# Con "/" delante: solo las carpetas de la raíz, no las del código que se llaman igual
+/backups/
+/cerebro/
 
 # Dependencias y compilados: se regeneran al construir
 node_modules/

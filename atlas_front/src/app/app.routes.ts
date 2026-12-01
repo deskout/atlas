@@ -8,7 +8,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'panel',
-        title: 'Panel · Atlas',
+        title: 'Atlas',
         loadComponent: () =>
           import('./dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },

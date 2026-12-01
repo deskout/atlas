@@ -28,6 +28,16 @@ class WorkDaysTest {
     }
 
     @Test
+    void fortyThreeHourWeekIsNineHoursMondayToThursdayAndSevenOnFriday() {
+        LocalDate monday = LocalDate.of(2026, 12, 7);
+        assertEquals(43.0, WorkDays.capacity(43, monday, monday.plusDays(6), Set.of()));
+        // Sin el martes 8 (festivo): 3 × 9 + 7
+        assertEquals(34.0, WorkDays.capacity(43, monday, monday.plusDays(6), Set.of(LocalDate.of(2026, 12, 8))));
+        // Sólo el viernes
+        assertEquals(7.0, WorkDays.capacity(43, monday.plusDays(4), monday.plusDays(4), Set.of()));
+    }
+
+    @Test
     void emptyRangeHasNoDays() {
         assertEquals(0, WorkDays.count(LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 1), Set.of()));
     }

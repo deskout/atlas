@@ -40,9 +40,27 @@ public final class WorkDays {
         return from.isAfter(to) ? 0 : available(from, to, off).size();
     }
 
-    /** Horas disponibles: jornada semanal / 5 por cada día laborable libre. */
+    /** Horas disponibles: la suma de las horas de cada día laborable libre según la jornada semanal. */
     public static double capacity(double weeklyHours, LocalDate from, LocalDate to, Collection<LocalDate> off) {
-        return round(count(from, to, off) * weeklyHours / 5.0);
+        if (from.isAfter(to)) {
+            return 0;
+        }
+        double total = 0;
+        for (LocalDate d : available(from, to, off)) {
+            total += hoursOn(weeklyHours, d.getDayOfWeek());
+        }
+        return round(total);
+    }
+
+    /**
+     * Horas de un día laborable. La jornada de 43 h es de 9 h de lunes a jueves y 7 h el viernes;
+     * el resto de jornadas se reparten a partes iguales entre los cinco días.
+     */
+    public static double hoursOn(double weeklyHours, DayOfWeek day) {
+        if (weeklyHours == 43) {
+            return day == DayOfWeek.FRIDAY ? 7 : 9;
+        }
+        return weeklyHours / 5.0;
     }
 
     public static double round(double value) {

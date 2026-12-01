@@ -47,6 +47,13 @@ public class SkillsController {
         return skillsService.update(id, skill);
     }
 
+    /** Nuevo orden de las skills (ids en el orden deseado) */
+    @PutMapping(value = "/order", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> reorder(@RequestBody List<Long> ids) {
+        skillsService.reorder(ids);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         skillsService.delete(id);

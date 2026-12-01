@@ -1001,3 +1001,19 @@ pre.cmd {
   flex-wrap: wrap;
   align-self: flex-start;
 }
+
+/* Skill que se arrastra en la matriz de Conocimiento (el clon vive en <body>, fuera de la tabla) */
+.skill-drag-preview {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  border: 1px solid var(--section-conocimiento);
+  border-radius: 8px;
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-md);
+  cursor: grabbing;
+}
+
+.skill-drag-preview button {
+  cursor: grabbing;
+}

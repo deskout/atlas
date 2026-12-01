@@ -8,7 +8,7 @@
 
     <select id="findAll" resultMap="skillResultMap">
         SELECT skill_id, name, category FROM team.skills
-        ORDER BY category NULLS LAST, lower(name)
+        ORDER BY position, category NULLS LAST, lower(name)
     </select>
 
     <select id="findById" resultMap="skillResultMap">
@@ -16,11 +16,16 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="skill_id">
-        INSERT INTO team.skills (name, category) VALUES (#{name}, #{category})
+        INSERT INTO team.skills (name, category, position)
+        VALUES (#{name}, #{category}, (SELECT coalesce(max(position), 0) + 1 FROM team.skills))
     </insert>
 
     <update id="update">
         UPDATE team.skills SET name = #{name}, category = #{category} WHERE skill_id = #{id}
+    </update>
+
+    <update id="updatePosition">
+        UPDATE team.skills SET position = #{position} WHERE skill_id = #{id}
     </update>
 
     <delete id="delete">

@@ -19,6 +19,8 @@ public interface SkillMapper {
 
     void update(Skill skill);
 
+    void updatePosition(@Param("id") Long id, @Param("position") int position);
+
     void delete(@Param("id") Long id);
 
     /** Niveles de las personas activas */

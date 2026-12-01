@@ -50,6 +50,19 @@
   cursor: pointer;
 }
 
+.skill button:active {
+  cursor: grabbing;
+}
+
+/* Arrastrar skills: el hueco donde caerá y la animación de las demás */
+.skill.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drop-list-dragging .skill:not(.cdk-drag-placeholder) {
+  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1);
+}
+
 .skill button:hover {
   background: rgba(255, 255, 255, 0.04);
 }

@@ -1,3 +1,4 @@
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../@core/components/page-header/page-header.component';
@@ -23,7 +24,7 @@ interface Picking {
 
 @Component({
   selector: 'app-skills-matrix',
-  imports: [IconComponent, PageHeaderComponent, TabsComponent, SkillFormComponent],
+  imports: [CdkDropList, CdkDrag, IconComponent, PageHeaderComponent, TabsComponent, SkillFormComponent],
   templateUrl: './skills-matrix.component.html',
   styleUrl: './skills-matrix.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -93,6 +94,23 @@ export class SkillsMatrixComponent implements OnInit {
     this.service.setLevel({ personId: p.personId, skillId: p.skill.id!, level }).subscribe({
       next: () => this.load(),
       error: (err) => this.toasts.error(errorMessage(err)),
+    });
+  }
+
+  /** Suelta una skill arrastrada: se reordena al momento y se guarda el nuevo orden */
+  drop(event: CdkDragDrop<Skill[]>): void {
+    const m = this.matrix();
+    if (!m || event.previousIndex === event.currentIndex) {
+      return;
+    }
+    const skills = [...m.skills];
+    moveItemInArray(skills, event.previousIndex, event.currentIndex);
+    this.matrix.set({ ...m, skills });
+    this.service.reorderSkills(skills.map((s) => s.id!)).subscribe({
+      error: (err) => {
+        this.toasts.error(errorMessage(err));
+        this.load();
+      },
     });
   }
 

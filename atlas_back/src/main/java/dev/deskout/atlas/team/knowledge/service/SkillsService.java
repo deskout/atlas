@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -71,6 +72,16 @@ public class SkillsService {
         normalize(skill);
         skillMapper.update(skill);
         return getById(id);
+    }
+
+    /** Guarda el orden manual: las skills en el orden de la lista; las que no vengan, detrás */
+    @Transactional
+    public void reorder(List<Long> ids) {
+        List<Long> ordered = new ArrayList<>(new LinkedHashSet<>(ids));
+        skillMapper.findAll().stream().map(Skill::getId).filter(id -> !ordered.contains(id)).forEach(ordered::add);
+        for (int i = 0; i < ordered.size(); i++) {
+            skillMapper.updatePosition(ordered.get(i), i + 1);
+        }
     }
 
     @Transactional

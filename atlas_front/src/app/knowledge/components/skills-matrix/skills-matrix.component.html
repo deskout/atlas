@@ -15,7 +15,7 @@
   @for (l of levelsList; track l) {
     <span><i class="lvl" [attr.data-level]="l"></i>{{ l }} {{ levelLabels[l] }}</span>
   }
-  <span class="faint">· Clic en una celda para fijar el nivel · <em>2→4</em> = objetivo de formación activo</span>
+  <span class="faint">· Clic en una celda para fijar el nivel · Arrastra una skill para reordenarla · <em>2→4</em> = objetivo de formación activo</span>
 </div>
 
 @if (matrix(); as m) {
@@ -23,11 +23,13 @@
     <div class="table-wrap matrix">
       <table>
         <thead>
-          <tr>
+          <tr cdkDropList cdkDropListOrientation="horizontal" [cdkDropListData]="m.skills"
+            (cdkDropListDropped)="drop($event)">
             <th class="name"></th>
             @for (s of m.skills; track s.id) {
-              <th class="skill" [class]="'skill risk-' + risk(s)">
-                <button type="button" (click)="editing.set(s)" [title]="(s.category ? s.category + ' · ' : '') + 'Clic para editar'">
+              <th cdkDrag cdkDragLockAxis="x" cdkDragPreviewClass="skill-drag-preview" [class]="'skill risk-' + risk(s)">
+                <button type="button" (click)="editing.set(s)"
+                  [title]="(s.category ? s.category + ' · ' : '') + 'Clic para editar · Arrastra para reordenar'">
                   {{ s.name }}
                 </button>
               </th>

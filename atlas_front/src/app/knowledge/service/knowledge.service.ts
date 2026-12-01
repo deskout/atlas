@@ -34,6 +34,10 @@ export class KnowledgeService {
     return this.http.put<Skill>(`${this.api}/skills/${id}`, skill);
   }
 
+  reorderSkills(ids: number[]): Observable<void> {
+    return this.http.put<void>(`${this.api}/skills/order`, ids);
+  }
+
   deleteSkill(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/skills/${id}`);
   }

@@ -1,4 +1,15 @@
-<aside class="sidebar">
+<aside class="sidebar" [class.collapsed]="collapsed()">
+  <button
+    class="collapse-toggle"
+    type="button"
+    [attr.aria-label]="collapsed() ? 'Expandir barra lateral' : 'Contraer barra lateral'"
+    [attr.aria-expanded]="!collapsed()"
+    [title]="collapsed() ? 'Expandir' : 'Contraer'"
+    (click)="toggleCollapsed()"
+  >
+    <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronLeft'" [size]="14" />
+  </button>
+
   <a class="brand" routerLink="/panel">
     <img class="brand-logo" src="favicon.svg" alt="" width="36" height="36" />
     <span class="brand-text">
@@ -17,9 +28,10 @@
         [routerLink]="section.path"
         [class.active]="isActive(section)"
         [style.--section-color]="section.color"
+        [attr.title]="collapsed() ? section.label : null"
       >
         <span class="nav-icon"><app-icon [name]="section.icon" [size]="18" /></span>
-        <span>{{ section.label }}</span>
+        <span class="nav-label">{{ section.label }}</span>
       </a>
     }
 
@@ -30,9 +42,10 @@
         [routerLink]="section.path"
         [class.active]="isActive(section)"
         [style.--section-color]="section.color"
+        [attr.title]="collapsed() ? section.label : null"
       >
         <span class="nav-icon"><app-icon [name]="section.icon" [size]="18" /></span>
-        <span>{{ section.label }}</span>
+        <span class="nav-label">{{ section.label }}</span>
       </a>
     }
 
@@ -43,9 +56,10 @@
         [routerLink]="section.path"
         [class.active]="isActive(section)"
         [style.--section-color]="section.color"
+        [attr.title]="collapsed() ? section.label : null"
       >
         <span class="nav-icon"><app-icon [name]="section.icon" [size]="18" /></span>
-        <span>{{ section.label }}</span>
+        <span class="nav-label">{{ section.label }}</span>
       </a>
     }
   </nav>
@@ -56,18 +70,20 @@
       routerLink="/espacios"
       routerLinkActive="active"
       style="--section-color: var(--section-espacios)"
+      [attr.title]="collapsed() ? 'Espacios' : null"
     >
       <span class="nav-icon"><app-icon name="layers" [size]="18" /></span>
-      <span>Espacios</span>
+      <span class="nav-label">Espacios</span>
     </a>
     <a
       class="nav-link"
       routerLink="/backups"
       routerLinkActive="active"
       style="--section-color: var(--section-backups)"
+      [attr.title]="collapsed() ? 'Backups' : null"
     >
       <span class="nav-icon"><app-icon name="database" [size]="18" /></span>
-      <span>Backups</span>
+      <span class="nav-label">Backups</span>
     </a>
   </div>
 </aside>

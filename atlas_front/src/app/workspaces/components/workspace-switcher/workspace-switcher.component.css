@@ -84,6 +84,17 @@
   font-size: 13px;
 }
 
+/* Barra lateral contraída: solo el icono */
+:host-context(.sidebar.collapsed) .trigger {
+  justify-content: center;
+  padding: 6px;
+}
+
+:host-context(.sidebar.collapsed) .text,
+:host-context(.sidebar.collapsed) .chevron {
+  display: none;
+}
+
 .menu {
   position: absolute;
   top: calc(100% + 6px);

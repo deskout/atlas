@@ -52,6 +52,7 @@
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --sidebar-width: 248px;
+  --sidebar-collapsed-width: 72px;
   --bottom-nav-height: 68px;
 
   color-scheme: dark;

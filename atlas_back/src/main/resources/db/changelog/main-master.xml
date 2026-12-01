@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!--
+        La BD principal es a la vez la compartida y la del espacio principal: se migra de una sola
+        pasada con los dos changelogs. Si se migrara dos veces seguidas (uno y luego otro), Liquibase
+        recordaría por la URL de la BD que ya estaba "al día" y se saltaría los cambios del segundo.
+        Las rutas de los changesets no cambian, así que no se repite ninguno ya aplicado.
+    -->
+    <include file="db/changelog/shared/shared-master.xml"/>
+    <include file="db/changelog/db.changelog-master.xml"/>
+</databaseChangeLog>

@@ -24,7 +24,8 @@ import java.util.regex.Pattern;
 public class WorkspaceDatabases extends AbstractDataSource implements AutoCloseable {
 
     public static final String WORKSPACE_CHANGELOG = "classpath:db/changelog/db.changelog-master.xml";
-    public static final String SHARED_CHANGELOG = "classpath:db/changelog/shared/shared-master.xml";
+    /** Compartido + espacio, para la BD principal (ver main-master.xml) */
+    public static final String MAIN_CHANGELOG = "classpath:db/changelog/main-master.xml";
     private static final Pattern DB_NAME = Pattern.compile("^[a-z][a-z0-9_]{0,62}$");
 
     private final String jdbcUrl;

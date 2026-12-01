@@ -71,7 +71,7 @@ public class DatabaseConfig {
                                                CurrentWorkspace current,
                                                BrainService brain) {
         String main = databases.mainDb();
-        databases.migrate(main, WorkspaceDatabases.SHARED_CHANGELOG);
+        databases.migrate(main, WorkspaceDatabases.MAIN_CHANGELOG);
         WorkspaceRegistry registry = new WorkspaceRegistry(shared, main);
 
         if (registry.findAll().isEmpty()) {
@@ -89,6 +89,9 @@ public class DatabaseConfig {
         current.set(open);
 
         for (Workspace w : all) {
+            if (w.getDbName().equals(main)) {
+                continue; // ya migrada arriba con MAIN_CHANGELOG
+            }
             if (databases.databaseExists(w.getDbName())) {
                 databases.migrate(w.getDbName(), WorkspaceDatabases.WORKSPACE_CHANGELOG);
             } else {

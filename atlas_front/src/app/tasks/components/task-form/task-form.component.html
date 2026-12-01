@@ -77,6 +77,15 @@
       La planificación reparte las horas estimadas entre el inicio previsto (u hoy) y la fecha límite.
     </p>
 
+    @if (task(); as t) {
+      <div class="task-extras">
+        <app-task-checklist [taskId]="t.id!" />
+        <app-task-notes [taskId]="t.id!" />
+      </div>
+    } @else {
+      <p class="form-note">Cuando crees la tarea podrás añadirle una checklist y notas.</p>
+    }
+
     @if (error()) {
       <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
     }

@@ -4,7 +4,7 @@
   icon="kanban"
   color="var(--section-tareas)"
 >
-  <button class="btn btn-primary" type="button" (click)="form.set({ task: null, status: 'TODO' })">
+  <button class="btn btn-primary" type="button" (click)="form.set({ task: null, status: 'BACKLOG' })">
     <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva tarea
   </button>
 </app-page-header>
@@ -32,7 +32,7 @@
 
 <div class="board" cdkDropListGroup>
   @for (col of columns(); track col.status) {
-    <section class="column" cdkDropList [cdkDropListData]="col.status" (cdkDropListDropped)="drop($event)">
+    <section class="column" [class.blocked]="col.status === 'BLOCKED'" cdkDropList [cdkDropListData]="col.status" (cdkDropListDropped)="drop($event)">
       <header>
         <h2>{{ statusLabels[col.status] }}</h2>
         <span class="count">{{ col.tasks.length }}</span>
@@ -59,6 +59,16 @@
             @if (t.dueDate) {
               <span class="due"><app-icon name="calendar" [size]="12" /> {{ shortDate(t.dueDate) }}</span>
             }
+            @if (t.checklistTotal) {
+              <span class="badge" [class.complete]="t.checklistDone === t.checklistTotal" title="Checklist">
+                <app-icon name="listChecks" [size]="12" /> {{ t.checklistDone }}/{{ t.checklistTotal }}
+              </span>
+            }
+            @if (t.notesCount) {
+              <span class="badge" [title]="t.notesCount === 1 ? '1 nota' : t.notesCount + ' notas'">
+                <app-icon name="message" [size]="12" /> {{ t.notesCount }}
+              </span>
+            }
           </div>
         </article>
       } @empty {
@@ -70,5 +80,5 @@
 
 @if (form(); as f) {
   <app-task-form [task]="f.task" [status]="f.status" [projectId]="projectFilter()"
-    (closed)="form.set(undefined)" (saved)="onSaved()" (deleted)="remove($event)" />
+    (closed)="onClosed()" (saved)="onSaved()" (deleted)="remove($event)" />
 }

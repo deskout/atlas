@@ -21,5 +21,8 @@ public interface TaskMapper {
 
     void updateStatus(@Param("id") Long id, @Param("status") TaskStatus status);
 
+    /** Cambia la persona y, si status no es null, el estado */
+    void updateAssignee(@Param("id") Long id, @Param("assigneeId") Long assigneeId, @Param("status") TaskStatus status);
+
     void delete(@Param("id") Long id);
 }

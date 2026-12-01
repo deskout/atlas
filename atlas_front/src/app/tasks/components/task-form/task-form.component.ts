@@ -15,18 +15,29 @@ import {
   taskKey,
 } from '../../model/task';
 import { TasksService } from '../../service/tasks.service';
+import { TaskChecklistComponent } from '../task-checklist/task-checklist.component';
+import { TaskNotesComponent } from '../task-notes/task-notes.component';
 
 @Component({
   selector: 'app-task-form',
-  imports: [FormsModule, IconComponent],
+  imports: [FormsModule, IconComponent, TaskChecklistComponent, TaskNotesComponent],
   templateUrl: './task-form.component.html',
+  styles: `
+    .task-extras {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-border);
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
 })
 export class TaskFormComponent implements OnInit {
   task = input<Task | null>(null);
   projectId = input<number | null>(null);
-  status = input<TaskStatus>('TODO');
+  status = input<TaskStatus>('BACKLOG');
   saved = output<Task>();
   closed = output<void>();
   deleted = output<Task>();
@@ -40,7 +51,7 @@ export class TaskFormComponent implements OnInit {
   project = signal<number | null>(null);
   title = signal('');
   description = signal('');
-  taskStatus = signal<TaskStatus>('TODO');
+  taskStatus = signal<TaskStatus>('BACKLOG');
   priority = signal(2);
   assignee = signal<number | null>(null);
   estimate = signal<number | null>(null);

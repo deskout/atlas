@@ -1,4 +1,4 @@
-export type TaskStatus = 'BACKLOG' | 'TODO' | 'DOING' | 'REVIEW' | 'DONE';
+export type TaskStatus = 'BACKLOG' | 'BLOCKED' | 'DOING' | 'REVIEW' | 'DONE';
 
 export interface Task {
   id?: number;
@@ -17,6 +17,22 @@ export interface Task {
   projectName?: string;
   assigneeName?: string | null;
   completedAt?: string | null;
+  checklistTotal?: number;
+  checklistDone?: number;
+  notesCount?: number;
+}
+
+export interface ChecklistItem {
+  id?: number;
+  text: string;
+  done: boolean;
+}
+
+export interface TaskNote {
+  id?: number;
+  body: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface TaskFilter {
@@ -29,11 +45,11 @@ export interface TaskFilter {
 }
 
 /** Columnas del tablero, en orden */
-export const TASK_STATUSES: TaskStatus[] = ['BACKLOG', 'TODO', 'DOING', 'REVIEW', 'DONE'];
+export const TASK_STATUSES: TaskStatus[] = ['BACKLOG', 'BLOCKED', 'DOING', 'REVIEW', 'DONE'];
 
 export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   BACKLOG: 'Backlog',
-  TODO: 'Por hacer',
+  BLOCKED: 'Bloqueado',
   DOING: 'En curso',
   REVIEW: 'En revisión',
   DONE: 'Hecho',

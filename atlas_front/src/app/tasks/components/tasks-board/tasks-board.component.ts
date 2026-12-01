@@ -130,6 +130,12 @@ export class TasksBoardComponent implements OnInit {
     return t.status !== 'DONE' && !!t.dueDate && daysUntil(t.dueDate) < 0;
   }
 
+  /** La checklist y las notas se guardan al momento: al cerrar se recargan sus contadores */
+  onClosed(): void {
+    this.form.set(undefined);
+    this.load();
+  }
+
   onSaved(): void {
     this.form.set(undefined);
     this.load();

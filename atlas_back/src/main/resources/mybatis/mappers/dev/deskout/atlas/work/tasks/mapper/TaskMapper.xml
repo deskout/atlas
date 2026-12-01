@@ -9,7 +9,10 @@
     <sql id="selectTask">
         SELECT t.task_id, t.project_id, pr.code AS project_code, pr.name AS project_name,
                t.assignee_id, pe.name AS assignee_name, t.title, t.description, t.status, t.priority,
-               t.estimate_hours, t.start_date, t.due_date, t.completed_at, t.created_at, t.updated_at
+               t.estimate_hours, t.start_date, t.due_date, t.completed_at, t.created_at, t.updated_at,
+               (SELECT count(*) FROM work.task_checklist_items c WHERE c.task_id = t.task_id) AS checklist_total,
+               (SELECT count(*) FROM work.task_checklist_items c WHERE c.task_id = t.task_id AND c.done) AS checklist_done,
+               (SELECT count(*) FROM work.task_notes n WHERE n.task_id = t.task_id) AS notes_count
         FROM work.tasks t
         JOIN work.projects pr ON pr.project_id = t.project_id
         LEFT JOIN team.people pe ON pe.person_id = t.assignee_id
@@ -67,6 +70,17 @@
         UPDATE work.tasks SET
             status = #{status},
             completed_at = CASE WHEN #{status} = 'DONE' THEN coalesce(completed_at, now()) END,
+            updated_at = now()
+        WHERE task_id = #{id}
+    </update>
+
+    <update id="updateAssignee">
+        UPDATE work.tasks SET
+            assignee_id = #{assigneeId},
+            <if test="status != null">
+                status = #{status},
+                completed_at = CASE WHEN #{status} = 'DONE' THEN coalesce(completed_at, now()) END,
+            </if>
             updated_at = now()
         WHERE task_id = #{id}
     </update>

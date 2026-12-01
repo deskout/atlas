@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.work.tasks.mapper.TaskNoteMapper">
+
+    <resultMap id="noteResultMap" type="dev.deskout.atlas.work.tasks.model.TaskNote" autoMapping="true">
+        <id property="id" column="note_id" />
+    </resultMap>
+
+    <sql id="selectNote">
+        SELECT note_id, task_id, body, created_at, updated_at FROM work.task_notes
+    </sql>
+
+    <!-- Las más recientes primero -->
+    <select id="findByTask" resultMap="noteResultMap">
+        <include refid="selectNote" />
+        WHERE task_id = #{taskId}
+        ORDER BY created_at DESC, note_id DESC
+    </select>
+
+    <select id="findById" resultMap="noteResultMap">
+        <include refid="selectNote" />
+        WHERE note_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="note_id">
+        INSERT INTO work.task_notes (task_id, body) VALUES (#{taskId}, #{body})
+    </insert>
+
+    <update id="update">
+        UPDATE work.task_notes SET body = #{body}, updated_at = now() WHERE note_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM work.task_notes WHERE note_id = #{id}
+    </delete>
+</mapper>

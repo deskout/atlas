@@ -55,4 +55,8 @@ public class Task extends Core<Long> {
     private OffsetDateTime completedAt;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
+    /** Para la tarjeta del tablero */
+    private int checklistTotal;
+    private int checklistDone;
+    private int notesCount;
 }

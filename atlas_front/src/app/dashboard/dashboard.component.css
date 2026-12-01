@@ -52,8 +52,17 @@ a.kpi {
   border-top: 1px solid var(--color-border);
 }
 
-.member.away {
+/* Atenuado sin tocar el minibuscador, que vive dentro */
+.member.away .avatar,
+.member.away .member-name,
+.member.away .member-doing > :not(app-task-picker),
+.member.away .member-stats {
   opacity: 0.6;
+}
+
+/* Que el minibuscador quede por encima de las tarjetas de debajo */
+.block.picking {
+  z-index: 5;
 }
 
 .avatar {
@@ -81,11 +90,45 @@ a.kpi {
 }
 
 .member-doing {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   margin-top: 4px;
   font-size: 13px;
+}
+
+.assign {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-faint);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.assign:hover,
+.assign.open {
+  border-style: solid;
+  border-color: var(--section-tareas);
+  background: color-mix(in srgb, var(--section-tareas) 10%, transparent);
+  color: var(--section-tareas);
+}
+
+.assign:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .member-stats {

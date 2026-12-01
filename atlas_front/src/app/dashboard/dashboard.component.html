@@ -37,7 +37,7 @@
   </section>
 
   <div class="grid">
-    <section class="card block wide">
+    <section class="card block wide" [class.picking]="picking() !== null">
       <header>
         <h2><app-icon name="users" [size]="18" /> Trabajo actual del equipo</h2>
         <a class="btn btn-ghost btn-sm" routerLink="/tareas">Tablero</a>
@@ -57,6 +57,15 @@
                 <span class="chip">{{ t }}</span>
               } @empty {
                 <span class="faint">Nada en curso</span>
+              }
+              <button class="assign" type="button" [class.open]="picking() === m.personId"
+                [attr.aria-expanded]="picking() === m.personId" [title]="'Asignar una tarea a ' + m.name"
+                (click)="togglePicker(m.personId)" [disabled]="assigning()">
+                <app-icon name="plus" [size]="13" [strokeWidth]="2.5" /> Asignar
+              </button>
+              @if (picking() === m.personId) {
+                <app-task-picker [personId]="m.personId" [personName]="m.name"
+                  (picked)="assign($event, m.personId, m.name)" (closed)="picking.set(null)" />
               }
             </div>
           </div>

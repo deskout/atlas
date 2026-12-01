@@ -1,0 +1,41 @@
+<h3 class="section-title"><app-icon name="message" [size]="16" /> Notas</h3>
+
+<div class="compose">
+  <textarea class="input" rows="2" placeholder="Escribe una nota… (⌘/Ctrl + Intro para añadir)" aria-label="Nueva nota"
+    [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="onKey($event, add.bind(this))"></textarea>
+  <button class="btn btn-ghost btn-sm" type="button" [disabled]="!draft().trim() || sending()" (click)="add()">
+    <app-icon name="plus" [size]="14" /> Añadir nota
+  </button>
+</div>
+
+@for (n of notes(); track n.id) {
+  <article class="note">
+    <header>
+      <time [attr.datetime]="n.createdAt">{{ fmt(n.createdAt) }}</time>
+      @if (edited(n)) {
+        <span class="edited" [title]="'Editada el ' + fmt(n.updatedAt)">(editada)</span>
+      }
+      @if (editing() !== n.id) {
+        <span class="actions">
+          <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="startEdit(n)">
+            <app-icon name="pencil" [size]="14" />
+          </button>
+          <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Borrar" (click)="remove(n)">
+            <app-icon name="trash" [size]="14" />
+          </button>
+        </span>
+      }
+    </header>
+    @if (editing() === n.id) {
+      <textarea class="input" rows="3" aria-label="Editar nota" [value]="editText()"
+        (input)="editText.set($any($event.target).value)"
+        (keydown)="onKey($event, saveEdit.bind(this, n))" (keydown.escape)="cancelEdit($event)"></textarea>
+      <div class="edit-actions">
+        <button class="btn btn-ghost btn-sm" type="button" (click)="cancelEdit()">Cancelar</button>
+        <button class="btn btn-primary btn-sm" type="button" [disabled]="!editText().trim() || sending()" (click)="saveEdit(n)">Guardar nota</button>
+      </div>
+    } @else {
+      <p class="body">{{ n.body }}</p>
+    }
+  </article>
+}

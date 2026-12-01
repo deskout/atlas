@@ -1,0 +1,41 @@
+<div class="head">
+  <h3 class="section-title"><app-icon name="listChecks" [size]="16" /> Checklist</h3>
+  @if (items().length) {
+    <span class="progress-text">{{ done() }}/{{ items().length }}</span>
+  }
+</div>
+
+@if (items().length) {
+  <div class="progress" role="progressbar" [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100">
+    <div class="bar" [style.width.%]="percent()" [class.full]="percent() === 100"></div>
+  </div>
+}
+
+<ul class="items">
+  @for (item of items(); track item.id) {
+    <li [class.done]="item.done">
+      <input type="checkbox" [checked]="item.done" (change)="toggle(item)" [attr.aria-label]="item.text" />
+      @if (editing() === item.id) {
+        <input class="input input-sm" maxlength="300" aria-label="Editar punto" [value]="editText()"
+          (input)="editText.set($any($event.target).value)"
+          (keydown.enter)="finishEdit(item, $event)" (keydown.escape)="cancelEdit($event)" (blur)="finishEdit(item)" />
+      } @else {
+        <span class="text" title="Doble clic para editar" (dblclick)="startEdit(item)">{{ item.text }}</span>
+        <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="startEdit(item)">
+          <app-icon name="pencil" [size]="14" />
+        </button>
+        <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Quitar" (click)="remove(item)">
+          <app-icon name="x" [size]="14" />
+        </button>
+      }
+    </li>
+  }
+</ul>
+
+<div class="add">
+  <input class="input input-sm" maxlength="300" placeholder="Añadir un punto y pulsar Intro…" aria-label="Nuevo punto de la checklist"
+    [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.enter)="add($event)" />
+  <button class="btn btn-ghost btn-sm" type="button" [disabled]="!draft().trim()" (click)="add()">
+    <app-icon name="plus" [size]="14" /> Añadir
+  </button>
+</div>

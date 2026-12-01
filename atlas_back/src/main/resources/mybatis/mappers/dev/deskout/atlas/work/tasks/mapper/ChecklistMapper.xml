@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.work.tasks.mapper.ChecklistMapper">
+
+    <resultMap id="itemResultMap" type="dev.deskout.atlas.work.tasks.model.ChecklistItem" autoMapping="true">
+        <id property="id" column="item_id" />
+    </resultMap>
+
+    <sql id="selectItem">
+        SELECT item_id, task_id, text, done, position FROM work.task_checklist_items
+    </sql>
+
+    <select id="findByTask" resultMap="itemResultMap">
+        <include refid="selectItem" />
+        WHERE task_id = #{taskId}
+        ORDER BY position, item_id
+    </select>
+
+    <select id="findById" resultMap="itemResultMap">
+        <include refid="selectItem" />
+        WHERE item_id = #{id}
+    </select>
+
+    <!-- Los nuevos van al final -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="item_id">
+        INSERT INTO work.task_checklist_items (task_id, text, done, position)
+        VALUES (#{taskId}, #{text}, #{done},
+                (SELECT coalesce(max(position), 0) + 1 FROM work.task_checklist_items WHERE task_id = #{taskId}))
+    </insert>
+
+    <update id="update">
+        UPDATE work.task_checklist_items SET text = #{text}, done = #{done} WHERE item_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM work.task_checklist_items WHERE item_id = #{id}
+    </delete>
+</mapper>

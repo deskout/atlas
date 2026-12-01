@@ -13,6 +13,13 @@
   overscroll-behavior: contain;
 }
 
+/* El halo del borde de .card sobresale 1px (inset: -1px); dentro de un panel con scroll
+   ese píxel cuenta como desbordamiento y saca barras en ambos ejes aunque todo quepa. */
+.side::after,
+.main::after {
+  inset: 0;
+}
+
 .side {
   display: flex;
   flex-direction: column;

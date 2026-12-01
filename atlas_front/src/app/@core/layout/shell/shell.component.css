@@ -243,8 +243,6 @@
 .content {
   margin-left: var(--sidebar-current);
   padding: 32px clamp(20px, 4vw, 48px) 48px;
-  /* Tope fijo según la barra expandida: al contraerla, el contenido gana el ancho liberado */
-  max-width: calc(1440px + var(--sidebar-width));
   transition: margin-left 0.3s var(--ease-out);
 }
 

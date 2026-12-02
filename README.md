@@ -19,9 +19,9 @@ gh repo clone deskout/atlas ~/atlas
 cd ~/atlas && ./instalar.sh     # pide usuario/contraseña de Postgres, crea el .env y la BD, arranca y abre el navegador
 ```
 
-El instalador crea **`~/Applications/Atlas.app`** (Launchpad, Spotlight, arrastrable al Dock): al abrirla arranca Docker si hace falta, arranca Atlas y lo muestra en su propia ventana, con el icono de Atlas en el Dock; pulsar el icono con la app abierta solo trae esa ventana al frente. La app se compila desde `mac/Atlas.swift` (hacen falta las Command Line Tools; sin ellas, abre Atlas en el navegador en modo app) y `./actualizar.sh` la vuelve a crear. No consulta git: las actualizaciones son siempre a mano. Su log está en `~/Library/Logs/Atlas.log`; el código, en `mac/` (si mueves la carpeta de Atlas, vuelve a crearla con `./mac/crear_app.sh`).
+El instalador crea **`~/Applications/Atlas.app`** (Launchpad, Spotlight, arrastrable al Dock): al abrirla arranca Docker si hace falta, arranca Atlas y lo muestra en su propia ventana, con el icono de Atlas en el Dock; pulsar el icono con la app abierta solo trae esa ventana al frente. La app se compila desde `mac/Atlas.swift` (hacen falta las Command Line Tools; sin ellas, abre Atlas en el navegador en modo app) y `./actualizar.sh` la vuelve a crear. Su log está en `~/Library/Logs/Atlas.log`; el código, en `mac/` (si mueves la carpeta de Atlas, vuelve a crearla con `./mac/crear_app.sh`).
 
-Para actualizar: `./actualizar.sh` (hace backup de las BD, `git pull` y reconstruye). Los datos no viajan por git: para llevarlos de un Mac a otro, **Exportar/Importar** espacio.
+**Actualizaciones**: al abrir Atlas.app busca commits nuevos en GitHub (sin red, o si tarda más de 15 s, arranca sin más). Si los hay, pregunta; con **Actualizar**, la app se cierra, `mac/actualizar_app.sh` arranca Docker y ejecuta `./actualizar.sh` (backup de las BD, `git pull`, reconstruir y volver a crear la app) y la vuelve a abrir con un aviso de **Actualizado** y las novedades. Si algo falla, avisa y la abre con la versión que había. Desde la terminal sigue valiendo `./actualizar.sh`. Los datos no viajan por git: para llevarlos de un Mac a otro, **Exportar/Importar** espacio.
 
 ## Arrancar con Docker (uso normal)
 

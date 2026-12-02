@@ -11,7 +11,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$MAC_DIR/Atlas.icns" "$APP/Contents/Resources/Atlas.icns"
 
-chmod +x "$MAC_DIR/abrir.sh"
+chmod +x "$MAC_DIR/abrir.sh" "$MAC_DIR/actualizar_app.sh"
 
 SWIFT_LOG="${TMPDIR:-/tmp/}atlas-swiftc.log"
 if command -v swiftc >/dev/null && swiftc -O -parse-as-library -target "$(uname -m)-apple-macos12.0" \
@@ -24,7 +24,7 @@ else
   echo "  ! No he podido compilar la app (log: $SWIFT_LOG): abrirá Atlas en el navegador"
   cat > "$APP/Contents/MacOS/Atlas" <<EOF
 #!/bin/bash
-exec "$MAC_DIR/abrir.sh"
+exec "$MAC_DIR/abrir.sh" "\$@"
 EOF
   chmod +x "$APP/Contents/MacOS/Atlas"
   # Sin icono rebotando en el Dock mientras arranca: avisa con notificaciones

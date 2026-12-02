@@ -1,6 +1,7 @@
 // Atlas.app: una ventana propia con Atlas dentro (WKWebView), con su icono en el Dock.
-// Al abrirla ejecuta mac/abrir.sh --ventana (arranca Docker y Atlas si hace falta) y carga la URL que
-// devuelve. Pulsar el icono del Dock con la app abierta solo trae al frente la ventana que ya hay.
+// Al abrirla busca actualizaciones (mac/abrir.sh --comprobar) y, si las hay, pregunta: si se acepta, lanza
+// mac/actualizar_app.sh y se cierra; ese script actualiza y la vuelve a abrir con --actualizado. Si no,
+// ejecuta mac/abrir.sh --ventana (arranca Docker y Atlas si hace falta) y carga la URL que devuelve. Pulsar el icono del Dock con la app abierta solo trae al frente la ventana que ya hay.
 // Lo compila mac/crear_app.sh; la ruta de abrir.sh va en el Info.plist (clave AtlasAbrir).
 import Cocoa
 import WebKit
@@ -12,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
   private var window: NSWindow!
   private var webView: WKWebView!
   private var baseURL: URL?
+  private var script = ""
   private var titleObservation: NSKeyValueObservation?
   private let zoomKey = "zoom"
 
@@ -37,36 +39,101 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
   // MARK: - Arranque
 
   private func start() {
-    webView.loadHTMLString(Self.loadingPage, baseURL: nil)
-
     guard let script = Bundle.main.object(forInfoDictionaryKey: "AtlasAbrir") as? String else {
+      webView.loadHTMLString(Self.loadingPage("Arrancando Atlas…"), baseURL: nil)
       fail("Falta la ruta de abrir.sh en la app. Vuelve a crearla con ./mac/crear_app.sh.")
       return
     }
+    self.script = script
+
+    // La ha vuelto a abrir actualizar_app.sh: avisar y arrancar sin volver a comprobar
+    let args = CommandLine.arguments
+    if let i = args.firstIndex(of: "--actualizado") {
+      launch()
+      showUpdated(i + 1 < args.count ? args[i + 1] : "")
+      return
+    }
+
+    webView.loadHTMLString(Self.loadingPage("Buscando actualizaciones…"), baseURL: nil)
+    run(["--comprobar"]) { _, text in
+      if let text, !text.isEmpty { self.askUpdate(text) } else { self.launch() }
+    }
+  }
+
+  /// Arranca Docker y Atlas (abrir.sh --ventana) y carga la URL que devuelve
+  private func launch() {
+    webView.loadHTMLString(Self.loadingPage("Arrancando Atlas…"), baseURL: nil)
+    run(["--ventana"]) { status, text in
+      // Si falla, abrir.sh ya ha avisado con su propio diálogo
+      guard status == 0, let text, let url = URL(string: text) else {
+        NSApp.terminate(nil)
+        return
+      }
+      self.baseURL = url
+      self.webView.load(URLRequest(url: url))
+    }
+  }
+
+  /// Ejecuta abrir.sh con esos argumentos y devuelve su código de salida y lo que escribe
+  private func run(_ arguments: [String], then done: @escaping @MainActor (Int32, String?) -> Void) {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/bin/bash")
-    process.arguments = [script, "--ventana"]
+    process.arguments = [script] + arguments
     let output = Pipe()
     process.standardOutput = output
     process.terminationHandler = { p in
       let data = output.fileHandleForReading.readDataToEndOfFile()
       let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
       let status = p.terminationStatus
-      Task { @MainActor in
-        // Si falla, abrir.sh ya ha avisado con su propio diálogo
-        guard status == 0, let text, let url = URL(string: text) else {
-          NSApp.terminate(nil)
-          return
-        }
-        self.baseURL = url
-        self.webView.load(URLRequest(url: url))
-      }
+      Task { @MainActor in done(status, text) }
     }
     do {
       try process.run()
     } catch {
       fail("No he podido ejecutar \(script): \(error.localizedDescription)")
     }
+  }
+
+  // MARK: - Actualizaciones
+
+  private func askUpdate(_ changes: String) {
+    let list = changes.split(separator: "\n").map { "• \($0)" }.joined(separator: "\n")
+    let alert = NSAlert()
+    alert.messageText = "Hay una actualización de Atlas"
+    alert.informativeText = "\(list)\n\nAtlas se cerrará, se actualizará y se volverá a abrir. Puede tardar unos minutos."
+    alert.addButton(withTitle: "Actualizar")
+    alert.addButton(withTitle: "Ahora no")
+    alert.beginSheetModal(for: window) { response in
+      if response == .alertFirstButtonReturn { self.update() } else { self.launch() }
+    }
+  }
+
+  /// Lanza actualizar_app.sh, que sigue cuando la app se cierra y la vuelve a abrir al terminar
+  private func update() {
+    let updater = ((script as NSString).deletingLastPathComponent as NSString)
+      .appendingPathComponent("actualizar_app.sh")
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/bin/bash")
+    process.arguments = [updater, String(ProcessInfo.processInfo.processIdentifier)]
+    process.standardInput = FileHandle.nullDevice
+    process.standardOutput = FileHandle.nullDevice
+    process.standardError = FileHandle.nullDevice
+    do {
+      try process.run()
+      NSApp.terminate(nil)
+    } catch {
+      let alert = NSAlert()
+      alert.messageText = "No se ha podido actualizar"
+      alert.informativeText = "No he podido ejecutar \(updater): \(error.localizedDescription)"
+      alert.beginSheetModal(for: window) { _ in self.launch() }
+    }
+  }
+
+  private func showUpdated(_ changes: String) {
+    let alert = NSAlert()
+    alert.messageText = "Actualizado"
+    alert.informativeText = changes.isEmpty ? "Atlas ya tiene la última versión." : "Novedades:\n\(changes)"
+    alert.beginSheetModal(for: window)
   }
 
   private func fail(_ message: String) {
@@ -311,7 +378,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
   /// El --color-bg de la app, para que no haya destellos blancos al cargar
   private static let background = NSColor(srgbRed: 15 / 255, green: 17 / 255, blue: 23 / 255, alpha: 1)
 
-  private static let loadingPage = """
+  private static func loadingPage(_ text: String) -> String {
+    """
     <!doctype html><meta charset="utf-8">
     <style>
       html, body { height: 100%; margin: 0; background: #0f1117; color: #8b93a7;
@@ -320,8 +388,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
         border: 2px solid #2a2f3d; border-top-color: #38bdf8; animation: r 0.8s linear infinite; }
       @keyframes r { to { transform: rotate(360deg); } }
     </style>
-    <div><div class="s"></div>Arrancando Atlas…</div>
+    <div><div class="s"></div>\(text)</div>
     """
+  }
 }
 
 @main

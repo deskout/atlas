@@ -64,9 +64,11 @@ public class DashboardService {
         int pendingAbsences = (int) absenceMapper.findBetween(today.minusDays(60), today.plusDays(365), null, false)
                 .stream().filter(a -> a.getStatus() == AbsenceStatus.REQUESTED).count();
 
+        // Requieren atención: vencidas o que vencen en 7 días, y las bloqueadas (vengan o no con fecha)
         List<Task> due = open.stream()
-                .filter(t -> t.getDueDate() != null && !t.getDueDate().isAfter(today.plusDays(7)))
-                .sorted(Comparator.comparing(Task::getDueDate))
+                .filter(t -> t.getStatus() == TaskStatus.BLOCKED
+                        || (t.getDueDate() != null && !t.getDueDate().isAfter(today.plusDays(7))))
+                .sorted(Comparator.comparing(Task::getDueDate, Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
 
         return Dashboard.builder()

@@ -31,6 +31,7 @@ export class DashboardComponent implements OnInit {
   kindColors = KIND_COLORS;
   priorityLabels = PRIORITY_LABELS;
   taskKey = taskKey;
+  daysUntil = daysUntil;
   shortDate = shortDate;
   fmtHours = fmtHours;
   fmtNumber = fmtNumber;

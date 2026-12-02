@@ -105,19 +105,24 @@
 
     <section class="card block">
       <header>
-        <h2><app-icon name="alert" [size]="18" /> Vencidas o vencen en 7 días</h2>
+        <h2><app-icon name="alert" [size]="18" /> Tareas que requieren atención</h2>
       </header>
       @for (t of d.dueTasks; track t.id) {
-        @let due = dueText(t.dueDate!);
         <div class="line">
           <span class="grow"
             ><span class="key">{{ taskKey(t) }}</span> {{ t.title }}
             <span class="faint">· {{ t.assigneeName ?? 'Sin asignar' }}</span></span
           >
-          <span class="badge" [class.danger]="due.late" [class.info]="!due.late">{{ due.text }}</span>
+          @if (t.status === 'BLOCKED') {
+            <span class="badge warn">Bloqueada</span>
+          }
+          @if (t.dueDate && daysUntil(t.dueDate) <= 7) {
+            @let due = dueText(t.dueDate);
+            <span class="badge" [class.danger]="due.late" [class.info]="!due.late">{{ due.text }}</span>
+          }
         </div>
       } @empty {
-        <p class="muted">Nada vence esta semana. 🎉</p>
+        <p class="muted">Nada vence esta semana ni hay tareas bloqueadas. 🎉</p>
       }
     </section>
 

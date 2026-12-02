@@ -23,6 +23,32 @@ El instalador crea **`~/Applications/Atlas.app`** (Launchpad, Spotlight, arrastr
 
 **Actualizaciones**: al abrir Atlas.app busca commits nuevos en GitHub (sin red, o si tarda más de 15 s, arranca sin más). Si los hay, pregunta; con **Actualizar**, la app se cierra, `mac/actualizar_app.sh` arranca Docker y ejecuta `./actualizar.sh` (backup de las BD, `git pull`, reconstruir y volver a crear la app) y la vuelve a abrir con un aviso de **Actualizado** y las novedades. Si algo falla, avisa y la abre con la versión que había. Desde la terminal sigue valiendo `./actualizar.sh`. Los datos no viajan por git: para llevarlos de un Mac a otro, **Exportar/Importar** espacio.
 
+## Instalar en Windows
+
+Sin probar todavía en un Windows de verdad: si algo falla, el log está en `%LOCALAPPDATA%\Atlas\Atlas.log`.
+
+Requisitos (todo con `winget` desde PowerShell, o con el instalador de cada web):
+
+```powershell
+winget install Docker.DockerDesktop        # o Rancher Desktop (motor dockerd/moby): winget install SUSE.RancherDesktop
+winget install PostgreSQL.PostgreSQL.17    # 17 o anterior, por el pg_dump de la imagen; apunta la contraseña de "postgres"
+winget install Git.Git GitHub.cli
+gh auth login                              # el repo es privado; di que sí a autenticar Git con tus credenciales
+```
+
+Después, en una ventana nueva de PowerShell (para que vea el PATH nuevo):
+
+```powershell
+gh repo clone deskout/atlas $HOME\atlas
+& $HOME\atlas\windows\instalar.cmd
+```
+
+El instalador pide usuario y contraseña de Postgres, crea el `.env` y la BD, construye Atlas y comprueba que el contenedor llega al Postgres de Windows. Si no llega (pasa con Rancher Desktop, cuya red de WSL no es `localhost` para Postgres), ofrece arreglarlo con permiso de administrador: añade a `pg_hba.conf` la red de WSL con contraseña, abre el puerto de Postgres en el firewall **solo para las interfaces de WSL** y reinicia el servicio de Postgres.
+
+Al final crea el acceso directo **Atlas** en el menú Inicio y el escritorio (se puede anclar a la barra de tareas). Al abrirlo arranca Docker si hace falta, arranca Atlas y lo abre en una ventana propia de Edge (o Chrome) en modo app. Igual que en el Mac, antes busca actualizaciones en GitHub y pregunta; con **Sí**, una ventana enseña el progreso (`windows\actualizar_app.ps1` → `windows\actualizar.ps1`: backup de las BD, `git pull` y reconstruir) y Atlas se vuelve a abrir con las novedades. Para actualizar a mano: doble clic en `windows\actualizar.cmd`.
+
+Los scripts están en `windows\` y funcionan con el PowerShell que trae Windows (5.1). Si mueves la carpeta de Atlas, vuelve a crear el acceso directo con `windows\crear_acceso.ps1`. El `.gitattributes` mantiene los saltos de línea correctos en un clon de Windows (LF en los `.sh` y en lo que entra en las imágenes de Docker).
+
 ## Arrancar con Docker (uso normal)
 
 Requisitos: un runtime de Docker ([OrbStack](https://orbstack.dev) es el más ligero en Mac: `brew install orbstack`) y la BD `atlas` creada en el Postgres del Mac (desde pgAdmin, o `createdb atlas`).

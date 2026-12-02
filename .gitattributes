@@ -1,0 +1,8 @@
+# Saltos de línea fijos, clone quien clone (Git en Windows convierte a CRLF por defecto):
+# los .sh y lo que va dentro de las imágenes de Docker, con LF; lo propio de Windows, con CRLF.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.icns binary
+*.ico binary
+*.png binary

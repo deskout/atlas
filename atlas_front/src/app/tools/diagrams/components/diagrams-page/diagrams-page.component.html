@@ -1,0 +1,114 @@
+@if (id()) {
+  @if (open(); as o) {
+    <div class="editor-head">
+      <a class="btn btn-ghost btn-sm btn-icon" routerLink="/herramientas/diagramas" title="Volver a los diagramas">
+        <app-icon name="arrowLeft" [size]="18" />
+      </a>
+      <span class="head-icon"><app-icon name="workflow" [size]="18" /></span>
+      <h1 class="title" title="Renombrar" (click)="rename(o.diagram)">{{ o.diagram.name }}</h1>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Renombrar" (click)="rename(o.diagram)">
+        <app-icon name="pencil" [size]="15" />
+      </button>
+      <span class="save" [class]="'save save-' + saveState()">
+        @switch (saveState()) {
+          @case ('saved') {
+            <app-icon name="check" [size]="14" /> Guardado
+          }
+          @case ('error') {
+            <app-icon name="alert" [size]="14" /> Sin guardar
+          }
+          @default {
+            <span class="spinner"></span> Guardando…
+          }
+        }
+      </span>
+      <span class="grow"></span>
+      <button class="btn btn-ghost btn-sm" type="button" (click)="remove(o.diagram)">
+        <app-icon name="trash" [size]="15" /> Borrar
+      </button>
+    </div>
+
+    <app-diagram-editor
+      class="card editor"
+      [doc]="o.doc"
+      [name]="o.diagram.name"
+      (changed)="onChanged($event)"
+    />
+  } @else {
+    <div class="loading"><span class="spinner"></span></div>
+  }
+} @else {
+  <app-page-header
+    title="Diagramas"
+    subtitle="Diagramas de flujo con figuras, flechas y líneas que se enganchan. Se guardan solos en el espacio abierto."
+    icon="workflow"
+    color="var(--section-herramientas)"
+  >
+    <a class="btn btn-ghost" routerLink="/herramientas">
+      <app-icon name="arrowLeft" [size]="16" /> Herramientas
+    </a>
+    <button class="btn btn-primary" type="button" (click)="newDiagram()">
+      <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nuevo diagrama
+    </button>
+  </app-page-header>
+
+  @if (diagrams(); as list) {
+    @if (list.length) {
+      <div class="grid stagger">
+        @for (d of list; track d.id; let i = $index) {
+          <a
+            class="card interactive item"
+            appSpotlight
+            routerLink="/herramientas/diagramas"
+            [queryParams]="{ id: d.id }"
+            [style.--i]="i"
+          >
+            <span class="thumb" aria-hidden="true">
+              <svg viewBox="0 0 120 64" width="120" height="64">
+                <rect x="6" y="22" width="30" height="20" rx="4" />
+                <ellipse cx="96" cy="32" rx="18" ry="12" />
+                <line x1="38" y1="32" x2="72" y2="32" />
+                <path d="M72 28 L78 32 L72 36 Z" />
+              </svg>
+            </span>
+            <span class="item-name">{{ d.name }}</span>
+            <span class="item-date">Modificado {{ relativeDate(d.updatedAt) }}</span>
+            <span class="item-actions">
+              <button
+                class="btn btn-ghost btn-sm btn-icon"
+                type="button"
+                title="Renombrar"
+                (click)="rename(d, $event)"
+              >
+                <app-icon name="pencil" [size]="15" />
+              </button>
+              <button
+                class="btn btn-ghost btn-sm btn-icon danger"
+                type="button"
+                title="Borrar"
+                (click)="remove(d, $event)"
+              >
+                <app-icon name="trash" [size]="15" />
+              </button>
+            </span>
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="card">
+        <div class="empty-state">
+          <span class="empty-icon"><app-icon name="workflow" [size]="26" /></span>
+          <h3>Ningún diagrama todavía</h3>
+          <p>Procesos, decisiones, arquitecturas… dibújalos con cajas y flechas.</p>
+          <button class="btn btn-primary btn-sm" type="button" (click)="newDiagram()">
+            Nuevo diagrama
+          </button>
+        </div>
+      </div>
+    }
+  }
+}
+
+@if (dialog(); as config) {
+  <app-name-dialog [config]="config" (closed)="dialog.set(null)" (done)="dialogDone($event)" />
+}

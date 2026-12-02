@@ -1,0 +1,33 @@
+<app-page-header
+  title="Herramientas"
+  subtitle="Utilidades para pensar y explicar: lo que se crea aquí se guarda en el espacio abierto."
+  icon="wrench"
+  color="var(--section-herramientas)"
+/>
+
+<div class="tools stagger">
+  @for (tool of tools; track tool.path; let i = $index) {
+    <a
+      class="card interactive tool"
+      appSpotlight
+      [routerLink]="tool.path"
+      [style.--i]="i"
+      [style.--tool-color]="tool.color"
+    >
+      <span class="tool-icon"><app-icon [name]="tool.icon" [size]="24" /></span>
+      <span class="tool-text">
+        <span class="tool-name">{{ tool.name }}</span>
+        <span class="tool-desc">{{ tool.description }}</span>
+      </span>
+      <app-icon class="tool-go" name="chevronRight" [size]="18" />
+    </a>
+  }
+
+  <div class="card tool soon" [style.--i]="tools.length">
+    <span class="tool-icon"><app-icon name="sparkles" [size]="24" /></span>
+    <span class="tool-text">
+      <span class="tool-name">Próximamente</span>
+      <span class="tool-desc">Aquí irán apareciendo las siguientes.</span>
+    </span>
+  </div>
+</div>

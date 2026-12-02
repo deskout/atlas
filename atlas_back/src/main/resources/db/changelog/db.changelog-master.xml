@@ -6,9 +6,10 @@
          http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
 
     <!--
-        Dos esquemas de Postgres:
-          team -> el equipo: personas, ausencias, festivos, 1:1, conocimiento y formación
-          work -> el trabajo: proyectos, tareas e imputación de horas
+        Esquemas de Postgres:
+          team  -> el equipo: personas, ausencias, festivos, 1:1, conocimiento y formación
+          work  -> el trabajo: proyectos, tareas e imputación de horas
+          tools -> lo que guardan las herramientas del Cerebro (diagramas…)
         El trabajo referencia a las personas del equipo, nunca al revés.
     -->
     <includeAll path="db/changelog/schemas"/>

@@ -93,6 +93,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'herramientas',
+        title: 'Herramientas · Atlas',
+        loadComponent: () =>
+          import('./tools/components/tools-page/tools-page.component').then(
+            (m) => m.ToolsPageComponent,
+          ),
+      },
+      {
+        path: 'herramientas/diagramas',
+        title: 'Diagramas · Atlas',
+        loadComponent: () =>
+          import('./tools/diagrams/components/diagrams-page/diagrams-page.component').then(
+            (m) => m.DiagramsPageComponent,
+          ),
+      },
+      {
         path: 'espacios',
         title: 'Espacios · Atlas',
         loadComponent: () =>

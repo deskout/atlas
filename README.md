@@ -59,6 +59,7 @@ Una sola BD con dos esquemas:
 |---------|-----------|
 | `team`  | Personas, ausencias, festivos, 1:1, skills (matriz de conocimiento) y objetivos de formación |
 | `work`  | Proyectos y tareas |
+| `tools` | Lo que guardan las herramientas del Cerebro (diagramas) |
 
 El **Cerebro** no está en la BD: son ficheros `.md` en `BRAIN_DIR` (`./cerebro` por defecto, también en desarrollo):
 
@@ -72,6 +73,13 @@ cerebro/
 Se puede abrir tal cual en Obsidian («Abrir carpeta como vault») o copiar a otro sitio. Los `[[enlaces]]` funcionan igual en los dos. Si una nota cambia en disco mientras se edita en Atlas, Atlas no la pisa: avisa y deja elegir. Ojo: no entra en los backups de `pg_dump`; cópiala aparte (o tenla en iCloud, git…).
 
 El trabajo referencia a las personas del equipo, nunca al revés. Los cambios de esquema van como changesets SQL nuevos en `atlas_back/src/main/resources/db/changelog/schemas/` (nunca se edita uno ya aplicado).
+
+### Herramientas
+
+En **Cerebro › Herramientas** hay un portal con utilidades. Cada una es una entrada en `atlas_front/src/app/tools/tools.ts` y una ruta bajo `/herramientas`.
+
+- **Diagramas** (`/herramientas/diagramas`): diagramas de flujo con rectángulos/cuadrados, elipses/círculos, líneas y flechas, continuas o discontinuas. Las líneas que empiezan o acaban sobre una figura quedan enganchadas y la siguen al moverla. Se guardan solos en `tools.diagrams` (el JSON del editor), así que viajan con los backups y con Exportar/Importar espacio. Se exportan a PNG o SVG.
+  Atajos: `V` seleccionar, `R` rectángulo, `O` elipse, `L` línea, `A` flecha, `D` continua/discontinua, `Mayús` cuadrado/círculo/45°, `Alt` sin rejilla, doble clic para escribir, `Espacio`+arrastrar para mover el lienzo, `⌘`+rueda para zoom, `⌘Z`/`⇧⌘Z`, `⌘C`/`⌘V`/`⌘D`, `Supr`.
 
 ## Espacios de trabajo
 

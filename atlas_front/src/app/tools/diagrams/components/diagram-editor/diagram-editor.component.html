@@ -1,0 +1,435 @@
+<div class="bar" (pointerdown)="$event.stopPropagation()">
+  <div class="group" role="toolbar" aria-label="Herramientas de dibujo">
+    @for (t of tools; track t.id) {
+      <button
+        class="tb"
+        type="button"
+        [class.active]="tool() === t.id"
+        [attr.aria-pressed]="tool() === t.id"
+        [title]="t.label + ' (' + t.key + ')'"
+        (click)="setTool(t.id)"
+      >
+        <app-icon [name]="t.icon" [size]="18" />
+      </button>
+    }
+  </div>
+
+  <div class="group" role="group" aria-label="Estilo">
+    <div class="menu-wrap">
+      <button class="tb swatch-btn" type="button" title="Color del trazo" (click)="toggleMenu('stroke')">
+        <span class="swatch ring" [style.border-color]="style().stroke"></span>
+      </button>
+      @if (openMenu() === 'stroke') {
+        <div class="menu swatches">
+          @for (c of strokes; track c) {
+            <button
+              class="swatch-pick"
+              type="button"
+              [class.active]="style().stroke === c"
+              [style.background]="c"
+              [attr.aria-label]="'Trazo ' + c"
+              (click)="setStroke(c)"
+            ></button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="menu-wrap">
+      <button class="tb swatch-btn" type="button" title="Relleno" (click)="toggleMenu('fill')">
+        <span
+          class="swatch"
+          [class.none]="style().fill === 'none'"
+          [style.background]="fillPreview(style().fill)"
+        ></span>
+      </button>
+      @if (openMenu() === 'fill') {
+        <div class="menu swatches">
+          @for (c of fills; track c) {
+            <button
+              class="swatch-pick"
+              type="button"
+              [class.active]="style().fill === c"
+              [class.none]="c === 'none'"
+              [style.background]="fillPreview(c)"
+              [attr.aria-label]="c === 'none' ? 'Sin relleno' : 'Relleno ' + c"
+              [title]="c === 'none' ? 'Sin relleno' : ''"
+              (click)="setFill(c)"
+            ></button>
+          }
+        </div>
+      }
+    </div>
+
+    <span class="sep"></span>
+
+    <button
+      class="tb"
+      type="button"
+      title="Línea continua"
+      [class.active]="style().dash === 'solid'"
+      (click)="setDash('solid')"
+    >
+      <app-icon name="lineSolid" [size]="18" />
+    </button>
+    <button
+      class="tb"
+      type="button"
+      title="Línea discontinua (D)"
+      [class.active]="style().dash === 'dashed'"
+      (click)="setDash('dashed')"
+    >
+      <app-icon name="lineDashed" [size]="18" />
+    </button>
+
+    <span class="sep"></span>
+
+    @for (w of widths; track w) {
+      <button
+        class="tb"
+        type="button"
+        [title]="'Grosor ' + w"
+        [class.active]="style().strokeWidth === w"
+        (click)="setWidth(w)"
+      >
+        <span class="width-bar" [style.height.px]="w + 0.5"></span>
+      </button>
+    }
+  </div>
+
+  @if (singleLine(); as line) {
+    <div class="group" role="group" aria-label="Puntas">
+      <button
+        class="tb"
+        type="button"
+        title="Punta al inicio"
+        [class.active]="line.el.startArrow"
+        (click)="setArrow('startArrow', !line.el.startArrow)"
+      >
+        <app-icon name="arrowLeft" [size]="18" />
+      </button>
+      <button
+        class="tb"
+        type="button"
+        title="Punta al final"
+        [class.active]="line.el.endArrow"
+        (click)="setArrow('endArrow', !line.el.endArrow)"
+      >
+        <app-icon name="arrowLeft" [size]="18" class="flip" />
+      </button>
+    </div>
+  }
+
+  @if (selection().length) {
+    <div class="group" role="group" aria-label="Selección">
+      <button class="tb" type="button" title="Traer al frente" (click)="toFront()">
+        <app-icon name="toFront" [size]="18" />
+      </button>
+      <button class="tb" type="button" title="Enviar al fondo" (click)="toBack()">
+        <app-icon name="toBack" [size]="18" />
+      </button>
+      <button class="tb" type="button" title="Duplicar (⌘D)" (click)="duplicate()">
+        <app-icon name="copy" [size]="18" />
+      </button>
+      <button class="tb danger" type="button" title="Borrar (Supr)" (click)="deleteSelection()">
+        <app-icon name="trash" [size]="18" />
+      </button>
+    </div>
+  }
+
+  <span class="spacer"></span>
+
+  <div class="group" role="group" aria-label="Deshacer">
+    <button class="tb" type="button" title="Deshacer (⌘Z)" [disabled]="!canUndo()" (click)="undo()">
+      <app-icon name="undo" [size]="18" />
+    </button>
+    <button class="tb" type="button" title="Rehacer (⇧⌘Z)" [disabled]="!canRedo()" (click)="redo()">
+      <app-icon name="redo" [size]="18" />
+    </button>
+  </div>
+
+  <div class="group" role="group" aria-label="Zoom">
+    <button class="tb" type="button" title="Alejar (⌘−)" (click)="zoomBy(1 / 1.2)">
+      <app-icon name="zoomOut" [size]="18" />
+    </button>
+    <button class="tb zoom" type="button" title="Al 100 % (⌘0)" (click)="zoomTo(1)">
+      {{ zoomLabel() }}
+    </button>
+    <button class="tb" type="button" title="Acercar (⌘+)" (click)="zoomBy(1.2)">
+      <app-icon name="zoomIn" [size]="18" />
+    </button>
+    <button class="tb" type="button" title="Ver todo" (click)="fit()">
+      <app-icon name="maximize" [size]="18" />
+    </button>
+  </div>
+
+  <div class="group menu-wrap">
+    <button class="tb" type="button" title="Exportar" (click)="toggleMenu('export')">
+      <app-icon name="download" [size]="18" />
+    </button>
+    @if (openMenu() === 'export') {
+      <div class="menu menu-right list">
+        <button type="button" (click)="exportPng()">Imagen PNG</button>
+        <button type="button" (click)="exportSvg()">Vectorial SVG</button>
+      </div>
+    }
+  </div>
+</div>
+
+<div class="stage">
+  <svg
+    #svg
+    class="canvas"
+    [style.cursor]="cursor()"
+    [style.background-size.px]="gridSize()"
+    [style.background-position]="view().x + 'px ' + view().y + 'px'"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+    (wheel)="onWheel($event)"
+    (dblclick)="onDoubleClick($event)"
+    (contextmenu)="$event.preventDefault()"
+  >
+    <g [attr.transform]="transform()">
+      <!-- Lo que se exporta -->
+      <g #layer [attr.font-family]="fontFamily" [attr.font-size]="fontSize">
+        @for (v of views(); track v.el.id) {
+          @if (isShape(v)) {
+            <g [attr.data-id]="v.el.id">
+              @if (v.el.kind === 'rect') {
+                <rect
+                  [attr.x]="v.el.x"
+                  [attr.y]="v.el.y"
+                  [attr.width]="v.el.w"
+                  [attr.height]="v.el.h"
+                  rx="6"
+                  [attr.fill]="v.el.fill"
+                  [attr.stroke]="v.el.stroke"
+                  [attr.stroke-width]="v.el.strokeWidth"
+                  [attr.stroke-dasharray]="dashArray(v.el)"
+                  pointer-events="all"
+                />
+              } @else {
+                <ellipse
+                  [attr.cx]="v.el.x + v.el.w / 2"
+                  [attr.cy]="v.el.y + v.el.h / 2"
+                  [attr.rx]="v.el.w / 2"
+                  [attr.ry]="v.el.h / 2"
+                  [attr.fill]="v.el.fill"
+                  [attr.stroke]="v.el.stroke"
+                  [attr.stroke-width]="v.el.strokeWidth"
+                  [attr.stroke-dasharray]="dashArray(v.el)"
+                  pointer-events="all"
+                />
+              }
+              @if (editing()?.id !== v.el.id && v.lines.length) {
+                <text
+                  [attr.x]="v.el.x + v.el.w / 2"
+                  [attr.y]="v.textY"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  fill="#e6e6f0"
+                  pointer-events="none"
+                >
+                  @for (line of v.lines; track $index) {
+                    <tspan [attr.x]="v.el.x + v.el.w / 2" [attr.dy]="$index ? lineHeight : 0">
+                      {{ line }}
+                    </tspan>
+                  }
+                </text>
+              }
+            </g>
+          } @else {
+            @let l = asLine(v);
+            <g [attr.data-id]="l.el.id">
+              <line
+                class="hit"
+                [attr.x1]="l.a.x"
+                [attr.y1]="l.a.y"
+                [attr.x2]="l.b.x"
+                [attr.y2]="l.b.y"
+                stroke="transparent"
+                [attr.stroke-width]="14 * px()"
+                pointer-events="stroke"
+              />
+              <line
+                [attr.x1]="l.pa.x"
+                [attr.y1]="l.pa.y"
+                [attr.x2]="l.pb.x"
+                [attr.y2]="l.pb.y"
+                [attr.stroke]="l.el.stroke"
+                [attr.stroke-width]="l.el.strokeWidth"
+                [attr.stroke-dasharray]="dashArray(l.el)"
+                stroke-linecap="round"
+              />
+              @if (l.headA) {
+                <polygon
+                  [attr.points]="l.headA"
+                  [attr.fill]="l.el.stroke"
+                  [attr.stroke]="l.el.stroke"
+                  stroke-linejoin="round"
+                  stroke-width="1"
+                />
+              }
+              @if (l.headB) {
+                <polygon
+                  [attr.points]="l.headB"
+                  [attr.fill]="l.el.stroke"
+                  [attr.stroke]="l.el.stroke"
+                  stroke-linejoin="round"
+                  stroke-width="1"
+                />
+              }
+              @if (editing()?.id !== l.el.id && l.lines.length) {
+                <text
+                  [attr.x]="l.mid.x"
+                  [attr.y]="l.mid.y - ((l.lines.length - 1) * lineHeight) / 2"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  fill="#e6e6f0"
+                  [attr.stroke]="bg"
+                  stroke-width="5"
+                  stroke-linejoin="round"
+                  paint-order="stroke"
+                  pointer-events="none"
+                >
+                  @for (line of l.lines; track $index) {
+                    <tspan [attr.x]="l.mid.x" [attr.dy]="$index ? lineHeight : 0">{{ line }}</tspan>
+                  }
+                </text>
+              }
+            </g>
+          }
+        }
+      </g>
+
+      <!-- Selección, tiradores y ayudas: no se exportan -->
+      <g class="overlay">
+        @if (target(); as targetId) {
+          @for (v of views(); track v.el.id) {
+            @if (v.el.id === targetId && isShape(v)) {
+              <rect
+                class="target"
+                [attr.x]="v.el.x - 5 * px()"
+                [attr.y]="v.el.y - 5 * px()"
+                [attr.width]="v.el.w + 10 * px()"
+                [attr.height]="v.el.h + 10 * px()"
+                [attr.rx]="8 * px()"
+                [attr.stroke-width]="2 * px()"
+              />
+            }
+          }
+        }
+
+        @for (el of selected(); track el.id) {
+          @if (el.type === 'shape') {
+            <rect
+              class="sel"
+              [attr.x]="el.x - 4 * px()"
+              [attr.y]="el.y - 4 * px()"
+              [attr.width]="el.w + 8 * px()"
+              [attr.height]="el.h + 8 * px()"
+              [attr.stroke-width]="1.5 * px()"
+              [attr.stroke-dasharray]="selection().length > 1 ? 4 * px() + ' ' + 3 * px() : null"
+            />
+          }
+        }
+
+        @if (selectionBox(); as b) {
+          <rect
+            class="sel"
+            [attr.x]="b.x - 10 * px()"
+            [attr.y]="b.y - 10 * px()"
+            [attr.width]="b.w + 20 * px()"
+            [attr.height]="b.h + 20 * px()"
+            [attr.stroke-width]="1 * px()"
+          />
+        }
+
+        @if (singleShape(); as s) {
+          @if (!editing()) {
+            @for (h of handles; track h) {
+              @let pos = handlePos(s, h);
+              <rect
+                [attr.data-handle]="h"
+                [class]="'handle h-' + h"
+                [attr.x]="pos.x - 4.5 * px()"
+                [attr.y]="pos.y - 4.5 * px()"
+                [attr.width]="9 * px()"
+                [attr.height]="9 * px()"
+                [attr.rx]="2 * px()"
+                [attr.stroke-width]="1.5 * px()"
+              />
+            }
+          }
+        }
+
+        @if (singleLine(); as l) {
+          <circle
+            class="handle endpoint"
+            [class.bound]="!!l.el.start.shapeId"
+            data-endpoint="start"
+            [attr.cx]="l.a.x"
+            [attr.cy]="l.a.y"
+            [attr.r]="5.5 * px()"
+            [attr.stroke-width]="1.5 * px()"
+          />
+          <circle
+            class="handle endpoint"
+            [class.bound]="!!l.el.end.shapeId"
+            data-endpoint="end"
+            [attr.cx]="l.b.x"
+            [attr.cy]="l.b.y"
+            [attr.r]="5.5 * px()"
+            [attr.stroke-width]="1.5 * px()"
+          />
+        }
+
+        @if (marquee(); as m) {
+          <rect
+            class="marquee"
+            [attr.x]="m.x"
+            [attr.y]="m.y"
+            [attr.width]="m.w"
+            [attr.height]="m.h"
+            [attr.stroke-width]="1 * px()"
+          />
+        }
+      </g>
+    </g>
+  </svg>
+
+  @if (editorBox(); as box) {
+    <textarea
+      #textarea
+      class="text-editor"
+      [style.left.px]="box.left"
+      [style.top.px]="box.top"
+      [style.width.px]="box.width"
+      [style.height.px]="box.height"
+      [style.font-size.px]="box.fontSize"
+      [value]="editing()!.value"
+      (input)="editing.set({ id: editing()!.id, value: $any($event.target).value })"
+      (keydown)="onTextKey($event)"
+      (blur)="commitText()"
+      (pointerdown)="$event.stopPropagation()"
+      aria-label="Texto"
+      placeholder="Escribe…"
+    ></textarea>
+  }
+
+  @if (!elements().length) {
+    <div class="hint-empty">
+      <p>
+        Elige una figura arriba (<kbd>R</kbd> rectángulo, <kbd>O</kbd> elipse) y pincha o arrastra en
+        el lienzo. Con <kbd>A</kbd> dibujas flechas de una figura a otra: quedan enganchadas.
+      </p>
+      <p class="faint">Doble clic en vacío crea una caja con texto · Doble clic en algo edita su texto</p>
+    </div>
+  }
+
+  <div class="help faint">
+    Espacio + arrastrar: mover el lienzo · ⌘ + rueda o pellizco: zoom · Alt: sin rejilla · Mayús: cuadrado, círculo, 45°
+  </div>
+</div>

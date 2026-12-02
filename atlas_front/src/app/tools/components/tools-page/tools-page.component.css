@@ -1,0 +1,69 @@
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.tool {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 132px;
+  color: inherit;
+}
+
+.tool-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tool-color) 16%, transparent);
+  color: var(--tool-color);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tool-color) 30%, transparent);
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.tool:hover .tool-icon {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.tool-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tool-name {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.tool-desc {
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.tool-go {
+  align-self: center;
+  color: var(--color-text-faint);
+  transition:
+    transform 0.25s var(--ease-out),
+    color 0.25s var(--ease-out);
+}
+
+.tool:hover .tool-go {
+  transform: translateX(3px);
+  color: var(--tool-color);
+}
+
+.soon {
+  --tool-color: var(--color-text-faint);
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.7;
+}

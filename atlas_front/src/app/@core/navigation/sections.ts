@@ -43,7 +43,13 @@ export const WORK_SECTIONS: Section[] = [
   },
 ];
 
-/** El cerebro: conocimiento común y de cada proyecto, en Markdown */
+/** El cerebro: conocimiento común y de cada proyecto en Markdown, y las herramientas */
 export const BRAIN_SECTIONS: Section[] = [
   { path: '/cerebro', label: 'Notas', icon: 'brain', color: 'var(--section-cerebro)' },
+  {
+    path: '/herramientas',
+    label: 'Herramientas',
+    icon: 'wrench',
+    color: 'var(--section-herramientas)',
+  },
 ];

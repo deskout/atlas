@@ -20,7 +20,9 @@
       <div><dt>Hoy</dt><dd>{{ p.todayStatus }}</dd></div>
       <div><dt>Jornada</dt><dd>{{ fmtHours(p.weeklyHours) }} a la semana</dd></div>
       <div><dt>Vacaciones este año</dt><dd>{{ p.vacationUsed }} de {{ p.vacationDays }} días</dd></div>
-      <div><dt>1:1</dt><dd>{{ p.oneOnOne?.label }}</dd></div>
+      @if (!p.superior) {
+        <div><dt>1:1</dt><dd>{{ p.oneOnOne?.label }}</dd></div>
+      }
       @if (p.email) {
         <div><dt>Email</dt><dd>{{ p.email }}</dd></div>
       }
@@ -72,6 +74,7 @@
         </div>
       </section>
 
+      @if (!p.superior) {
       <section>
         <h3>Último 1:1</h3>
         @if (d.lastOneOnOne; as o) {
@@ -89,6 +92,7 @@
         }
         <a class="btn btn-sm" routerLink="/1a1" [queryParams]="{ persona: p.id }">Ir a sus 1:1</a>
       </section>
+      }
     }
 
     @if (p.notes) {

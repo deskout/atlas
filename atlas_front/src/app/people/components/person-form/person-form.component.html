@@ -60,11 +60,13 @@
         <input id="p-vac" class="input" type="number" name="vacationDays" min="0" max="60"
           [ngModel]="vacationDays()" (ngModelChange)="vacationDays.set($event)" />
       </div>
-      <div class="field">
-        <label for="p-1a1">1:1 cada (días)</label>
-        <input id="p-1a1" class="input" type="number" name="oneOnOneDays" min="1" max="180"
-          [ngModel]="oneOnOneDays()" (ngModelChange)="oneOnOneDays.set($event)" />
-      </div>
+      @if (!superior()) {
+        <div class="field">
+          <label for="p-1a1">1:1 cada (días)</label>
+          <input id="p-1a1" class="input" type="number" name="oneOnOneDays" min="1" max="180"
+            [ngModel]="oneOnOneDays()" (ngModelChange)="oneOnOneDays.set($event)" />
+        </div>
+      }
     </div>
 
     <div class="form-row">
@@ -93,7 +95,7 @@
 
     <label class="checkbox">
       <input type="checkbox" name="superior" [ngModel]="superior()" (ngModelChange)="superior.set($event)" />
-      Es un superior <span class="faint">(jefe o responsable: sale en Ausencias, pero no en el trabajo del equipo del Panel)</span>
+      Es un superior <span class="faint">(jefe o responsable: sale en Ausencias, pero no en el trabajo del equipo del Panel ni en los 1:1)</span>
     </label>
 
     <label class="checkbox">

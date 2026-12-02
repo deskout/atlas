@@ -21,14 +21,16 @@
   <table class="table">
     <thead>
       <tr>
-        <th>Nombre</th>
-        <th>Rol</th>
-        <th>Hoy</th>
-        <th class="num">En curso</th>
-        <th class="num">Jornada</th>
-        <th class="num">Vacaciones</th>
-        <th>1:1</th>
-        <th>Ubicación</th>
+        @for (c of columns; track c.key) {
+          <th [class.num]="c.num" [attr.aria-sort]="ariaSort(c.key)">
+            <button class="th-sort" type="button" [class.active]="sortKey() === c.key" [title]="c.hint"
+              (click)="sortBy(c.key)">
+              {{ c.label }}
+              <app-icon class="th-sort-arrow" [class.desc]="sortKey() === c.key && sortReverse()"
+                name="chevronDown" [size]="13" [strokeWidth]="2.5" />
+            </button>
+          </th>
+        }
         <th></th>
       </tr>
     </thead>
@@ -52,7 +54,11 @@
           <td class="num">{{ fmtNumber(p.weeklyHours) }} h</td>
           <td class="num">{{ p.vacationUsed }} / {{ p.vacationDays }}</td>
           <td>
-            <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
+            @if (p.superior) {
+              <span class="faint">—</span>
+            } @else {
+              <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
+            }
           </td>
           <td class="muted">{{ join([p.city, p.region], ', ') }}</td>
           <td class="actions">

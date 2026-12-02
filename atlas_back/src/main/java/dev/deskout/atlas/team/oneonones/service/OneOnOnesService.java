@@ -20,9 +20,10 @@ public class OneOnOnesService {
     private final OneOnOneMapper oneOnOneMapper;
     private final PeopleService peopleService;
 
-    /** Personas activas con su estado; primero las que más retraso llevan */
+    /** Personas activas con su estado (los superiores no tienen 1:1); primero las que más retraso llevan */
     public List<PersonOneOnOnes> status() {
         return peopleService.getAll(false).stream()
+                .filter(p -> !p.isSuperior())
                 .map(p -> new PersonOneOnOnes(p.getId(), p.getName(), p.getOneOnOneDays(), p.getOneOnOne()))
                 .sorted(Comparator.comparing((PersonOneOnOnes s) -> -s.getStatus().getDaysOverdue())
                         .thenComparing(PersonOneOnOnes::getName))

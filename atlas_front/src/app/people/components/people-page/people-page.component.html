@@ -67,14 +67,26 @@
               <span class="badge" style="margin-left: 6px">Inactiva</span>
             }
           </td>
-          <td class="muted">{{ p.fileNumber }}</td>
+          <td class="muted nowrap">
+            @if (p.fileNumber) {
+              {{ p.fileNumber }}
+              <button class="copy-btn" type="button" title="Copiar expediente" aria-label="Copiar expediente"
+                (click)="copy(p.fileNumber, 'Expediente', $event)">
+                <app-icon name="copy" [size]="13" />
+              </button>
+            }
+          </td>
+          <td class="muted nowrap">
+            @if (p.email) {
+              {{ p.email }}
+              <button class="copy-btn" type="button" title="Copiar email" aria-label="Copiar email"
+                (click)="copy(p.email, 'Email', $event)">
+                <app-icon name="copy" [size]="13" />
+              </button>
+            }
+          </td>
           <td class="muted">{{ join([p.role, p.seniority], ' · ') }}</td>
           @if (isTeam()) {
-            <td>
-              <span class="badge" [class.ok]="p.availableToday" [class.warn]="!p.availableToday">{{ p.todayStatus }}</span>
-            </td>
-            <td class="num">{{ fmtNumber(p.weeklyHours) }} h</td>
-            <td class="num">{{ p.vacationUsed }} / {{ p.vacationDays }}</td>
             <td>
               @if (p.superior) {
                 <span class="faint">—</span>
@@ -82,8 +94,6 @@
                 <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
               }
             </td>
-          } @else {
-            <td class="muted">{{ p.email }}</td>
           }
           <td class="muted">{{ join([p.city, p.region], ', ') }}</td>
           <td class="actions">

@@ -852,6 +852,31 @@ select.input option {
   opacity: 1;
 }
 
+.table .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4px;
+  padding: 3px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  vertical-align: middle;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.table tr:hover .copy-btn {
+  opacity: 0.7;
+}
+
+.table .copy-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .table .clip {
   max-width: 360px;
   overflow: hidden;

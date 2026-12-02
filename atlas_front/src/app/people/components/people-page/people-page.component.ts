@@ -5,7 +5,7 @@ import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../@core/components/page-header/page-header.component';
 import { DialogService } from '../../../@core/services/dialog.service';
 import { ToastService } from '../../../@core/services/toast.service';
-import { fmtNumber, join } from '../../../@core/utils/format';
+import { join } from '../../../@core/utils/format';
 import { errorMessage } from '../../../@core/utils/http-error';
 import { Person, PersonGroup, SENIORITIES, groupKey } from '../../model/person';
 import { PeopleService } from '../../service/people.service';
@@ -13,7 +13,7 @@ import { GroupsDialogComponent } from '../groups-dialog/groups-dialog.component'
 import { PersonFormComponent } from '../person-form/person-form.component';
 import { PersonPanelComponent } from '../person-panel/person-panel.component';
 
-type SortKey = 'name' | 'fileNumber' | 'role' | 'email' | 'today' | 'hours' | 'vacation' | 'oneOnOne' | 'location';
+type SortKey = 'name' | 'fileNumber' | 'role' | 'email' | 'oneOnOne' | 'location';
 
 interface Column {
   key: SortKey;
@@ -41,9 +41,6 @@ const SORT_VALUE: Record<SortKey, (p: Person) => string | number | null> = {
     const i = SENIORITIES.indexOf(p.seniority);
     return i < 0 ? SENIORITIES.length : SENIORITIES.length - 1 - i;
   },
-  today: (p) => (p.availableToday ? 0 : 1),
-  hours: (p) => -p.weeklyHours,
-  vacation: (p) => p.vacationUsed ?? 0,
   // Primero a quien menos le queda (o más retraso lleva); los superiores no tienen 1:1
   oneOnOne: (p) => (p.superior || !p.oneOnOne ? null : -p.oneOnOne.daysOverdue),
   location: (p) => join([p.city, p.region], ', ') || null,
@@ -55,10 +52,8 @@ const DESCENDING = new Set<SortKey>(['fileNumber']);
 const TEAM_COLUMNS: Column[] = [
   { key: 'name', label: 'Nombre', hint: 'Alfabético' },
   { key: 'fileNumber', label: 'Expediente', hint: 'De mayor a menor' },
+  { key: 'email', label: 'Email', hint: 'Alfabético' },
   { key: 'role', label: 'Rol', hint: 'Lead, Senior, Mid, Junior' },
-  { key: 'today', label: 'Hoy', hint: 'Primero los disponibles' },
-  { key: 'hours', label: 'Jornada', hint: 'De más a menos horas', num: true },
-  { key: 'vacation', label: 'Vacaciones', hint: 'De menos a más días gastados', num: true },
   { key: 'oneOnOne', label: '1:1', hint: 'Primero a quien menos tiempo le queda' },
   { key: 'location', label: 'Ubicación', hint: 'Alfabético' },
 ];
@@ -67,8 +62,8 @@ const TEAM_COLUMNS: Column[] = [
 const GROUP_COLUMNS: Column[] = [
   { key: 'name', label: 'Nombre', hint: 'Alfabético' },
   { key: 'fileNumber', label: 'Expediente', hint: 'De mayor a menor' },
-  { key: 'role', label: 'Rol', hint: 'Lead, Senior, Mid, Junior' },
   { key: 'email', label: 'Email', hint: 'Alfabético' },
+  { key: 'role', label: 'Rol', hint: 'Lead, Senior, Mid, Junior' },
   { key: 'location', label: 'Ubicación', hint: 'Alfabético' },
 ];
 
@@ -105,7 +100,6 @@ export class PeoplePageComponent implements OnInit {
 
   columns = computed(() => (this.isTeam() ? TEAM_COLUMNS : GROUP_COLUMNS));
 
-  fmtNumber = fmtNumber;
   join = join;
 
   visible = computed(() => {
@@ -238,6 +232,17 @@ export class PeoplePageComponent implements OnInit {
     this.load();
     // Puede haber cambiado de grupo: actualiza los recuentos
     this.loadGroups();
+  }
+
+  /** Copia un dato de la fila sin abrir el panel de la persona */
+  async copy(value: string, label: string, event: Event): Promise<void> {
+    event.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(value);
+      this.toasts.success(`${label} copiado.`);
+    } catch {
+      this.toasts.error('No se ha podido copiar al portapapeles.');
+    }
   }
 
   async remove(person: Person, event: Event): Promise<void> {

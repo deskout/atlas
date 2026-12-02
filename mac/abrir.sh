@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lo que hace Atlas.app al abrirla: arrancar Docker, arrancar Atlas y abrirlo en el navegador.
+# Lo que hace Atlas.app al abrirla: arrancar Docker, arrancar Atlas y abrirlo en una ventana propia.
 # No toca git: para actualizar, ./actualizar.sh. Sin terminal: avisa con notificaciones y diálogos.
 # Log: ~/Library/Logs/Atlas.log
 set -uo pipefail
@@ -44,4 +44,11 @@ if ! curl -sf -o /dev/null "$URL"; then
   docker compose up -d --wait || die "Docker no ha podido arrancar Atlas. Mira el log para ver el motivo."
 fi
 
+# 3. Abrir en una ventana propia (modo "app": sin pestañas ni barra de direcciones) con el primer
+#    navegador Chromium que haya; si no hay ninguno, en el navegador por defecto
+for browser in "Google Chrome" "Microsoft Edge" "Brave Browser" "Chromium"; do
+  if open -Ra "$browser" 2>/dev/null; then
+    open -na "$browser" --args --app="$URL" && exit 0
+  fi
+done
 open "$URL"

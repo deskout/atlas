@@ -1,0 +1,336 @@
+// Atlas.app: una ventana propia con Atlas dentro (WKWebView), con su icono en el Dock.
+// Al abrirla ejecuta mac/abrir.sh --ventana (arranca Docker y Atlas si hace falta) y carga la URL que
+// devuelve. Pulsar el icono del Dock con la app abierta solo trae al frente la ventana que ya hay.
+// Lo compila mac/crear_app.sh; la ruta de abrir.sh va en el Info.plist (clave AtlasAbrir).
+import Cocoa
+import WebKit
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
+  WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate
+{
+  private var window: NSWindow!
+  private var webView: WKWebView!
+  private var baseURL: URL?
+  private var titleObservation: NSKeyValueObservation?
+  private let zoomKey = "zoom"
+
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    buildMenu()
+    buildWindow()
+    start()
+  }
+
+  /// Clic en el Dock con la app ya abierta: mostrar la ventana existente, nunca otra nueva
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    if window.isMiniaturized { window.deminiaturize(nil) }
+    window.makeKeyAndOrderFront(nil)
+    return true
+  }
+
+  // Cerrar la ventana (⌘W) solo la oculta: al volver desde el Dock sigue donde estaba
+  func windowShouldClose(_ sender: NSWindow) -> Bool {
+    sender.orderOut(nil)
+    return false
+  }
+
+  // MARK: - Arranque
+
+  private func start() {
+    webView.loadHTMLString(Self.loadingPage, baseURL: nil)
+
+    guard let script = Bundle.main.object(forInfoDictionaryKey: "AtlasAbrir") as? String else {
+      fail("Falta la ruta de abrir.sh en la app. Vuelve a crearla con ./mac/crear_app.sh.")
+      return
+    }
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/bin/bash")
+    process.arguments = [script, "--ventana"]
+    let output = Pipe()
+    process.standardOutput = output
+    process.terminationHandler = { p in
+      let data = output.fileHandleForReading.readDataToEndOfFile()
+      let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
+      let status = p.terminationStatus
+      Task { @MainActor in
+        // Si falla, abrir.sh ya ha avisado con su propio diálogo
+        guard status == 0, let text, let url = URL(string: text) else {
+          NSApp.terminate(nil)
+          return
+        }
+        self.baseURL = url
+        self.webView.load(URLRequest(url: url))
+      }
+    }
+    do {
+      try process.run()
+    } catch {
+      fail("No he podido ejecutar \(script): \(error.localizedDescription)")
+    }
+  }
+
+  private func fail(_ message: String) {
+    let alert = NSAlert()
+    alert.messageText = "Atlas no ha podido arrancar"
+    alert.informativeText = message
+    alert.runModal()
+    NSApp.terminate(nil)
+  }
+
+  // MARK: - Ventana y menús
+
+  private func buildWindow() {
+    let config = WKWebViewConfiguration()
+    webView = WKWebView(frame: .zero, configuration: config)
+    webView.navigationDelegate = self
+    webView.uiDelegate = self
+    webView.allowsBackForwardNavigationGestures = true
+    webView.underPageBackgroundColor = Self.background
+    webView.pageZoom = UserDefaults.standard.object(forKey: zoomKey) as? CGFloat ?? 1
+    if #available(macOS 13.3, *) { webView.isInspectable = true }
+
+    window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900),
+      styleMask: [.titled, .closable, .miniaturizable, .resizable],
+      backing: .buffered, defer: false)
+    window.title = "Atlas"
+    window.backgroundColor = Self.background
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.minSize = NSSize(width: 480, height: 360)
+    window.contentView = webView
+    window.delegate = self
+    window.isReleasedWhenClosed = false
+    window.tabbingMode = .disallowed
+    window.center()
+    window.setFrameAutosaveName("AtlasVentana")
+    window.makeKeyAndOrderFront(nil)
+
+    titleObservation = webView.observe(\.title) { [weak self] web, _ in
+      Task { @MainActor in
+        guard let self, let title = web.title, !title.isEmpty else { return }
+        self.window.title = title
+      }
+    }
+  }
+
+  private func buildMenu() {
+    let main = NSMenu()
+
+    let appMenu = NSMenu()
+    appMenu.addItem(withTitle: "Acerca de Atlas", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+    appMenu.addItem(.separator())
+    appMenu.addItem(withTitle: "Ocultar Atlas", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+    let others = appMenu.addItem(withTitle: "Ocultar otros", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+    others.keyEquivalentModifierMask = [.command, .option]
+    appMenu.addItem(withTitle: "Mostrar todo", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+    appMenu.addItem(.separator())
+    appMenu.addItem(withTitle: "Salir de Atlas", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    add(appMenu, title: "Atlas", to: main)
+
+    // Sin este menú no funcionan ⌘C, ⌘V, ⌘Z… dentro de la web
+    let edit = NSMenu(title: "Edición")
+    edit.addItem(withTitle: "Deshacer", action: Selector(("undo:")), keyEquivalent: "z")
+    edit.addItem(withTitle: "Rehacer", action: Selector(("redo:")), keyEquivalent: "Z")
+    edit.addItem(.separator())
+    edit.addItem(withTitle: "Cortar", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+    edit.addItem(withTitle: "Copiar", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+    edit.addItem(withTitle: "Pegar", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+    edit.addItem(withTitle: "Seleccionar todo", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+    add(edit, title: "Edición", to: main)
+
+    let view = NSMenu(title: "Visualización")
+    view.addItem(withTitle: "Recargar", action: #selector(reload), keyEquivalent: "r")
+    view.addItem(.separator())
+    view.addItem(withTitle: "Tamaño real", action: #selector(zoomReset), keyEquivalent: "0")
+    view.addItem(withTitle: "Ampliar", action: #selector(zoomIn), keyEquivalent: "+")
+    view.addItem(withTitle: "Ampliar", action: #selector(zoomIn), keyEquivalent: "=").isHidden = true
+    view.addItem(withTitle: "Reducir", action: #selector(zoomOut), keyEquivalent: "-")
+    view.addItem(.separator())
+    let full = view.addItem(withTitle: "Pantalla completa", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+    full.keyEquivalentModifierMask = [.command, .control]
+    add(view, title: "Visualización", to: main)
+
+    let nav = NSMenu(title: "Ir")
+    nav.addItem(withTitle: "Atrás", action: #selector(goBack), keyEquivalent: "[")
+    nav.addItem(withTitle: "Adelante", action: #selector(goForward), keyEquivalent: "]")
+    add(nav, title: "Ir", to: main)
+
+    let win = NSMenu(title: "Ventana")
+    win.addItem(withTitle: "Minimizar", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+    win.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+    win.addItem(withTitle: "Cerrar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+    add(win, title: "Ventana", to: main)
+    NSApp.windowsMenu = win
+
+    NSApp.mainMenu = main
+  }
+
+  private func add(_ menu: NSMenu, title: String, to main: NSMenu) {
+    let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+    item.submenu = menu
+    main.addItem(item)
+  }
+
+  @objc private func reload() {
+    if webView.url?.scheme == "http" { webView.reload() } else if let baseURL { webView.load(URLRequest(url: baseURL)) }
+  }
+  @objc private func goBack() { webView.goBack() }
+  @objc private func goForward() { webView.goForward() }
+  @objc private func zoomIn() { setZoom(webView.pageZoom + 0.1) }
+  @objc private func zoomOut() { setZoom(webView.pageZoom - 0.1) }
+  @objc private func zoomReset() { setZoom(1) }
+
+  private func setZoom(_ value: CGFloat) {
+    let zoom = min(max((value * 10).rounded() / 10, 0.5), 2)
+    webView.pageZoom = zoom
+    UserDefaults.standard.set(zoom, forKey: zoomKey)
+  }
+
+  // MARK: - Navegación: lo de fuera de Atlas se abre en el navegador
+
+  private func isAtlas(_ url: URL) -> Bool {
+    guard let scheme = url.scheme else { return false }
+    if ["about", "blob", "data"].contains(scheme) { return true }
+    return url.host == baseURL?.host && url.port == baseURL?.port
+  }
+
+  func webView(
+    _ webView: WKWebView, decidePolicyFor action: WKNavigationAction, preferences: WKWebpagePreferences,
+    decisionHandler: @escaping @MainActor (WKNavigationActionPolicy, WKWebpagePreferences) -> Void
+  ) {
+    if action.shouldPerformDownload {
+      decisionHandler(.download, preferences)
+    } else if let url = action.request.url, baseURL != nil, !isAtlas(url) {
+      NSWorkspace.shared.open(url)
+      decisionHandler(.cancel, preferences)
+    } else {
+      decisionHandler(.allow, preferences)
+    }
+  }
+
+  func webView(
+    _ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
+    decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void
+  ) {
+    let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition") ?? ""
+    let attachment = disposition.lowercased().hasPrefix("attachment")
+    decisionHandler(attachment || !response.canShowMIMEType ? .download : .allow)
+  }
+
+  // Enlaces con target="_blank" (los del Cerebro, por ejemplo)
+  func webView(
+    _ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+    for action: WKNavigationAction, windowFeatures: WKWindowFeatures
+  ) -> WKWebView? {
+    if let url = action.request.url {
+      if isAtlas(url) { webView.load(action.request) } else { NSWorkspace.shared.open(url) }
+    }
+    return nil
+  }
+
+  // MARK: - Descargas (exportar espacio, diagramas…): a ~/Descargas, como el navegador
+
+  func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+    download.delegate = self
+  }
+
+  func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+    download.delegate = self
+  }
+
+  func download(
+    _ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
+    completionHandler: @escaping @MainActor (URL?) -> Void
+  ) {
+    let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+    let name = suggestedFilename.isEmpty ? "descarga" : suggestedFilename
+    let base = (name as NSString).deletingPathExtension
+    let ext = (name as NSString).pathExtension
+    var target = folder.appendingPathComponent(name)
+    var n = 1
+    while FileManager.default.fileExists(atPath: target.path) {
+      target = folder.appendingPathComponent(ext.isEmpty ? "\(base) (\(n))" : "\(base) (\(n)).\(ext)")
+      n += 1
+    }
+    completionHandler(target)
+  }
+
+  func downloadDidFinish(_ download: WKDownload) {
+    // Hace botar la pila de Descargas del Dock, como Safari
+    if let path = download.progress.fileURL?.path {
+      DistributedNotificationCenter.default().post(
+        name: Notification.Name("com.apple.DownloadFileFinished"), object: path)
+    }
+  }
+
+  func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+    let alert = NSAlert()
+    alert.messageText = "No se ha podido descargar"
+    alert.informativeText = error.localizedDescription
+    alert.beginSheetModal(for: window)
+  }
+
+  // MARK: - Diálogos de la web
+
+  // <input type="file"> (importar espacio, adjuntos…)
+  func webView(
+    _ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+    initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor ([URL]?) -> Void
+  ) {
+    let panel = NSOpenPanel()
+    panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+    panel.canChooseDirectories = parameters.allowsDirectories
+    panel.canChooseFiles = true
+    panel.beginSheetModal(for: window) { result in
+      completionHandler(result == .OK ? panel.urls : nil)
+    }
+  }
+
+  func webView(
+    _ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+    initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor () -> Void
+  ) {
+    let alert = NSAlert()
+    alert.messageText = message
+    alert.beginSheetModal(for: window) { _ in completionHandler() }
+  }
+
+  func webView(
+    _ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+    initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor (Bool) -> Void
+  ) {
+    let alert = NSAlert()
+    alert.messageText = message
+    alert.addButton(withTitle: "Aceptar")
+    alert.addButton(withTitle: "Cancelar")
+    alert.beginSheetModal(for: window) { completionHandler($0 == .alertFirstButtonReturn) }
+  }
+
+  // MARK: - Estilo
+
+  /// El --color-bg de la app, para que no haya destellos blancos al cargar
+  private static let background = NSColor(srgbRed: 15 / 255, green: 17 / 255, blue: 23 / 255, alpha: 1)
+
+  private static let loadingPage = """
+    <!doctype html><meta charset="utf-8">
+    <style>
+      html, body { height: 100%; margin: 0; background: #0f1117; color: #8b93a7;
+        font: 15px -apple-system, system-ui, sans-serif; display: grid; place-items: center; }
+      .s { width: 22px; height: 22px; margin: 0 auto 14px; border-radius: 50%;
+        border: 2px solid #2a2f3d; border-top-color: #38bdf8; animation: r 0.8s linear infinite; }
+      @keyframes r { to { transform: rotate(360deg); } }
+    </style>
+    <div><div class="s"></div>Arrancando Atlas…</div>
+    """
+}
+
+@main
+enum AtlasApp {
+  static func main() {
+    let app = NSApplication.shared
+    let delegate = AppDelegate()
+    app.delegate = delegate
+    app.setActivationPolicy(.regular)
+    app.run()
+  }
+}

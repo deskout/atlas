@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Lo que hace Atlas.app al abrirla: arrancar Docker, arrancar Atlas y abrirlo en una ventana propia.
+# Con --ventana (lo usa la app compilada, mac/Atlas.swift) no abre nada: escribe la URL por la salida
+# estándar y la app la carga en su ventana. Sin argumentos, la abre en el navegador en modo app.
 # No toca git: para actualizar, ./actualizar.sh. Sin terminal: avisa con notificaciones y diálogos.
 # Log: ~/Library/Logs/Atlas.log
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+MODE="${1:-}"
 LOG="$HOME/Library/Logs/Atlas.log"
-exec >>"$LOG" 2>&1
+exec 3>&1 >>"$LOG" 2>&1
 echo; echo "=== $(date '+%F %T') ==="
 
 # Abierta desde el Finder no hay PATH de la terminal: añadimos donde suelen estar docker, git y Postgres
@@ -44,7 +47,13 @@ if ! curl -sf -o /dev/null "$URL"; then
   docker compose up -d --wait || die "Docker no ha podido arrancar Atlas. Mira el log para ver el motivo."
 fi
 
-# 3. Abrir en una ventana propia (modo "app": sin pestañas ni barra de direcciones) con el primer
+# 3. Abrir: la app compilada carga la URL en su ventana
+if [[ "$MODE" == "--ventana" ]]; then
+  echo "$URL" >&3
+  exit 0
+fi
+
+# Sin la app compilada (no había swiftc al crearla): en una ventana propia (modo "app": sin pestañas ni barra de direcciones) con el primer
 #    navegador Chromium que haya; si no hay ninguno, en el navegador por defecto
 for browser in "Google Chrome" "Microsoft Edge" "Brave Browser" "Chromium"; do
   if open -Ra "$browser" 2>/dev/null; then

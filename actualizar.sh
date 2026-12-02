@@ -47,4 +47,5 @@ ok "Código actualizado"
 echo "  Reconstruyendo…"
 docker compose up -d --build --wait
 docker image prune -f >/dev/null
+./mac/crear_app.sh
 ok "Atlas actualizado: http://localhost:$ATLAS_PORT"

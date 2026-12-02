@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Crea ~/Applications/Atlas.app, que ejecuta mac/abrir.sh de esta carpeta.
-# Si mueves la carpeta de Atlas, vuelve a ejecutarlo.
+# Crea ~/Applications/Atlas.app: compila mac/Atlas.swift (una ventana propia con Atlas dentro, que
+# arranca todo con mac/abrir.sh de esta carpeta). Sin compilador de Swift (Command Line Tools), la app
+# es solo un script que ejecuta abrir.sh y abre Atlas en el navegador en modo app.
+# Si mueves la carpeta de Atlas, vuelve a ejecutarlo. ./actualizar.sh también lo hace.
 set -euo pipefail
 MAC_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP="$HOME/Applications/Atlas.app"
@@ -9,13 +11,27 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$MAC_DIR/Atlas.icns" "$APP/Contents/Resources/Atlas.icns"
 
-cat > "$APP/Contents/MacOS/Atlas" <<EOF
+chmod +x "$MAC_DIR/abrir.sh"
+
+SWIFT_LOG="${TMPDIR:-/tmp/}atlas-swiftc.log"
+if command -v swiftc >/dev/null && swiftc -O -parse-as-library -target "$(uname -m)-apple-macos12.0" \
+  -o "$APP/Contents/MacOS/Atlas" "$MAC_DIR/Atlas.swift" 2>"$SWIFT_LOG"; then
+  NATIVE=1
+  # Ventana propia: icono de Atlas en el Dock mientras está abierta
+  UI_ELEMENT="<false/>"
+else
+  NATIVE=0
+  echo "  ! No he podido compilar la app (log: $SWIFT_LOG): abrirá Atlas en el navegador"
+  cat > "$APP/Contents/MacOS/Atlas" <<EOF
 #!/bin/bash
 exec "$MAC_DIR/abrir.sh"
 EOF
-chmod +x "$APP/Contents/MacOS/Atlas" "$MAC_DIR/abrir.sh"
+  chmod +x "$APP/Contents/MacOS/Atlas"
+  # Sin icono rebotando en el Dock mientras arranca: avisa con notificaciones
+  UI_ELEMENT="<true/>"
+fi
 
-cat > "$APP/Contents/Info.plist" <<'EOF'
+cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -28,8 +44,10 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
-  <!-- Sin icono rebotando en el Dock mientras arranca: avisa con notificaciones -->
-  <key>LSUIElement</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>LSUIElement</key>$UI_ELEMENT
+  <key>AtlasAbrir</key><string>$MAC_DIR/abrir.sh</string>
 </dict>
 </plist>
 EOF
@@ -37,4 +55,8 @@ EOF
 # Que el Finder, el Launchpad y Spotlight la vean ya con su icono
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP" 2>/dev/null || true
 touch "$APP"
-echo "  ✓ App creada: $APP"
+if [[ $NATIVE == 1 ]]; then
+  echo "  ✓ App creada: $APP"
+else
+  echo "  ✓ App creada (abre Atlas en el navegador): $APP"
+fi

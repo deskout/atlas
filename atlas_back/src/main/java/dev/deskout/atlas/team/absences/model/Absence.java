@@ -29,6 +29,12 @@ public class Absence extends Core<Long> {
     @NotNull(message = "La fecha de fin es obligatoria.")
     private LocalDate endDate;
 
+    /**
+     * Año al que se imputan unas vacaciones (solo en vacaciones). Por defecto el de inicio;
+     * puede ser el anterior si son días sobrantes de ese año.
+     */
+    private Integer vacationYear;
+
     private String notes;
 
     /** Solo lectura */

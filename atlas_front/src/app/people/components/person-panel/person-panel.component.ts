@@ -4,7 +4,7 @@ import { forkJoin } from 'rxjs';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { addDaysIso, todayIso } from '../../../@core/utils/dates';
 import { fmtDate, fmtHours, join } from '../../../@core/utils/format';
-import { Absence, ABSENCE_STATUS_LABELS, KIND_LABELS } from '../../../absences/model/absence';
+import { Absence, ABSENCE_STATUS_LABELS, KIND_LABELS, carryOverYear } from '../../../absences/model/absence';
 import { AbsencesService } from '../../../absences/service/absences.service';
 import { LEVEL_LABELS } from '../../../knowledge/model/knowledge';
 import { KnowledgeService } from '../../../knowledge/service/knowledge.service';
@@ -45,6 +45,8 @@ export class PersonPanelComponent {
   moods = MOODS;
   taskKey = taskKey;
   fmtDate = fmtDate;
+  carryOverYear = carryOverYear;
+  year = new Date().getFullYear();
   fmtHours = fmtHours;
   join = join;
 

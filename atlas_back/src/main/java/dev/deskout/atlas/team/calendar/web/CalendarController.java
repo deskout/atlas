@@ -38,6 +38,12 @@ public class CalendarController {
         return calendarService.workingDays(personId, from, to);
     }
 
+    @GetMapping(value = "/vacation-balance", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> vacationBalance(@RequestParam Long personId, @RequestParam int year,
+                                               @RequestParam(required = false) Long excludeId) {
+        return calendarService.vacationBalance(personId, year, excludeId);
+    }
+
     private static void checkRange(LocalDate from, LocalDate to) {
         if (to.isBefore(from) || ChronoUnit.DAYS.between(from, to) > 400) {
             throw new BadRequestException("El rango de fechas no es válido.");

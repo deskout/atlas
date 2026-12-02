@@ -56,6 +56,8 @@ export interface Person {
   lastOneOnOne?: string | null;
   oneOnOne?: OneOnOneStatus;
   vacationUsed?: number;
+  /** Solo si está cogiendo días sobrantes del año anterior */
+  previousVacationUsed?: number | null;
   todayStatus?: string;
   availableToday?: boolean;
 }

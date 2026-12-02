@@ -1,9 +1,9 @@
 package dev.deskout.atlas.team.calendar.service;
 
 import dev.deskout.atlas.core.calendar.WorkDays;
+import dev.deskout.atlas.core.common.exceptions.NotFoundException;
 import dev.deskout.atlas.team.absences.mapper.AbsenceMapper;
 import dev.deskout.atlas.team.absences.model.Absence;
-import dev.deskout.atlas.team.absences.model.AbsenceKind;
 import dev.deskout.atlas.team.calendar.model.Availability;
 import dev.deskout.atlas.team.calendar.model.HolidayCalendar;
 import dev.deskout.atlas.team.holidays.mapper.HolidayMapper;
@@ -57,17 +57,28 @@ public class CalendarService {
         return off;
     }
 
-    /** Días laborables de vacaciones dentro del rango */
-    public int vacationDays(List<Absence> absences, Collection<LocalDate> holidays, LocalDate from, LocalDate to) {
-        int total = 0;
-        for (Absence a : absences) {
-            if (a.getKind() == AbsenceKind.VACATION) {
-                LocalDate start = a.getStartDate().isBefore(from) ? from : a.getStartDate();
-                LocalDate end = a.getEndDate().isAfter(to) ? to : a.getEndDate();
-                total += WorkDays.count(start, end, holidays);
-            }
+    /**
+     * Vacaciones (no rechazadas) imputadas a esos años, con sus días laborables rellenos.
+     * Cuentan enteras para su año aunque caigan en el siguiente (días sobrantes).
+     */
+    public List<Absence> vacations(Collection<Integer> years, Long personId) {
+        List<Absence> vacations = absenceMapper.findVacations(years, personId);
+        fillWorkingDays(vacations);
+        return vacations;
+    }
+
+    /** Cupo de vacaciones de una persona en un año: total, días gastados y restantes */
+    public Map<String, Object> vacationBalance(Long personId, int year, Long excludeId) {
+        Person person = personMapper.findById(personId);
+        if (person == null) {
+            throw new NotFoundException("La persona no existe.");
         }
-        return total;
+        int used = vacations(List.of(year), personId).stream()
+                .filter(a -> excludeId == null || !a.getId().equals(excludeId))
+                .mapToInt(Absence::getWorkingDays)
+                .sum();
+        int total = person.getVacationDays() == null ? 0 : person.getVacationDays();
+        return Map.of("year", year, "total", total, "used", used, "remaining", total - used);
     }
 
     /** Rellena los días laborables de cada ausencia según los festivos de su persona */

@@ -4,6 +4,7 @@ import dev.deskout.atlas.core.common.exceptions.BadRequestException;
 import dev.deskout.atlas.core.common.exceptions.NotFoundException;
 import dev.deskout.atlas.team.absences.mapper.AbsenceMapper;
 import dev.deskout.atlas.team.absences.model.Absence;
+import dev.deskout.atlas.team.absences.model.AbsenceKind;
 import dev.deskout.atlas.team.calendar.service.CalendarService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -66,6 +67,16 @@ public class AbsencesService {
     private void validate(Absence absence) {
         if (absence.getEndDate().isBefore(absence.getStartDate())) {
             throw new BadRequestException("La fecha de fin es anterior a la de inicio.");
+        }
+        if (absence.getKind() != AbsenceKind.VACATION) {
+            absence.setVacationYear(null);
+        } else {
+            int startYear = absence.getStartDate().getYear();
+            if (absence.getVacationYear() == null) {
+                absence.setVacationYear(startYear);
+            } else if (absence.getVacationYear() != startYear && absence.getVacationYear() != startYear - 1) {
+                throw new BadRequestException("Las vacaciones solo pueden ser del año en que empiezan o del anterior.");
+            }
         }
         absence.setNotes(absence.getNotes() == null ? "" : absence.getNotes().trim());
     }

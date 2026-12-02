@@ -9,6 +9,8 @@ export interface Absence {
   status: AbsenceStatus;
   startDate: string;
   endDate: string;
+  /** Año al que se imputan unas vacaciones (el de inicio o, si son días sobrantes, el anterior) */
+  vacationYear?: number | null;
   notes: string;
   personName?: string;
   workingDays?: number;
@@ -30,6 +32,13 @@ export interface Availability {
   name: string;
   holidays: Record<string, string>;
   absences: Absence[];
+}
+
+/** Vacaciones de días sobrantes de otro año: devuelve ese año, o null si son del año en que caen */
+export function carryOverYear(a: Absence): number | null {
+  return a.kind === 'VACATION' && a.vacationYear && a.vacationYear !== Number(a.startDate.slice(0, 4))
+    ? a.vacationYear
+    : null;
 }
 
 export const KIND_LABELS: Record<AbsenceKind, string> = {

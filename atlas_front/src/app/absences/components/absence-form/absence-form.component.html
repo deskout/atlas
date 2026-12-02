@@ -11,7 +11,7 @@
     <div class="field">
       <label for="a-person">Persona</label>
       <select id="a-person" class="input" name="person" required
-        [ngModel]="person()" (ngModelChange)="person.set($event); updateDays()">
+        [ngModel]="person()" (ngModelChange)="person.set($event); updateDays(); updateBalance()">
         <option [ngValue]="null" disabled>Elige…</option>
         @for (p of people(); track p.id) {
           <option [ngValue]="p.id">{{ p.name }}</option>
@@ -21,7 +21,7 @@
 
     <div class="field">
         <label for="a-kind">Tipo</label>
-        <select id="a-kind" class="input" name="kind" [ngModel]="kind()" (ngModelChange)="kind.set($event)">
+        <select id="a-kind" class="input" name="kind" [ngModel]="kind()" (ngModelChange)="kind.set($event); updateBalance()">
           @for (k of kinds; track k[0]) {
             <option [ngValue]="k[0]">{{ k[1] }}</option>
           }
@@ -50,6 +50,22 @@
     </div>
     @if (daysInfo()) {
       <p class="form-note">{{ daysInfo() }}</p>
+    }
+
+    @if (kind() === 'VACATION' && vacationYears().length) {
+      <div class="field">
+        <label>Vacaciones del año</label>
+        <div class="segmented">
+          @for (y of vacationYears(); track y; let first = $first) {
+            <button type="button" [class.active]="vacationYear() === y" (click)="setVacationYear(y)">
+              {{ y }}{{ first ? '' : ' (días sobrantes)' }}
+            </button>
+          }
+        </div>
+      </div>
+      @if (balanceInfo(); as b) {
+        <p class="form-note" [class.danger-text]="b.over">{{ b.text }}</p>
+      }
     }
 
     <div class="field">

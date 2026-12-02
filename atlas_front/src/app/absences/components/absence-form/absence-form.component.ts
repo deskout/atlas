@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { DialogService } from '../../../@core/services/dialog.service';
@@ -42,6 +42,32 @@ export class AbsenceFormComponent implements OnInit {
   endDate = signal(todayIso());
   notes = signal('');
   daysInfo = signal('');
+  /** Días laborables del rango elegido */
+  workingDays = signal(0);
+  /** Año al que se imputan las vacaciones */
+  vacationYear = signal(new Date().getFullYear());
+  /** Lo gastado ese año sin contar esta ausencia */
+  balance = signal<{ year: number; total: number; used: number } | null>(null);
+
+  /** Las vacaciones pueden ser del año en que empiezan o días sobrantes del anterior */
+  vacationYears = computed(() => {
+    const y = Number(this.startDate().slice(0, 4));
+    return y ? [y, y - 1] : [];
+  });
+
+  balanceInfo = computed(() => {
+    const b = this.balance();
+    if (this.kind() !== 'VACATION' || !b || b.year !== this.vacationYear()) {
+      return null;
+    }
+    const used = b.used + this.workingDays();
+    const left = b.total - used;
+    return {
+      text: `Vacaciones de ${b.year}: con estas, ${used} de ${b.total} días` +
+        (left >= 0 ? ` (quedan ${left})` : ` (te pasas en ${-left})`),
+      over: left < 0,
+    };
+  });
 
   submitting = signal(false);
   error = signal('');
@@ -62,6 +88,7 @@ export class AbsenceFormComponent implements OnInit {
       this.status.set(a.status);
       this.startDate.set(a.startDate);
       this.endDate.set(a.endDate);
+      this.vacationYear.set(a.vacationYear ?? Number(a.startDate.slice(0, 4)));
       this.notes.set(a.notes);
     } else {
       this.person.set(this.personId());
@@ -69,8 +96,10 @@ export class AbsenceFormComponent implements OnInit {
         this.startDate.set(this.day()!);
         this.endDate.set(this.day()!);
       }
+      this.vacationYear.set(Number(this.startDate().slice(0, 4)));
     }
     this.updateDays();
+    this.updateBalance();
   }
 
   setStart(value: string): void {
@@ -78,16 +107,36 @@ export class AbsenceFormComponent implements OnInit {
     if (value && this.endDate() < value) {
       this.endDate.set(value);
     }
+    // Si el año elegido ya no es válido para la nueva fecha, el del inicio
+    if (value && !this.vacationYears().includes(this.vacationYear())) {
+      this.setVacationYear(Number(value.slice(0, 4)));
+    }
     this.updateDays();
+  }
+
+  setVacationYear(year: number): void {
+    this.vacationYear.set(year);
+    this.updateBalance();
+  }
+
+  updateBalance(): void {
+    const pid = this.person();
+    if (!pid || this.kind() !== 'VACATION' || !this.vacationYear()) {
+      this.balance.set(null);
+      return;
+    }
+    this.service.vacationBalance(pid, this.vacationYear(), this.absence()?.id).subscribe((b) => this.balance.set(b));
   }
 
   updateDays(): void {
     const [from, to] = [this.startDate(), this.endDate()];
     if (!from || !to || to < from) {
+      this.workingDays.set(0);
       this.daysInfo.set(to && from && to < from ? 'La fecha de fin es anterior a la de inicio.' : '');
       return;
     }
     this.service.workingDays(this.person(), from, to).subscribe((r) => {
+      this.workingDays.set(r.workingDays);
       const extra = r.holidays ? ` (descontados ${r.holidays} festivos)` : '';
       this.daysInfo.set(`${r.workingDays} ${r.workingDays === 1 ? 'día laborable' : 'días laborables'}${extra}`);
     });
@@ -104,6 +153,7 @@ export class AbsenceFormComponent implements OnInit {
       status: this.status(),
       startDate: this.startDate(),
       endDate: this.endDate(),
+      vacationYear: this.kind() === 'VACATION' ? this.vacationYear() : null,
       notes: this.notes(),
     };
     const existing = this.absence();

@@ -93,8 +93,13 @@ public class Person extends Core<Long> {
     private Integer openCount;
     private LocalDate lastOneOnOne;
     private OneOnOneStatus oneOnOne;
-    /** Vacaciones (aprobadas o solicitadas) en días laborables del año en curso */
+    /** Vacaciones (aprobadas o solicitadas) en días laborables imputadas al año en curso */
     private Integer vacationUsed;
+    /**
+     * Vacaciones imputadas al año anterior; solo si se están disfrutando días sobrantes de ese año
+     * en el actual (si no, null)
+     */
+    private Integer previousVacationUsed;
     /** "Disponible", "Vacaciones", "Festivo: …" */
     private String todayStatus;
     private boolean availableToday;

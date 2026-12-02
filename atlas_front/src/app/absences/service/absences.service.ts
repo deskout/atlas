@@ -54,6 +54,18 @@ export class AbsencesService {
     );
   }
 
+  /** Cupo de vacaciones de una persona en un año (sin contar la ausencia excludeId) */
+  vacationBalance(personId: number, year: number, excludeId?: number) {
+    let params = new HttpParams().set('personId', personId).set('year', year);
+    if (excludeId) {
+      params = params.set('excludeId', excludeId);
+    }
+    return this.http.get<{ year: number; total: number; used: number; remaining: number }>(
+      `${this.api}/calendar/vacation-balance`,
+      { params },
+    );
+  }
+
   holidays(year: number): Observable<Holiday[]> {
     return this.http.get<Holiday[]>(`${this.api}/holidays`, {
       params: new HttpParams().set('year', year),

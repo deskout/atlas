@@ -20,6 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.Locale;
 import java.util.Map;
 
@@ -177,6 +178,9 @@ public class PeopleService {
         LocalDate yearEnd = today.withDayOfYear(today.lengthOfYear());
         HolidayCalendar holidays = calendarService.holidays(yearStart, yearEnd);
         Map<Long, List<Absence>> absences = calendarService.absencesByPerson(yearStart, yearEnd);
+        int year = today.getYear();
+        Map<Long, List<Absence>> vacations = calendarService.vacations(List.of(year - 1, year), null).stream()
+                .collect(Collectors.groupingBy(Absence::getPersonId));
         for (Person p : people) {
             List<Absence> own = absences.getOrDefault(p.getId(), List.of());
             Map<LocalDate, String> holidayNames = holidays.namesFor(p);
@@ -193,9 +197,18 @@ public class PeopleService {
                 p.setTodayStatus("Disponible");
             }
             p.setAvailableToday(todayAbsence == null && !holidayNames.containsKey(today) && !WorkDays.isWeekend(today));
-            p.setVacationUsed(calendarService.vacationDays(own, holidayNames.keySet(), yearStart, yearEnd));
+            List<Absence> ownVacations = vacations.getOrDefault(p.getId(), List.of());
+            p.setVacationUsed(vacationDays(ownVacations, year));
+            // El año anterior solo interesa si se están cogiendo días sobrantes de ese año
+            boolean carriesOver = ownVacations.stream()
+                    .anyMatch(a -> a.getVacationYear() == year - 1 && a.getEndDate().getYear() == year);
+            p.setPreviousVacationUsed(carriesOver ? vacationDays(ownVacations, year - 1) : null);
             p.setOneOnOne(OneOnOneStatus.of(p.getLastOneOnOne(), p.getOneOnOneDays(), today));
         }
+    }
+
+    private static int vacationDays(List<Absence> vacations, int year) {
+        return vacations.stream().filter(a -> a.getVacationYear() == year).mapToInt(Absence::getWorkingDays).sum();
     }
 
     private void normalize(Person p) {

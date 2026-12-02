@@ -8,7 +8,7 @@
 
     <sql id="selectAbsence">
         SELECT a.absence_id, a.person_id, p.name AS person_name, a.kind, a.status, a.start_date,
-               a.end_date, a.notes, a.created_at
+               a.end_date, a.vacation_year, a.notes, a.created_at
         FROM team.absences a
         JOIN team.people p ON p.person_id = a.person_id
     </sql>
@@ -21,14 +21,23 @@
         ORDER BY a.start_date, p.name
     </select>
 
+    <select id="findVacations" resultMap="absenceResultMap">
+        <include refid="selectAbsence" />
+        WHERE a.kind = 'VACATION' AND a.vacation_year IN
+        <foreach item="y" collection="years" open="(" separator="," close=")">#{y}</foreach>
+        AND a.status &lt;&gt; 'REJECTED'
+        <if test="personId != null">AND a.person_id = #{personId}</if>
+        ORDER BY a.start_date
+    </select>
+
     <select id="findById" resultMap="absenceResultMap">
         <include refid="selectAbsence" />
         WHERE a.absence_id = #{id}
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="absence_id">
-        INSERT INTO team.absences (person_id, kind, status, start_date, end_date, notes)
-        VALUES (#{personId}, #{kind}, #{status}, #{startDate}, #{endDate}, #{notes})
+        INSERT INTO team.absences (person_id, kind, status, start_date, end_date, vacation_year, notes)
+        VALUES (#{personId}, #{kind}, #{status}, #{startDate}, #{endDate}, #{vacationYear}, #{notes})
     </insert>
 
     <update id="update">
@@ -38,6 +47,7 @@
             status = #{status},
             start_date = #{startDate},
             end_date = #{endDate},
+            vacation_year = #{vacationYear},
             notes = #{notes}
         WHERE absence_id = #{id}
     </update>

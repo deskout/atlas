@@ -2,6 +2,7 @@ package dev.deskout.atlas.workspaces.config;
 
 import dev.deskout.atlas.brain.service.BrainService;
 import dev.deskout.atlas.team.holidays.mapper.HolidayMapper;
+import dev.deskout.atlas.team.people.mapper.CommonPeopleMapper;
 import dev.deskout.atlas.workspaces.model.Workspace;
 import dev.deskout.atlas.workspaces.service.CurrentWorkspace;
 import dev.deskout.atlas.workspaces.service.WorkspaceDatabases;
@@ -31,8 +32,9 @@ import java.util.List;
  * <ul>
  *   <li>{@code dataSource} (principal): enruta cada conexión a la BD del espacio abierto.
  *       Todos los mappers lo usan…</li>
- *   <li>…salvo los festivos, que son de todos los espacios y van siempre a la BD principal
- *       ({@code sharedDataSource}, la de spring.datasource.url), junto con la lista de espacios.</li>
+ *   <li>…salvo los festivos y los grupos Comunes de Personas, que son de todos los espacios y van
+ *       siempre a la BD principal ({@code sharedDataSource}, la de spring.datasource.url), junto
+ *       con la lista de espacios.</li>
  * </ul>
  * Liquibase no lo lanza Spring Boot: aquí se migra la principal y cada espacio al arrancar.
  */
@@ -142,8 +144,10 @@ public class DatabaseConfig {
         configuration.setMapUnderscoreToCamelCase(true);
         configuration.setDefaultStatementTimeout(30);
         factory.setConfiguration(configuration);
-        factory.setMapperLocations(new PathMatchingResourcePatternResolver()
-                .getResources("classpath:mybatis/mappers/dev/deskout/atlas/team/holidays/mapper/HolidayMapper.xml"));
+        PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+        factory.setMapperLocations(
+                resolver.getResource("classpath:mybatis/mappers/dev/deskout/atlas/team/holidays/mapper/HolidayMapper.xml"),
+                resolver.getResource("classpath:mybatis/mappers/dev/deskout/atlas/team/people/mapper/CommonPeopleMapper.xml"));
         return factory.getObject();
     }
 
@@ -152,6 +156,15 @@ public class DatabaseConfig {
     public MapperFactoryBean<HolidayMapper> holidayMapper(
             @Qualifier("sharedSqlSessionFactory") SqlSessionFactory shared) {
         MapperFactoryBean<HolidayMapper> bean = new MapperFactoryBean<>(HolidayMapper.class);
+        bean.setSqlSessionFactory(shared);
+        return bean;
+    }
+
+    /** Grupos Comunes de Personas: compartidos por todos los espacios, siempre en la BD principal */
+    @Bean
+    public MapperFactoryBean<CommonPeopleMapper> commonPeopleMapper(
+            @Qualifier("sharedSqlSessionFactory") SqlSessionFactory shared) {
+        MapperFactoryBean<CommonPeopleMapper> bean = new MapperFactoryBean<>(CommonPeopleMapper.class);
         bean.setSqlSessionFactory(shared);
         return bean;
     }

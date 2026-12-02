@@ -7,7 +7,7 @@
     </resultMap>
 
     <sql id="selectPerson">
-        SELECT p.person_id, p.name, p.email, p.role, p.seniority, p.start_date, p.weekly_hours,
+        SELECT p.person_id, p.name, p.file_number, p.group_id, g.name AS group_name, p.email, p.role, p.seniority, p.start_date, p.weekly_hours,
                p.vacation_days, p.region, p.city, p.one_on_one_days, p.active, p.superior, p.notes,
                p.created_at, p.updated_at,
                (SELECT count(*) FROM work.tasks t
@@ -16,11 +16,18 @@
                  WHERE t.assignee_id = p.person_id AND t.status &lt;&gt; 'DONE') AS open_count,
                (SELECT max(o.day) FROM team.one_on_ones o WHERE o.person_id = p.person_id) AS last_one_on_one
         FROM team.people p
+        LEFT JOIN team.person_groups g ON g.group_id = p.group_id
     </sql>
 
     <select id="findAll" resultMap="personResultMap">
         <include refid="selectPerson" />
-        <if test="!includeInactive">WHERE p.active</if>
+        <where>
+            <choose>
+                <when test="groupId == null">p.group_id IS NULL</when>
+                <otherwise>p.group_id = #{groupId}</otherwise>
+            </choose>
+            <if test="!includeInactive">AND p.active</if>
+        </where>
         ORDER BY p.active DESC, p.name
     </select>
 
@@ -32,20 +39,31 @@
     <select id="findRefs" resultMap="personResultMap">
         SELECT p.person_id, p.name, p.region, p.city, p.weekly_hours, p.one_on_one_days, p.active, p.superior
         FROM team.people p
-        <if test="!includeInactive">WHERE p.active</if>
+        WHERE p.group_id IS NULL
+        <if test="!includeInactive">AND p.active</if>
         ORDER BY p.name
     </select>
 
+    <select id="existsFileNumber" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM team.people
+            WHERE file_number = #{fileNumber}
+            <if test="excludeId != null">AND person_id &lt;&gt; #{excludeId}</if>
+        )
+    </select>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="person_id">
-        INSERT INTO team.people (name, email, role, seniority, start_date, weekly_hours, vacation_days,
+        INSERT INTO team.people (name, file_number, group_id, email, role, seniority, start_date, weekly_hours, vacation_days,
                                  region, city, one_on_one_days, active, superior, notes)
-        VALUES (#{name}, #{email}, #{role}, #{seniority}, #{startDate}, #{weeklyHours}, #{vacationDays},
+        VALUES (#{name}, #{fileNumber}, #{groupId}, #{email}, #{role}, #{seniority}, #{startDate}, #{weeklyHours}, #{vacationDays},
                 #{region}, #{city}, #{oneOnOneDays}, #{active}, #{superior}, #{notes})
     </insert>
 
     <update id="update">
         UPDATE team.people SET
             name = #{name},
+            file_number = #{fileNumber},
+            group_id = #{groupId},
             email = #{email},
             role = #{role},
             seniority = #{seniority},

@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
+import { DialogService } from '../../../@core/services/dialog.service';
 import { errorMessage } from '../../../@core/utils/http-error';
-import { Person, REGIONS, SENIORITIES } from '../../model/person';
+import { FILE_NUMBER_PATTERN, Person, PersonGroup, REGIONS, SENIORITIES, groupKey } from '../../model/person';
 import { PeopleService } from '../../service/people.service';
 
-/** Diálogo para crear o editar una persona del equipo. */
+/** Diálogo para crear o editar una persona del equipo o de un grupo informativo. */
 @Component({
   selector: 'app-person-form',
   imports: [FormsModule, IconComponent],
@@ -15,12 +16,40 @@ import { PeopleService } from '../../service/people.service';
 })
 export class PersonFormComponent implements OnInit {
   person = input<Person | null>(null);
+  groups = input<PersonGroup[]>([]);
+  /** Clave del grupo de las personas nuevas (null = Equipo) */
+  defaultGroupKey = input<string | null>(null);
   saved = output<Person>();
   closed = output<void>();
 
   regions = REGIONS;
 
   name = signal('');
+  fileNumber = signal('');
+  /** Clave del grupo ("c3" = Común 3, "3" = del espacio); null = Equipo */
+  groupKey = signal<string | null>(null);
+  isTeam = computed(() => this.groupKey() === null);
+  isCommon = computed(() => this.groupKey()?.startsWith('c') ?? false);
+  commonGroups = computed(() => this.groups().filter((g) => g.common));
+  localGroups = computed(() => this.groups().filter((g) => !g.common));
+  key = groupKey;
+  /** Aviso si al guardar cambia de ámbito (espacio ↔ parte común): se borra en uno y se crea en el otro */
+  moveWarning = computed(() => {
+    const p = this.person();
+    if (!p || p.common === this.isCommon()) {
+      return '';
+    }
+    if (p.common) {
+      return 'Pasa a este espacio y desaparece de todos los demás.';
+    }
+    return p.groupId === null
+      ? 'Pasa a la parte común y se borra de este espacio con todo su historial: ausencias, 1:1 y skills (sus tareas quedan sin asignar).'
+      : 'Pasa a la parte común y se borra de este espacio. Si tuviera algo asociado aquí (de cuando era del Equipo), se pierde.';
+  });
+  fileNumberInvalid = computed(() => {
+    const v = this.fileNumber().trim();
+    return v !== '' && !FILE_NUMBER_PATTERN.test(v);
+  });
   email = signal('');
   role = signal('');
   seniority = signal('Mid');
@@ -37,12 +66,17 @@ export class PersonFormComponent implements OnInit {
   submitting = signal(false);
   error = signal('');
 
-  constructor(private peopleService: PeopleService) {}
+  constructor(
+    private peopleService: PeopleService,
+    private dialogs: DialogService,
+  ) {}
 
   ngOnInit(): void {
     const p = this.person();
+    this.groupKey.set(p ? (p.groupId === null ? null : groupKey({ id: p.groupId, common: p.common })) : this.defaultGroupKey());
     if (p) {
       this.name.set(p.name);
+      this.fileNumber.set(p.fileNumber ?? '');
       this.email.set(p.email ?? '');
       this.role.set(p.role ?? '');
       this.seniority.set(p.seniority ?? '');
@@ -64,12 +98,28 @@ export class PersonFormComponent implements OnInit {
     return current && !SENIORITIES.includes(current) ? [...SENIORITIES, current] : SENIORITIES;
   }
 
-  submit(): void {
-    if (!this.name().trim() || this.submitting()) {
+  async submit(): Promise<void> {
+    if (!this.name().trim() || this.fileNumberInvalid() || this.submitting()) {
       return;
     }
+    const warning = this.moveWarning();
+    if (warning) {
+      const ok = await this.dialogs.confirm({
+        title: `¿Mover a ${this.name().trim()}?`,
+        message: warning,
+        acceptText: 'Mover',
+        danger: true,
+      });
+      if (!ok) {
+        return;
+      }
+    }
+    const key = this.groupKey();
     const data: Person = {
       name: this.name().trim(),
+      fileNumber: this.fileNumber().trim().toUpperCase() || null,
+      groupId: key === null ? null : Number(key.replace('c', '')),
+      common: this.isCommon(),
       email: this.email().trim() || null,
       role: this.role().trim() || null,
       seniority: this.seniority().trim() || null,
@@ -80,14 +130,15 @@ export class PersonFormComponent implements OnInit {
       city: this.city().trim() || null,
       oneOnOneDays: Number(this.oneOnOneDays()),
       active: this.active(),
-      superior: this.superior(),
+      // Fuera del equipo no hay superiores
+      superior: this.isTeam() && this.superior(),
       notes: this.notes(),
     };
     const existing = this.person();
     this.submitting.set(true);
     this.error.set('');
     const request = existing
-      ? this.peopleService.update(existing.id!, data)
+      ? this.peopleService.update(existing, data)
       : this.peopleService.create(data);
     request.subscribe({
       next: (p) => this.saved.emit(p),

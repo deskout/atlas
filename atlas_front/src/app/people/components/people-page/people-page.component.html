@@ -1,9 +1,30 @@
 <app-page-header
   title="Personas"
-  subtitle="Tu equipo: quién es, cómo está y en qué anda."
+  [subtitle]="isTeam() ? 'Tu equipo: quién es, cómo está y en qué anda.' : group()?.common ? 'Grupo Común: lo ven todos los espacios. Solo a modo informativo.' : 'Personas fuera del equipo: solo a modo informativo.'"
   icon="users"
   color="var(--section-personas)"
 >
+  <select class="input" aria-label="Página de personas" style="height: 36px; min-width: 170px"
+    [ngModel]="groupKey()" (ngModelChange)="selectGroup($event)">
+    <option [ngValue]="null">Equipo</option>
+    @if (commonGroups().length) {
+      <optgroup label="Comunes (todos los espacios)">
+        @for (g of commonGroups(); track key(g)) {
+          <option [ngValue]="key(g)">{{ g.name }}</option>
+        }
+      </optgroup>
+    }
+    @if (localGroups().length) {
+      <optgroup label="De este espacio">
+        @for (g of localGroups(); track key(g)) {
+          <option [ngValue]="key(g)">{{ g.name }}</option>
+        }
+      </optgroup>
+    }
+  </select>
+  <button class="btn btn-ghost btn-icon" type="button" title="Gestionar grupos" (click)="showGroups.set(true)">
+    <app-icon name="layers" [size]="16" />
+  </button>
   <button class="btn btn-primary" type="button" (click)="editing.set(null)">
     <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva persona
   </button>
@@ -21,7 +42,7 @@
   <table class="table">
     <thead>
       <tr>
-        @for (c of columns; track c.key) {
+        @for (c of columns(); track c.key) {
           <th [class.num]="c.num" [attr.aria-sort]="ariaSort(c.key)">
             <button class="th-sort" type="button" [class.active]="sortKey() === c.key" [title]="c.hint"
               (click)="sortBy(c.key)">
@@ -46,20 +67,24 @@
               <span class="badge" style="margin-left: 6px">Inactiva</span>
             }
           </td>
+          <td class="muted">{{ p.fileNumber }}</td>
           <td class="muted">{{ join([p.role, p.seniority], ' · ') }}</td>
-          <td>
-            <span class="badge" [class.ok]="p.availableToday" [class.warn]="!p.availableToday">{{ p.todayStatus }}</span>
-          </td>
-          <td class="num">{{ p.doingCount }}</td>
-          <td class="num">{{ fmtNumber(p.weeklyHours) }} h</td>
-          <td class="num">{{ p.vacationUsed }} / {{ p.vacationDays }}</td>
-          <td>
-            @if (p.superior) {
-              <span class="faint">—</span>
-            } @else {
-              <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
-            }
-          </td>
+          @if (isTeam()) {
+            <td>
+              <span class="badge" [class.ok]="p.availableToday" [class.warn]="!p.availableToday">{{ p.todayStatus }}</span>
+            </td>
+            <td class="num">{{ fmtNumber(p.weeklyHours) }} h</td>
+            <td class="num">{{ p.vacationUsed }} / {{ p.vacationDays }}</td>
+            <td>
+              @if (p.superior) {
+                <span class="faint">—</span>
+              } @else {
+                <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
+              }
+            </td>
+          } @else {
+            <td class="muted">{{ p.email }}</td>
+          }
           <td class="muted">{{ join([p.city, p.region], ', ') }}</td>
           <td class="actions">
             <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="$event.stopPropagation(); editing.set(p)">
@@ -73,8 +98,14 @@
       } @empty {
         @if (loaded()) {
           <tr>
-            <td colspan="9" class="table-empty">
-              {{ search() ? 'Nadie coincide con la búsqueda.' : 'Añade a la primera persona del equipo.' }}
+            <td [attr.colspan]="columns().length + 1" class="table-empty">
+              @if (search()) {
+                Nadie coincide con la búsqueda.
+              } @else if (isTeam()) {
+                Añade a la primera persona del equipo.
+              } @else {
+                Aún no hay nadie en {{ group()?.name }}.
+              }
             </td>
           </tr>
         }
@@ -88,5 +119,11 @@
 }
 
 @if (editing() !== undefined) {
-  <app-person-form [person]="editing() ?? null" (closed)="editing.set(undefined)" (saved)="onSaved()" />
+  <app-person-form [person]="editing() ?? null" [groups]="groups()" [defaultGroupKey]="groupKey()"
+    (closed)="editing.set(undefined)" (saved)="onSaved()" />
+}
+
+@if (showGroups()) {
+  <app-groups-dialog [groups]="groups()" (changed)="loadGroups()" (created)="onGroupCreated($event)" (moved)="onGroupMoved($event)"
+    (closed)="showGroups.set(false)" />
 }

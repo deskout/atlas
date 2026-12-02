@@ -21,7 +21,7 @@ interface Detail {
   lastOneOnOne: OneOnOne | null;
 }
 
-/** Ficha lateral de una persona: trabajo actual, ausencias, conocimiento y último 1:1. */
+/** Ficha lateral de una persona: trabajo actual, ausencias, conocimiento y último 1:1 (las de grupos, solo sus datos). */
 @Component({
   selector: 'app-person-panel',
   imports: [IconComponent, RouterLink],
@@ -55,8 +55,13 @@ export class PersonPanelComponent {
     oneOnOnesService: OneOnOnesService,
   ) {
     effect(() => {
-      const id = this.person().id!;
+      const person = this.person();
+      const id = person.id!;
       this.detail.set(null);
+      if (person.groupId !== null) {
+        // Personas de grupos informativos: sin trabajo, ausencias, skills ni 1:1
+        return;
+      }
       const today = todayIso();
       forkJoin({
         tasks: tasksService.getAll({ assigneeId: id, onlyOpen: true }),

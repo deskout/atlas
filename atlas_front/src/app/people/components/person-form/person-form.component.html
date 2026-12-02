@@ -20,11 +20,48 @@
           [ngModel]="name()" (ngModelChange)="name.set($event)" />
       </div>
       <div class="field">
+        <label for="p-file">Expediente <span class="optional">(opcional)</span></label>
+        <input id="p-file" class="input" name="fileNumber" maxlength="7" placeholder="A123456" autocomplete="off"
+          style="text-transform: uppercase" [ngModel]="fileNumber()" (ngModelChange)="fileNumber.set($event)" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="p-group">Grupo</label>
+        <select id="p-group" class="input" name="groupKey" [ngModel]="groupKey()" (ngModelChange)="groupKey.set($event)">
+          <option [ngValue]="null">Equipo</option>
+          @if (commonGroups().length) {
+            <optgroup label="Comunes (todos los espacios)">
+              @for (g of commonGroups(); track key(g)) {
+                <option [ngValue]="key(g)">{{ g.name }}</option>
+              }
+            </optgroup>
+          }
+          @if (localGroups().length) {
+            <optgroup label="De este espacio">
+              @for (g of localGroups(); track key(g)) {
+                <option [ngValue]="key(g)">{{ g.name }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </div>
+      <div class="field">
         <label for="p-email">Email <span class="optional">(opcional)</span></label>
         <input id="p-email" class="input" type="email" name="email" autocomplete="off"
           [ngModel]="email()" (ngModelChange)="email.set($event)" />
       </div>
     </div>
+
+    @if (fileNumberInvalid()) {
+      <p class="form-note" style="color: var(--color-danger)">El expediente es una letra seguida de 6 números, ni uno más ni uno menos (A123456).</p>
+    }
+    @if (moveWarning(); as w) {
+      <p class="form-note" style="color: var(--color-danger)">{{ w }}</p>
+    } @else if (!isTeam() && person()?.groupId === null) {
+      <p class="form-note">Al sacarla del equipo deja de contar para ausencias, 1:1, Panel y planificación (su historial se conserva).</p>
+    }
 
     <div class="form-row">
       <div class="field">
@@ -42,13 +79,16 @@
           }
         </select>
       </div>
-      <div class="field">
-        <label for="p-start">Fecha de alta</label>
-        <input id="p-start" class="input" type="date" name="startDate"
-          [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" />
-      </div>
+      @if (isTeam()) {
+        <div class="field">
+          <label for="p-start">Fecha de alta</label>
+          <input id="p-start" class="input" type="date" name="startDate"
+            [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" />
+        </div>
+      }
     </div>
 
+    @if (isTeam()) {
     <div class="form-row">
       <div class="field">
         <label for="p-hours">Jornada (h/semana)</label>
@@ -68,11 +108,12 @@
         </div>
       }
     </div>
+    }
 
     <div class="form-row">
       <div class="field">
         <label for="p-region">Comunidad autónoma</label>
-        <input id="p-region" class="input" name="region" list="regions" placeholder="Para festivos autonómicos"
+        <input id="p-region" class="input" name="region" list="regions" [placeholder]="isTeam() ? 'Para festivos autonómicos' : ''"
           [ngModel]="region()" (ngModelChange)="region.set($event)" />
         <datalist id="regions">
           @for (r of regions; track r) {
@@ -82,7 +123,7 @@
       </div>
       <div class="field">
         <label for="p-city">Municipio</label>
-        <input id="p-city" class="input" name="city" placeholder="Para festivos locales"
+        <input id="p-city" class="input" name="city" [placeholder]="isTeam() ? 'Para festivos locales' : ''"
           [ngModel]="city()" (ngModelChange)="city.set($event)" />
       </div>
     </div>
@@ -93,14 +134,20 @@
         [ngModel]="notes()" (ngModelChange)="notes.set($event)"></textarea>
     </div>
 
+    @if (isTeam()) {
     <label class="checkbox">
       <input type="checkbox" name="superior" [ngModel]="superior()" (ngModelChange)="superior.set($event)" />
       Es un superior <span class="faint">(jefe o responsable: sale en Ausencias, pero no en el trabajo del equipo del Panel ni en los 1:1)</span>
     </label>
+    }
 
     <label class="checkbox">
       <input type="checkbox" name="active" [ngModel]="active()" (ngModelChange)="active.set($event)" />
-      Activa en el equipo <span class="faint">(desmárcalo si se va: se conserva su historial)</span>
+      @if (isTeam()) {
+        Activa en el equipo <span class="faint">(desmárcalo si se va: se conserva su historial)</span>
+      } @else {
+        Activa <span class="faint">(desmárcalo si ya no tratas con ella)</span>
+      }
     </label>
 
     @if (error()) {
@@ -109,7 +156,7 @@
 
     <div class="dialog-actions">
       <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancelar</button>
-      <button type="submit" class="btn btn-primary" [disabled]="!name().trim() || submitting()">
+      <button type="submit" class="btn btn-primary" [disabled]="!name().trim() || fileNumberInvalid() || submitting()">
         {{ person() ? 'Guardar' : 'Añadir persona' }}
       </button>
     </div>

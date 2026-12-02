@@ -27,8 +27,11 @@ public class PeopleController {
     private final PeopleService peopleService;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<Person> getAll(@RequestParam(defaultValue = "false") boolean includeInactive) {
-        return peopleService.getAll(includeInactive);
+    public List<Person> getAll(@RequestParam(defaultValue = "false") boolean includeInactive,
+                               @RequestParam(required = false) Long groupId,
+                               @RequestParam(defaultValue = "false") boolean common) {
+        // Sin groupId: las personas del equipo. common = grupo Común (de todos los espacios)
+        return peopleService.getAll(includeInactive, groupId, common);
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -41,14 +44,32 @@ public class PeopleController {
         return new ResponseEntity<>(peopleService.create(person), HttpStatus.CREATED);
     }
 
+    @GetMapping(value = "/common/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Person getCommon(@PathVariable Long id) {
+        return peopleService.getCommon(id);
+    }
+
+    /** Persona del espacio; si el cuerpo trae common = true, pasa a la parte común */
     @PutMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public Person update(@PathVariable Long id, @Valid @RequestBody Person person) {
-        return peopleService.update(id, person);
+        return peopleService.update(id, false, person);
+    }
+
+    /** Persona de un grupo Común; si el cuerpo trae common = false, pasa al espacio abierto */
+    @PutMapping(value = "/common/{id}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Person updateCommon(@PathVariable Long id, @Valid @RequestBody Person person) {
+        return peopleService.update(id, true, person);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        peopleService.delete(id);
+        peopleService.delete(id, false);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @DeleteMapping("/common/{id}")
+    public ResponseEntity<Void> deleteCommon(@PathVariable Long id) {
+        peopleService.delete(id, true);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }

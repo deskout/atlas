@@ -1,0 +1,51 @@
+<div class="dialog-overlay" (click)="closed.emit()">
+  <div class="dialog-box dialog-wide form" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="form-head">
+      <h2 class="dialog-title">Grupos de personas</h2>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="closed.emit()">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <p class="form-note">
+      El Equipo es fijo. Las personas de los demás grupos son solo informativas: no cuentan para ausencias, 1:1, Panel ni planificación.
+      Los grupos <b>Comunes</b> y sus personas se ven en todos los espacios; los demás, solo en este.
+    </p>
+
+    @for (g of groups(); track key(g)) {
+      @let d = draft(g);
+      <div class="toolbar" style="margin: 0; flex-wrap: nowrap">
+        <input class="input" style="flex: 1" maxlength="80" [attr.aria-label]="'Nombre de ' + g.name"
+          [ngModel]="d.name" (ngModelChange)="edit(g, { name: $event })" (keydown.enter)="save(g)" />
+        <label class="checkbox" title="Lo ven todos los espacios">
+          <input type="checkbox" [ngModel]="d.common" (ngModelChange)="edit(g, { common: $event })" />
+          Común
+        </label>
+        <span class="faint" style="white-space: nowrap">{{ g.peopleCount }} {{ g.peopleCount === 1 ? 'persona' : 'personas' }}</span>
+        <button class="btn btn-sm" type="button" [disabled]="!isDirty(g) || busy()" (click)="save(g)">Guardar</button>
+        <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Borrar"
+          [disabled]="busy() || !!g.peopleCount" (click)="remove(g)">
+          <app-icon name="trash" [size]="15" />
+        </button>
+      </div>
+    } @empty {
+      <p class="faint" style="margin: 0">Aún no hay grupos.</p>
+    }
+
+    <form class="toolbar" style="margin: 0; flex-wrap: nowrap" (ngSubmit)="add()">
+      <input class="input" style="flex: 1" name="newGroup" maxlength="80" placeholder="Nuevo grupo: Arquitectura, Clientes…"
+        autocomplete="off" [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+      <label class="checkbox" title="Lo ven todos los espacios">
+        <input type="checkbox" name="newCommon" [ngModel]="newCommon()" (ngModelChange)="newCommon.set($event)" />
+        Común
+      </label>
+      <button class="btn btn-primary btn-sm" type="submit" [disabled]="!newName().trim() || busy()">
+        <app-icon name="plus" [size]="14" [strokeWidth]="2.5" /> Añadir
+      </button>
+    </form>
+
+    @if (error()) {
+      <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
+    }
+  </div>
+</div>

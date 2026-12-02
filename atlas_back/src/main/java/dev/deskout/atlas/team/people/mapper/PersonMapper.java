@@ -9,12 +9,16 @@ import java.util.List;
 @Mapper
 public interface PersonMapper {
 
-    List<Person> findAll(@Param("includeInactive") boolean includeInactive);
+    /** Personas de un grupo; groupId null = las del equipo */
+    List<Person> findAll(@Param("includeInactive") boolean includeInactive, @Param("groupId") Long groupId);
 
     Person findById(@Param("id") Long id);
 
-    /** Datos básicos de todas las personas (para calendario, planificación y desplegables) */
+    /** Datos básicos de las personas del equipo (para calendario, planificación y desplegables) */
     List<Person> findRefs(@Param("includeInactive") boolean includeInactive);
+
+    /** ¿Hay otra persona (distinta de excludeId) con ese expediente? */
+    boolean existsFileNumber(@Param("fileNumber") String fileNumber, @Param("excludeId") Long excludeId);
 
     void insert(Person person);
 

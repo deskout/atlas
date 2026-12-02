@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,7 +18,11 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
-/** Persona del equipo. Si deja el equipo se marca como inactiva (borrarla se lleva todo su historial). */
+/**
+ * Persona del equipo (sin grupo) o de un grupo informativo (Arquitectura, Clientes…).
+ * Solo las del equipo cuentan para la lógica: ausencias, 1:1, Panel, planificación…
+ * Si deja el equipo se marca como inactiva (borrarla se lleva todo su historial).
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,6 +31,19 @@ public class Person extends Core<Long> {
     @NotBlank(message = "El nombre es obligatorio.")
     @Size(max = 120, message = "El nombre no puede pasar de 120 caracteres.")
     private String name;
+
+    /** Expediente: una letra y 6 dígitos (A123456). Opcional y único; se guarda en mayúscula. */
+    @Pattern(regexp = "^[A-Za-z][0-9]{6}$", message = "El expediente debe ser una letra seguida de 6 números (A123456).")
+    private String fileNumber;
+
+    /** null = del equipo; si no, grupo informativo al que pertenece */
+    private Long groupId;
+
+    /**
+     * Vive en la parte común (grupo Común, la ven todos los espacios). Al guardar indica dónde debe
+     * quedar: si cambia respecto a donde estaba, la persona se mueve (y cambia de id).
+     */
+    private boolean common;
 
     @Email(message = "El email no es válido.")
     @Size(max = 200, message = "El email es demasiado largo.")
@@ -70,6 +88,7 @@ public class Person extends Core<Long> {
     private String notes;
 
     /** Solo lectura */
+    private String groupName;
     private Integer doingCount;
     private Integer openCount;
     private LocalDate lastOneOnOne;

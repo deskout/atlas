@@ -17,11 +17,18 @@
 
   <div class="body">
     <dl class="facts">
-      <div><dt>Hoy</dt><dd>{{ p.todayStatus }}</dd></div>
-      <div><dt>Jornada</dt><dd>{{ fmtHours(p.weeklyHours) }} a la semana</dd></div>
-      <div><dt>Vacaciones este año</dt><dd>{{ p.vacationUsed }} de {{ p.vacationDays }} días</dd></div>
-      @if (!p.superior) {
-        <div><dt>1:1</dt><dd>{{ p.oneOnOne?.label }}</dd></div>
+      @if (p.groupId === null) {
+        <div><dt>Hoy</dt><dd>{{ p.todayStatus }}</dd></div>
+        <div><dt>Jornada</dt><dd>{{ fmtHours(p.weeklyHours) }} a la semana</dd></div>
+        <div><dt>Vacaciones este año</dt><dd>{{ p.vacationUsed }} de {{ p.vacationDays }} días</dd></div>
+        @if (!p.superior) {
+          <div><dt>1:1</dt><dd>{{ p.oneOnOne?.label }}</dd></div>
+        }
+      } @else {
+        <div><dt>Grupo</dt><dd>{{ p.groupName }}</dd></div>
+      }
+      @if (p.fileNumber) {
+        <div><dt>Expediente</dt><dd>{{ p.fileNumber }}</dd></div>
       }
       @if (p.email) {
         <div><dt>Email</dt><dd>{{ p.email }}</dd></div>
@@ -29,7 +36,7 @@
       @if (p.region || p.city) {
         <div><dt>Ubicación</dt><dd>{{ join([p.city, p.region], ', ') }}</dd></div>
       }
-      @if (p.startDate) {
+      @if (p.startDate && p.groupId === null) {
         <div><dt>En el equipo desde</dt><dd>{{ fmtDate(p.startDate) }}</dd></div>
       }
     </dl>

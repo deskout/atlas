@@ -8,9 +8,32 @@ export interface OneOnOneStatus {
   pending: boolean;
 }
 
+/** Grupo de personas fuera del equipo (Arquitectura, Clientes…): solo inventario */
+export interface PersonGroup {
+  id?: number;
+  name: string;
+  /** Común: el grupo y sus personas son de todos los espacios */
+  common: boolean;
+  peopleCount?: number;
+}
+
+/** Los ids de grupos comunes y del espacio pueden coincidir: "c3" = Común 3, "3" = del espacio */
+export function groupKey(g: { id?: number | null; common: boolean }): string {
+  return (g.common ? 'c' : '') + g.id;
+}
+
+/** Expediente: una letra y 6 números, ni uno más ni uno menos */
+export const FILE_NUMBER_PATTERN = /^[A-Za-z][0-9]{6}$/;
+
 export interface Person {
   id?: number;
   name: string;
+  /** Expediente (A123456), opcional y único */
+  fileNumber: string | null;
+  /** null = del equipo; si no, grupo informativo */
+  groupId: number | null;
+  /** En un grupo Común (todos los espacios). Al guardar: dónde debe quedar */
+  common: boolean;
   email: string | null;
   role: string | null;
   seniority: string | null;
@@ -27,6 +50,7 @@ export interface Person {
   superior: boolean;
   notes: string;
   // Solo lectura
+  groupName?: string | null;
   doingCount?: number;
   openCount?: number;
   lastOneOnOne?: string | null;

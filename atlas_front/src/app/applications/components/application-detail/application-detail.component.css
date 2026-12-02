@@ -1,0 +1,280 @@
+:host {
+  display: block;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--color-text);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.code {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--section-aplicaciones) 18%, transparent);
+  color: var(--section-aplicaciones);
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+}
+
+.title h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.description {
+  max-width: 80ch;
+  margin: 0 0 20px;
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+.card h2 app-icon {
+  color: var(--section-aplicaciones);
+}
+
+.card h3 {
+  margin: 14px 0 8px;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-faint);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.card-head h2 {
+  margin: 0;
+}
+
+.segmented button.empty:not(.active) {
+  color: var(--color-text-faint);
+  opacity: 0.6;
+}
+
+.env-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0 24px;
+}
+
+.env-notes {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 7px 14px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+dt {
+  color: var(--color-text-faint);
+}
+
+dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+dd a,
+.links a {
+  color: var(--section-aplicaciones);
+  text-decoration: none;
+}
+
+dd a:hover,
+.links a:hover {
+  text-decoration: underline;
+}
+
+.mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12.5px;
+}
+
+.copy {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+dd:hover .copy,
+.copy:focus-visible {
+  opacity: 1;
+}
+
+.copy:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.summary {
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+
+.summary dt:not(:first-child) {
+  margin-top: 8px;
+}
+
+.projects {
+  flex-wrap: wrap;
+}
+
+.projects .chip {
+  text-decoration: none;
+}
+
+.techs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.integrations,
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+
+.integrations li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-link {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--section-aplicaciones) 16%, transparent);
+  color: var(--section-aplicaciones);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.other-name {
+  font-weight: 550;
+}
+
+.crit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+}
+
+.crit.high {
+  color: var(--color-danger);
+}
+
+.crit.medium {
+  color: var(--color-warning);
+}
+
+.crit.low {
+  color: var(--color-text-faint);
+}
+
+.none,
+.access {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.access {
+  white-space: pre-line;
+}

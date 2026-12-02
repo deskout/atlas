@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.work.applications.mapper.ApplicationMapper">
+
+    <!-- Las listas se cargan con una consulta cada una: son pocas aplicaciones y pocos datos -->
+    <resultMap id="applicationResultMap" type="dev.deskout.atlas.work.applications.model.Application" autoMapping="true">
+        <id property="id" column="application_id" />
+        <collection property="projectIds" ofType="java.lang.Long" column="application_id" select="findProjectIds" />
+        <collection property="technologies" ofType="dev.deskout.atlas.work.applications.model.Technology"
+                    column="application_id" select="findTechnologies" />
+        <collection property="environments" ofType="dev.deskout.atlas.work.applications.model.AppEnvironment"
+                    column="application_id" select="findEnvironments" />
+        <collection property="links" ofType="dev.deskout.atlas.work.applications.model.AppLink"
+                    column="application_id" select="findLinks" />
+        <collection property="outgoing" ofType="dev.deskout.atlas.work.applications.model.Integration"
+                    column="application_id" select="findOutgoing" />
+        <collection property="incoming" ofType="dev.deskout.atlas.work.applications.model.Integration"
+                    column="application_id" select="findIncoming" />
+    </resultMap>
+
+    <sql id="selectApplication">
+        SELECT a.application_id, a.code, a.name, a.description, a.kind, a.status, a.criticality,
+               a.business_area, a.tech_owner_id, a.business_owner_id, a.repo_url, a.main_branch,
+               a.pipeline_url, a.credentials_location, a.notes, a.created_at, a.updated_at,
+               tech.name AS tech_owner_name, biz.name AS business_owner_name
+        FROM work.applications a
+        LEFT JOIN team.people tech ON tech.person_id = a.tech_owner_id
+        LEFT JOIN team.people biz ON biz.person_id = a.business_owner_id
+    </sql>
+
+    <!-- Las retiradas y obsoletas al final -->
+    <select id="findAll" resultMap="applicationResultMap">
+        <include refid="selectApplication" />
+        ORDER BY CASE a.status WHEN 'RETIRED' THEN 2 WHEN 'DEPRECATED' THEN 1 ELSE 0 END, a.code
+    </select>
+
+    <select id="findById" resultMap="applicationResultMap">
+        <include refid="selectApplication" />
+        WHERE a.application_id = #{id}
+    </select>
+
+    <select id="findIdByCode" resultType="java.lang.Long">
+        SELECT application_id FROM work.applications WHERE code = #{code}
+    </select>
+
+    <select id="countExisting" resultType="int">
+        SELECT count(*) FROM work.applications WHERE application_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <!-- ===== Listas ===== -->
+
+    <select id="findProjectIds" resultType="java.lang.Long">
+        SELECT ap.project_id FROM work.application_projects ap
+        JOIN work.projects p ON p.project_id = ap.project_id
+        WHERE ap.application_id = #{id}
+        ORDER BY p.code
+    </select>
+
+    <select id="findTechnologies" resultType="dev.deskout.atlas.work.applications.model.Technology">
+        SELECT name, version FROM work.application_technologies
+        WHERE application_id = #{id}
+        ORDER BY position, technology_id
+    </select>
+
+    <select id="findEnvironments" resultType="dev.deskout.atlas.work.applications.model.AppEnvironment">
+        SELECT env, front_url, api_url, docs_url, host, ip, port, deploy_path, db_engine, db_host,
+               db_name, db_schema, logs_path, version, last_deploy, notes
+        FROM work.application_environments
+        WHERE application_id = #{id}
+        ORDER BY CASE env WHEN 'DEV' THEN 0 WHEN 'INT' THEN 1 WHEN 'PRE' THEN 2 ELSE 3 END
+    </select>
+
+    <select id="findLinks" resultType="dev.deskout.atlas.work.applications.model.AppLink">
+        SELECT label, url FROM work.application_links
+        WHERE application_id = #{id}
+        ORDER BY position, link_id
+    </select>
+
+    <select id="findOutgoing" resultType="dev.deskout.atlas.work.applications.model.Integration">
+        SELECT i.target_id AS other_id, i.kind, i.description, o.code AS other_code, o.name AS other_name
+        FROM work.application_integrations i
+        JOIN work.applications o ON o.application_id = i.target_id
+        WHERE i.source_id = #{id}
+        ORDER BY o.code, i.integration_id
+    </select>
+
+    <select id="findIncoming" resultType="dev.deskout.atlas.work.applications.model.Integration">
+        SELECT i.source_id AS other_id, i.kind, i.description, o.code AS other_code, o.name AS other_name
+        FROM work.application_integrations i
+        JOIN work.applications o ON o.application_id = i.source_id
+        WHERE i.target_id = #{id}
+        ORDER BY o.code, i.integration_id
+    </select>
+
+    <!-- ===== Escritura ===== -->
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="application_id">
+        INSERT INTO work.applications (code, name, description, kind, status, criticality, business_area,
+                                       tech_owner_id, business_owner_id, repo_url, main_branch, pipeline_url,
+                                       credentials_location, notes)
+        VALUES (#{code}, #{name}, #{description}, #{kind}, #{status}, #{criticality}, #{businessArea},
+                #{techOwnerId}, #{businessOwnerId}, #{repoUrl}, #{mainBranch}, #{pipelineUrl},
+                #{credentialsLocation}, #{notes})
+    </insert>
+
+    <update id="update">
+        UPDATE work.applications SET
+            code = #{code},
+            name = #{name},
+            description = #{description},
+            kind = #{kind},
+            status = #{status},
+            criticality = #{criticality},
+            business_area = #{businessArea},
+            tech_owner_id = #{techOwnerId},
+            business_owner_id = #{businessOwnerId},
+            repo_url = #{repoUrl},
+            main_branch = #{mainBranch},
+            pipeline_url = #{pipelineUrl},
+            credentials_location = #{credentialsLocation},
+            notes = #{notes},
+            updated_at = now()
+        WHERE application_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM work.applications WHERE application_id = #{id}
+    </delete>
+
+    <!-- Al guardar la ficha, las listas se borran y se vuelven a crear -->
+    <delete id="deleteProjects">
+        DELETE FROM work.application_projects WHERE application_id = #{id}
+    </delete>
+
+    <delete id="deleteTechnologies">
+        DELETE FROM work.application_technologies WHERE application_id = #{id}
+    </delete>
+
+    <delete id="deleteEnvironments">
+        DELETE FROM work.application_environments WHERE application_id = #{id}
+    </delete>
+
+    <delete id="deleteLinks">
+        DELETE FROM work.application_links WHERE application_id = #{id}
+    </delete>
+
+    <delete id="deleteOutgoing">
+        DELETE FROM work.application_integrations WHERE source_id = #{id}
+    </delete>
+
+    <insert id="insertProjects">
+        INSERT INTO work.application_projects (application_id, project_id) VALUES
+        <foreach collection="projectIds" item="p" separator=",">(#{id}, #{p})</foreach>
+    </insert>
+
+    <insert id="insertTechnologies">
+        INSERT INTO work.application_technologies (application_id, name, version, position) VALUES
+        <foreach collection="items" item="t" index="i" separator=",">(#{id}, #{t.name}, #{t.version}, #{i})</foreach>
+    </insert>
+
+    <insert id="insertEnvironments">
+        INSERT INTO work.application_environments (application_id, env, front_url, api_url, docs_url, host, ip,
+                                                   port, deploy_path, db_engine, db_host, db_name, db_schema,
+                                                   logs_path, version, last_deploy, notes) VALUES
+        <foreach collection="items" item="e" separator=",">
+            (#{id}, #{e.env}, #{e.frontUrl}, #{e.apiUrl}, #{e.docsUrl}, #{e.host}, #{e.ip}, #{e.port},
+             #{e.deployPath}, #{e.dbEngine}, #{e.dbHost}, #{e.dbName}, #{e.dbSchema}, #{e.logsPath},
+             #{e.version}, #{e.lastDeploy}, #{e.notes})
+        </foreach>
+    </insert>
+
+    <insert id="insertLinks">
+        INSERT INTO work.application_links (application_id, label, url, position) VALUES
+        <foreach collection="items" item="l" index="i" separator=",">(#{id}, #{l.label}, #{l.url}, #{i})</foreach>
+    </insert>
+
+    <insert id="insertIntegrations">
+        INSERT INTO work.application_integrations (source_id, target_id, kind, description) VALUES
+        <foreach collection="items" item="g" separator=",">(#{id}, #{g.otherId}, #{g.kind}, #{g.description})</foreach>
+    </insert>
+</mapper>

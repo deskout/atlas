@@ -1,0 +1,125 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.grid > .empty-state {
+  grid-column: 1 / -1;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--color-text-faint);
+}
+
+.search app-icon {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+}
+
+.search .input {
+  width: 260px;
+  padding-left: 34px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 170px;
+  background:
+    radial-gradient(420px 140px at 0 0, color-mix(in srgb, var(--section-aplicaciones) 12%, transparent), transparent),
+    var(--color-surface);
+}
+
+.app header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--section-aplicaciones) 18%, transparent);
+  color: var(--section-aplicaciones);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.kind {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--color-text-faint);
+}
+
+h2 {
+  font-size: 17px;
+}
+
+.description {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.techs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip.more {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-muted);
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+footer > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.crit.high {
+  color: var(--color-danger);
+}
+
+.crit.medium {
+  color: var(--color-warning);
+}
+
+.crit.low {
+  color: var(--color-text-faint);
+}
+
+.pro {
+  color: var(--section-aplicaciones);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.pro:hover {
+  text-decoration: underline;
+}
+
+.owner {
+  margin-left: auto;
+}

@@ -1,0 +1,81 @@
+<app-page-header
+  title="Aplicaciones"
+  subtitle="Fichas de las aplicaciones: tecnologías, entornos, servidores e integraciones."
+  icon="monitor"
+  color="var(--section-aplicaciones)"
+>
+  <a class="btn btn-primary" routerLink="/aplicaciones/nueva">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva aplicación
+  </a>
+</app-page-header>
+
+<div class="toolbar">
+  <div class="segmented">
+    @for (f of filters; track f[0]) {
+      <button type="button" [class.active]="filter() === f[0]" (click)="filter.set(f[0])">{{ f[1] }}</button>
+    }
+  </div>
+  <select class="input" aria-label="Proyecto" [ngModel]="projectId()" (ngModelChange)="projectId.set($event)">
+    <option [ngValue]="null">Todos los proyectos</option>
+    @for (p of projects(); track p.id) {
+      <option [ngValue]="p.id">{{ p.code }} · {{ p.name }}</option>
+    }
+  </select>
+  <span class="spacer"></span>
+  <label class="search">
+    <app-icon name="search" [size]="15" />
+    <input class="input" type="search" placeholder="Nombre, tecnología, servidor…" aria-label="Buscar"
+      [ngModel]="query()" (ngModelChange)="query.set($event)" />
+  </label>
+</div>
+
+<div class="grid stagger">
+  @for (a of visible(); track a.id; let i = $index) {
+    <article class="card interactive app" appSpotlight tabindex="0" [style.--i]="i"
+      (click)="open(a)" (keydown.enter)="open(a)">
+      <header>
+        <span class="code">{{ a.code }}</span>
+        <span class="badge {{ statusBadge[a.status] }}">{{ statusLabels[a.status] }}</span>
+        <span class="kind">{{ kindLabels[a.kind] }}</span>
+      </header>
+      <h2>{{ a.name }}</h2>
+      @if (a.description) {
+        <p class="description">{{ a.description }}</p>
+      }
+      @if (a.technologies.length) {
+        <div class="techs">
+          @for (t of a.technologies.slice(0, 6); track $index) {
+            <span class="chip">{{ techLabel(t) }}</span>
+          }
+          @if (a.technologies.length > 6) {
+            <span class="chip more">+{{ a.technologies.length - 6 }}</span>
+          }
+        </div>
+      }
+      <footer>
+        <span class="crit {{ a.criticality.toLowerCase() }}" title="Criticidad">
+          <app-icon name="flame" [size]="13" /> {{ criticalityLabels[a.criticality] }}
+        </span>
+        @if (proUrl(a); as url) {
+          <a class="pro" [href]="url" target="_blank" rel="noopener noreferrer" title="Abrir en PRO"
+            (click)="$event.stopPropagation()">
+            <app-icon name="link" [size]="13" /> PRO
+          </a>
+        }
+        @if (a.techOwnerName) {
+          <span class="owner" title="Responsable técnico"><app-icon name="user" [size]="13" /> {{ a.techOwnerName }}</span>
+        }
+      </footer>
+    </article>
+  } @empty {
+    @if (loaded()) {
+      <div class="empty-state">
+        <span class="empty-icon"><app-icon name="monitor" [size]="24" /></span>
+        <h3>{{ apps().length ? 'Ninguna aplicación con estos filtros' : 'Tu primera aplicación' }}</h3>
+        @if (!apps().length) {
+          <a class="btn btn-primary btn-sm" routerLink="/aplicaciones/nueva">Crear ficha</a>
+        }
+      </div>
+    }
+  }
+</div>

@@ -1,6 +1,6 @@
 # Atlas
 
-Gestión del equipo (personas, ausencias, festivos, 1:1, conocimiento y formación), de su trabajo (proyectos, tareas y planificación) y de lo que sabe (el **Cerebro**: notas en Markdown). Las horas se imputan en otra herramienta, no aquí.
+Gestión del equipo (personas, ausencias, festivos, 1:1, conocimiento y formación), de su trabajo (proyectos, fichas de las aplicaciones, tareas y planificación) y de lo que sabe (el **Cerebro**: notas en Markdown). Las horas se imputan en otra herramienta, no aquí.
 
 - `atlas_back/`: Spring Boot 3.2, Java 17, MyBatis, Liquibase y PostgreSQL. Puerto **8084**.
 - `atlas_front/`: Angular 21 (standalone + signals). Puerto de desarrollo **4204**.

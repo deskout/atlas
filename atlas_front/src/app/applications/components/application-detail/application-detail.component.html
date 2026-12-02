@@ -1,0 +1,214 @@
+@if (app(); as a) {
+  <a class="back" routerLink="/aplicaciones"><app-icon name="undo" [size]="14" /> Aplicaciones</a>
+
+  <header class="head">
+    <span class="code">{{ a.code }}</span>
+    <div class="title">
+      <h1>{{ a.name }}</h1>
+      <div class="meta">
+        <span class="badge {{ statusBadge[a.status] }}">{{ statusLabels[a.status] }}</span>
+        <span class="badge">{{ kindLabels[a.kind] }}</span>
+        <span class="crit {{ a.criticality.toLowerCase() }}"><app-icon name="flame" [size]="13" /> Criticidad {{ criticalityLabels[a.criticality].toLowerCase() }}</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost danger-text" type="button" (click)="remove()">
+        <app-icon name="trash" [size]="15" /> Borrar
+      </button>
+      <a class="btn btn-primary" [routerLink]="['/aplicaciones', a.id, 'editar']">
+        <app-icon name="pencil" [size]="15" /> Editar
+      </a>
+    </div>
+  </header>
+
+  @if (a.description) {
+    <p class="description">{{ a.description }}</p>
+  }
+
+  <div class="layout">
+    <div class="main">
+      <!-- Entornos -->
+      <section class="card">
+        <div class="card-head">
+          <h2><app-icon name="layers" [size]="16" /> Entornos</h2>
+          <div class="segmented">
+            @for (n of environments; track n) {
+              <button type="button" [class.active]="env() === n" [class.empty]="!hasEnv(n)" (click)="env.set(n)">{{ n }}</button>
+            }
+          </div>
+        </div>
+        @if (current(); as e) {
+          <div class="env-grid">
+            @for (b of envBlocks(); track b.title) {
+              <div class="env-block">
+                <h3>{{ b.title }}</h3>
+                <dl>
+                  @for (r of b.rows; track r.label) {
+                    <dt>{{ r.label }}</dt>
+                    <dd>
+                      @if (isUrl(r.value)) {
+                        <a [href]="r.value" target="_blank" rel="noopener noreferrer">{{ r.value }}</a>
+                      } @else {
+                        <span class="mono">{{ r.value }}</span>
+                      }
+                      @if (r.copy || isUrl(r.value)) {
+                        <button class="copy" type="button" title="Copiar" (click)="copy(r.value)">
+                          <app-icon name="copy" [size]="13" />
+                        </button>
+                      }
+                    </dd>
+                  }
+                </dl>
+              </div>
+            }
+          </div>
+          @if (e.notes) {
+            <p class="env-notes">{{ e.notes }}</p>
+          }
+        } @else {
+          <p class="none">Sin datos de {{ env() }}.</p>
+        }
+      </section>
+
+      <!-- Integraciones -->
+      <section class="card">
+        <h2><app-icon name="workflow" [size]="16" /> Integraciones</h2>
+        @if (!a.outgoing.length && !a.incoming?.length) {
+          <p class="none">No habla con otras aplicaciones de Atlas.</p>
+        }
+        @if (a.outgoing.length) {
+          <h3>Llama a</h3>
+          <ul class="integrations">
+            @for (g of a.outgoing; track $index) {
+              <li>
+                <a class="app-link" [routerLink]="['/aplicaciones', g.otherId]">{{ g.otherCode }}</a>
+                <span class="other-name">{{ g.otherName }}</span>
+                <span class="chip">{{ integrationLabels[g.kind] }}</span>
+                @if (g.description) {
+                  <span class="muted">{{ g.description }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @if (a.incoming?.length) {
+          <h3>La llaman</h3>
+          <ul class="integrations">
+            @for (g of a.incoming; track $index) {
+              <li>
+                <a class="app-link" [routerLink]="['/aplicaciones', g.otherId]">{{ g.otherCode }}</a>
+                <span class="other-name">{{ g.otherName }}</span>
+                <span class="chip">{{ integrationLabels[g.kind] }}</span>
+                @if (g.description) {
+                  <span class="muted">{{ g.description }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- Notas -->
+      <section class="card">
+        <h2><app-icon name="note" [size]="16" /> Notas</h2>
+        <app-markdown-view [content]="a.notes" [resolve]="noLinks" emptyText="Sin notas: runbook, cómo desplegar, problemas conocidos…" />
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card">
+        <h2>Resumen</h2>
+        <dl class="summary">
+          @if (a.businessArea) {
+            <dt>Área / cliente</dt>
+            <dd>{{ a.businessArea }}</dd>
+          }
+          <dt>Responsable técnico</dt>
+          <dd>{{ a.techOwnerName || '—' }}</dd>
+          <dt>Responsable funcional</dt>
+          <dd>{{ a.businessOwnerName || '—' }}</dd>
+          <dt>Proyectos</dt>
+          <dd class="projects">
+            @for (p of appProjects(); track p.id) {
+              <a class="chip" [routerLink]="['/tareas']" [queryParams]="{ proyecto: p.id }" [title]="p.name">{{ p.code }}</a>
+            } @empty {
+              —
+            }
+          </dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2><app-icon name="wrench" [size]="16" /> Tecnologías</h2>
+        @if (a.technologies.length) {
+          <div class="techs">
+            @for (t of a.technologies; track $index) {
+              <span class="chip">{{ techLabel(t) }}</span>
+            }
+          </div>
+        } @else {
+          <p class="none">Sin tecnologías.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h2><app-icon name="hash" [size]="16" /> Código y CI/CD</h2>
+        @if (a.repoUrl || a.mainBranch || a.pipelineUrl) {
+          <dl class="summary">
+            @if (a.repoUrl) {
+              <dt>Repositorio</dt>
+              <dd>
+                @if (isUrl(a.repoUrl)) {
+                  <a [href]="a.repoUrl" target="_blank" rel="noopener noreferrer">{{ a.repoUrl }}</a>
+                } @else {
+                  <span class="mono">{{ a.repoUrl }}</span>
+                }
+                <button class="copy" type="button" title="Copiar" (click)="copy(a.repoUrl)"><app-icon name="copy" [size]="13" /></button>
+              </dd>
+            }
+            @if (a.mainBranch) {
+              <dt>Rama principal</dt>
+              <dd class="mono">{{ a.mainBranch }}</dd>
+            }
+            @if (a.pipelineUrl) {
+              <dt>Pipeline</dt>
+              <dd>
+                @if (isUrl(a.pipelineUrl)) {
+                  <a [href]="a.pipelineUrl" target="_blank" rel="noopener noreferrer">{{ a.pipelineUrl }}</a>
+                } @else {
+                  {{ a.pipelineUrl }}
+                }
+              </dd>
+            }
+          </dl>
+        } @else {
+          <p class="none">Sin datos.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h2><app-icon name="link" [size]="16" /> Enlaces</h2>
+        @if (a.links.length) {
+          <ul class="links">
+            @for (l of a.links; track $index) {
+              <li>
+                @if (isUrl(l.url)) {
+                  <a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>
+                } @else {
+                  {{ l.label }}: <span class="mono">{{ l.url }}</span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="none">Sin enlaces.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h2><app-icon name="key" [size]="16" /> Accesos</h2>
+        <p class="access">{{ a.credentialsLocation || 'No se ha indicado dónde están las credenciales.' }}</p>
+      </section>
+    </aside>
+  </div>
+}

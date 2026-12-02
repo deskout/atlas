@@ -1,0 +1,175 @@
+export type ApplicationKind = 'WEB' | 'API' | 'BATCH' | 'MOBILE' | 'DESKTOP' | 'LIBRARY';
+export type ApplicationStatus = 'DEVELOPMENT' | 'ACTIVE' | 'MAINTENANCE' | 'DEPRECATED' | 'RETIRED';
+export type Criticality = 'HIGH' | 'MEDIUM' | 'LOW';
+export type EnvName = 'DEV' | 'INT' | 'PRE' | 'PRO';
+export type IntegrationKind = 'REST' | 'SOAP' | 'QUEUE' | 'DATABASE' | 'FILE' | 'OTHER';
+
+export interface Technology {
+  name: string;
+  version: string;
+}
+
+export interface AppLink {
+  label: string;
+  url: string;
+}
+
+/** Dónde y cómo está desplegada en un entorno */
+export interface AppEnvironment {
+  env: EnvName;
+  frontUrl: string;
+  apiUrl: string;
+  /** Swagger / OpenAPI */
+  docsUrl: string;
+  host: string;
+  ip: string;
+  port: string;
+  deployPath: string;
+  dbEngine: string;
+  dbHost: string;
+  dbName: string;
+  dbSchema: string;
+  logsPath: string;
+  version: string;
+  /** yyyy-MM-dd */
+  lastDeploy: string | null;
+  notes: string;
+}
+
+/** Integración con otra aplicación; otherId es siempre "la otra" */
+export interface Integration {
+  otherId: number;
+  kind: IntegrationKind;
+  description: string;
+  otherCode?: string;
+  otherName?: string;
+}
+
+export interface Application {
+  id?: number;
+  code: string;
+  name: string;
+  description: string;
+  kind: ApplicationKind;
+  status: ApplicationStatus;
+  criticality: Criticality;
+  businessArea: string;
+  techOwnerId: number | null;
+  businessOwnerId: number | null;
+  repoUrl: string;
+  mainBranch: string;
+  pipelineUrl: string;
+  /** Dónde están las credenciales, nunca las credenciales */
+  credentialsLocation: string;
+  /** Markdown */
+  notes: string;
+  projectIds: number[];
+  technologies: Technology[];
+  environments: AppEnvironment[];
+  links: AppLink[];
+  /** A las que llama esta */
+  outgoing: Integration[];
+  /** Solo lectura: las que la llaman */
+  incoming?: Integration[];
+  techOwnerName?: string | null;
+  businessOwnerName?: string | null;
+  updatedAt?: string;
+}
+
+export const ENVIRONMENTS: EnvName[] = ['DEV', 'INT', 'PRE', 'PRO'];
+
+export const KIND_LABELS: Record<ApplicationKind, string> = {
+  WEB: 'Web',
+  API: 'API',
+  BATCH: 'Batch',
+  MOBILE: 'Móvil',
+  DESKTOP: 'Escritorio',
+  LIBRARY: 'Librería',
+};
+
+export const APP_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  DEVELOPMENT: 'En desarrollo',
+  ACTIVE: 'Activa',
+  MAINTENANCE: 'Mantenimiento',
+  DEPRECATED: 'Obsoleta',
+  RETIRED: 'Retirada',
+};
+
+/** Clase de .badge para cada estado */
+export const APP_STATUS_BADGE: Record<ApplicationStatus, string> = {
+  DEVELOPMENT: 'info',
+  ACTIVE: 'ok',
+  MAINTENANCE: 'warn',
+  DEPRECATED: 'danger',
+  RETIRED: '',
+};
+
+export const CRITICALITY_LABELS: Record<Criticality, string> = {
+  HIGH: 'Alta',
+  MEDIUM: 'Media',
+  LOW: 'Baja',
+};
+
+export const INTEGRATION_LABELS: Record<IntegrationKind, string> = {
+  REST: 'REST',
+  SOAP: 'SOAP',
+  QUEUE: 'Cola / mensajería',
+  DATABASE: 'BD compartida',
+  FILE: 'Fichero',
+  OTHER: 'Otra',
+};
+
+export function emptyEnvironment(env: EnvName): AppEnvironment {
+  return {
+    env,
+    frontUrl: '',
+    apiUrl: '',
+    docsUrl: '',
+    host: '',
+    ip: '',
+    port: '',
+    deployPath: '',
+    dbEngine: '',
+    dbHost: '',
+    dbName: '',
+    dbSchema: '',
+    logsPath: '',
+    version: '',
+    lastDeploy: null,
+    notes: '',
+  };
+}
+
+export function emptyApplication(): Application {
+  return {
+    code: '',
+    name: '',
+    description: '',
+    kind: 'WEB',
+    status: 'ACTIVE',
+    criticality: 'MEDIUM',
+    businessArea: '',
+    techOwnerId: null,
+    businessOwnerId: null,
+    repoUrl: '',
+    mainBranch: '',
+    pipelineUrl: '',
+    credentialsLocation: '',
+    notes: '',
+    projectIds: [],
+    technologies: [],
+    environments: [],
+    links: [],
+    outgoing: [],
+  };
+}
+
+/** "Java 17" */
+export function techLabel(t: Technology): string {
+  return t.version ? `${t.name} ${t.version}` : t.name;
+}
+
+/** Solo http(s): lo demás (rutas, hosts sueltos) se enseña como texto */
+export function isUrl(s: string | null | undefined): boolean {
+  return !!s && /^https?:\/\//i.test(s.trim());
+}

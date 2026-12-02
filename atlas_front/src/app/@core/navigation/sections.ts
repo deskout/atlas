@@ -31,9 +31,15 @@ export const TEAM_SECTIONS: Section[] = [
   },
 ];
 
-/** Su trabajo: proyectos, tareas, planificación y horas */
+/** Su trabajo: proyectos, aplicaciones, tareas y planificación */
 export const WORK_SECTIONS: Section[] = [
   { path: '/proyectos', label: 'Proyectos', icon: 'folder', color: 'var(--section-proyectos)' },
+  {
+    path: '/aplicaciones',
+    label: 'Aplicaciones',
+    icon: 'monitor',
+    color: 'var(--section-aplicaciones)',
+  },
   { path: '/tareas', label: 'Tareas', icon: 'kanban', color: 'var(--section-tareas)' },
   {
     path: '/planificacion',

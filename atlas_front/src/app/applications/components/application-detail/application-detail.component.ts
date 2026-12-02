@@ -1,0 +1,174 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { IconComponent } from '../../../@core/components/icon/icon.component';
+import { DialogService } from '../../../@core/services/dialog.service';
+import { ToastService } from '../../../@core/services/toast.service';
+import { fmtDate } from '../../../@core/utils/format';
+import { errorMessage } from '../../../@core/utils/http-error';
+import { MarkdownViewComponent } from '../../../brain/components/markdown-view/markdown-view.component';
+import { Project } from '../../../projects/model/project';
+import { ProjectsService } from '../../../projects/service/projects.service';
+import {
+  APP_STATUS_BADGE,
+  APP_STATUS_LABELS,
+  AppEnvironment,
+  Application,
+  CRITICALITY_LABELS,
+  ENVIRONMENTS,
+  EnvName,
+  INTEGRATION_LABELS,
+  KIND_LABELS,
+  isUrl,
+  techLabel,
+} from '../../model/application';
+import { ApplicationsService } from '../../service/applications.service';
+
+interface EnvRow {
+  label: string;
+  value: string;
+  /** Se puede copiar con un clic (servidores, rutas…) */
+  copy?: boolean;
+}
+
+@Component({
+  selector: 'app-application-detail',
+  imports: [RouterLink, IconComponent, MarkdownViewComponent],
+  templateUrl: './application-detail.component.html',
+  styleUrl: './application-detail.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ApplicationDetailComponent {
+  app = signal<Application | null>(null);
+  projects = signal<Project[]>([]);
+  env = signal<EnvName>('PRO');
+
+  environments = ENVIRONMENTS;
+  statusLabels = APP_STATUS_LABELS;
+  statusBadge = APP_STATUS_BADGE;
+  kindLabels = KIND_LABELS;
+  criticalityLabels = CRITICALITY_LABELS;
+  integrationLabels = INTEGRATION_LABELS;
+  techLabel = techLabel;
+  isUrl = isUrl;
+  noLinks = () => null;
+
+  appProjects = computed(() => {
+    const ids = this.app()?.projectIds ?? [];
+    return this.projects().filter((p) => ids.includes(p.id!));
+  });
+
+  current = computed<AppEnvironment | null>(
+    () => this.app()?.environments.find((e) => e.env === this.env()) ?? null,
+  );
+
+  /** Datos del entorno elegido, por bloques; solo lo que tiene valor */
+  envBlocks = computed(() => {
+    const e = this.current();
+    if (!e) {
+      return [];
+    }
+    const blocks: { title: string; rows: EnvRow[] }[] = [
+      {
+        title: 'URLs',
+        rows: [
+          { label: 'Front', value: e.frontUrl },
+          { label: 'API', value: e.apiUrl },
+          { label: 'Swagger / docs', value: e.docsUrl },
+        ],
+      },
+      {
+        title: 'Servidor',
+        rows: [
+          { label: 'Host', value: e.host, copy: true },
+          { label: 'IP', value: e.ip, copy: true },
+          { label: 'Puerto', value: e.port, copy: true },
+          { label: 'Ruta de despliegue', value: e.deployPath, copy: true },
+          { label: 'Logs', value: e.logsPath, copy: true },
+        ],
+      },
+      {
+        title: 'Base de datos',
+        rows: [
+          { label: 'Motor', value: e.dbEngine },
+          { label: 'Servidor', value: e.dbHost, copy: true },
+          { label: 'BD', value: e.dbName, copy: true },
+          { label: 'Esquema', value: e.dbSchema, copy: true },
+        ],
+      },
+      {
+        title: 'Despliegue',
+        rows: [
+          { label: 'Versión', value: e.version },
+          { label: 'Último despliegue', value: fmtDate(e.lastDeploy) },
+        ],
+      },
+    ];
+    return blocks
+      .map((b) => ({ ...b, rows: b.rows.filter((r) => r.value) }))
+      .filter((b) => b.rows.length);
+  });
+
+  constructor(
+    route: ActivatedRoute,
+    destroyRef: DestroyRef,
+    private service: ApplicationsService,
+    private projectsService: ProjectsService,
+    private router: Router,
+    private dialogs: DialogService,
+    private toasts: ToastService,
+  ) {
+    this.projectsService.getAll().subscribe((p) => this.projects.set(p));
+    // Saltar de una aplicación a otra (integraciones) reutiliza el componente
+    route.paramMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((params) => {
+      this.load(Number(params.get('id')));
+    });
+  }
+
+  private load(id: number): void {
+    this.service.getById(id).subscribe({
+      next: (a) => {
+        this.app.set(a);
+        // Se abre por PRO; si PRO no tiene datos, por el primero que tenga
+        const has = (n: EnvName) => a.environments.some((e) => e.env === n);
+        this.env.set(has('PRO') ? 'PRO' : (a.environments[0]?.env ?? 'PRO'));
+      },
+      error: (err) => {
+        this.toasts.error(errorMessage(err));
+        this.router.navigate(['/aplicaciones']);
+      },
+    });
+  }
+
+  hasEnv(n: EnvName): boolean {
+    return !!this.app()?.environments.some((e) => e.env === n);
+  }
+
+  async copy(value: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(value);
+      this.toasts.success('Copiado.');
+    } catch {
+      this.toasts.error('No se ha podido copiar.');
+    }
+  }
+
+  async remove(): Promise<void> {
+    const a = this.app()!;
+    const ok = await this.dialogs.confirm({
+      title: `¿Borrar ${a.code}?`,
+      message: 'Se borra la ficha entera, también sus integraciones con otras aplicaciones.',
+      acceptText: 'Borrar',
+      danger: true,
+    });
+    if (ok) {
+      this.service.delete(a.id!).subscribe({
+        next: () => {
+          this.toasts.success('Aplicación borrada.');
+          this.router.navigate(['/aplicaciones']);
+        },
+        error: (err) => this.toasts.error(errorMessage(err)),
+      });
+    }
+  }
+}

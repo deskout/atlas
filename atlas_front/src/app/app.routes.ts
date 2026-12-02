@@ -69,6 +69,38 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'aplicaciones',
+        title: 'Aplicaciones · Atlas',
+        loadComponent: () =>
+          import('./applications/components/applications-page/applications-page.component').then(
+            (m) => m.ApplicationsPageComponent,
+          ),
+      },
+      {
+        path: 'aplicaciones/nueva',
+        title: 'Nueva aplicación · Atlas',
+        loadComponent: () =>
+          import('./applications/components/application-form/application-form.component').then(
+            (m) => m.ApplicationFormComponent,
+          ),
+      },
+      {
+        path: 'aplicaciones/:id',
+        title: 'Aplicación · Atlas',
+        loadComponent: () =>
+          import('./applications/components/application-detail/application-detail.component').then(
+            (m) => m.ApplicationDetailComponent,
+          ),
+      },
+      {
+        path: 'aplicaciones/:id/editar',
+        title: 'Editar aplicación · Atlas',
+        loadComponent: () =>
+          import('./applications/components/application-form/application-form.component').then(
+            (m) => m.ApplicationFormComponent,
+          ),
+      },
+      {
         path: 'tareas',
         title: 'Tareas · Atlas',
         loadComponent: () =>

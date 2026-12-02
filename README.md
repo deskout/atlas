@@ -81,6 +81,14 @@ En **Cerebro › Herramientas** hay un portal con utilidades. Cada una es una en
 - **Diagramas** (`/herramientas/diagramas`): diagramas de flujo con rectángulos/cuadrados, elipses/círculos, líneas y flechas, continuas o discontinuas. Las líneas que empiezan o acaban sobre una figura quedan enganchadas y la siguen al moverla. Se guardan solos en `tools.diagrams` (el JSON del editor), así que viajan con los backups y con Exportar/Importar espacio. Se exportan a PNG o SVG.
   Atajos: `V` seleccionar, `R` rectángulo, `O` elipse, `L` línea, `A` flecha, `D` continua/discontinua, `Mayús` cuadrado/círculo/45°, `Alt` sin rejilla, doble clic para escribir, `Espacio`+arrastrar para mover el lienzo, `⌘`+rueda para zoom, `⌘Z`/`⇧⌘Z`, `⌘C`/`⌘V`/`⌘D`, `Supr`.
 
+- **Datos de prueba** (`/herramientas/datos-prueba`): genera datos con su control correcto, de 1 a 100 a la vez, y los copia uno a uno, todos (con tabuladores, para pegarlos en una hoja de cálculo) o en JSON. Todo se calcula en el navegador: no guarda nada. `?tipo=iban` abre un tipo directamente. Para añadir uno, su entrada en `tools/test-data/model/kinds.ts`.
+  - **Documentos**: DNI, NIE, NIF K·L·M, CIF (por tipo de entidad), NIF-IVA, NSS (por provincia) y pasaporte.
+  - **Datos bancarios**: IBAN español (por banco, con su BIC), IBAN de otros países (DE, BE, FR, IE, IT, NL, PT, GB, con su control nacional), CCC, BIC y tarjetas Visa/Mastercard/Amex (Luhn, caducidad y CVV).
+  - **Personas**: persona completa (nombre, apellidos, sexo, nacimiento, DNI/NIE, email en dominios `example.*`, móvil, dirección, NSS e IBAN, todo de la misma provincia), teléfonos móviles y fijos, y direcciones.
+  - **Vehículos y vivienda**: matrículas, referencias catastrales (urbanas y rústicas) y CUPS de luz y gas.
+  - **Códigos**: EAN-13 y UUID v4.
+  - El **validador** detecta el tipo de lo que se pegue y dice qué control debería tener.
+
 ## Espacios de trabajo
 
 Para cambiar de cliente (hoy banca, mañana seguros) sin mezclar datos. Se gestionan en **Espacios** y se cambia con el selector de la barra lateral.

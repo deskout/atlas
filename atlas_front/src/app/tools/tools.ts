@@ -19,4 +19,12 @@ export const TOOLS: Tool[] = [
     icon: 'workflow',
     color: '#fb7185',
   },
+  {
+    path: '/herramientas/datos-prueba',
+    name: 'Datos de prueba',
+    description:
+      'Documentos, datos bancarios, personas, matrículas, catastro, CUPS y códigos con su control correcto, y un validador que detecta el tipo.',
+    icon: 'idCard',
+    color: '#38bdf8',
+  },
 ];

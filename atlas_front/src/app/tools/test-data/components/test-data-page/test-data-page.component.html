@@ -1,0 +1,187 @@
+<app-page-header
+  title="Datos de prueba"
+  subtitle="Datos con el control correcto para probar formularios y validaciones. No se guarda nada."
+  icon="idCard"
+  color="var(--section-herramientas)"
+/>
+
+<nav class="categories" aria-label="Categoría">
+  @for (c of categories; track c.id) {
+    <button type="button" class="category" [class.active]="category() === c" (click)="selectCategory(c)">
+      <app-icon [name]="c.icon" [size]="17" />
+      {{ c.label }}
+      <span class="category-count">{{ c.kinds.length }}</span>
+    </button>
+  }
+</nav>
+
+<div class="layout" [class.wide]="kind().table">
+  <section class="card generator">
+    <nav class="segmented kinds" aria-label="Tipo de dato">
+      @for (k of category().kinds; track k.id) {
+        <button type="button" [class.active]="kind() === k" (click)="selectKind(k)">{{ k.label }}</button>
+      }
+    </nav>
+    <p class="hint kind-hint">{{ kind().hint }}</p>
+
+    <div class="options">
+      @for (def of kind().options; track def.key) {
+        @switch (def.type) {
+          @case ('select') {
+            <div class="field">
+              <label [for]="'opt-' + def.key">{{ def.label }}</label>
+              <select
+                class="input"
+                [id]="'opt-' + def.key"
+                [value]="opts()[def.key]"
+                (change)="setOpt(def.key, $any($event.target).value)"
+              >
+                @for (c of choices(def); track c.value) {
+                  <option [value]="c.value" [selected]="opts()[def.key] === c.value">{{ c.label }}</option>
+                }
+              </select>
+            </div>
+          }
+          @case ('segmented') {
+            <div class="field">
+              <label>{{ def.label }}</label>
+              <div class="segmented">
+                @for (c of choices(def); track c.value) {
+                  <button type="button" [class.active]="opts()[def.key] === c.value" (click)="setOpt(def.key, c.value)">
+                    {{ c.label }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        }
+      }
+
+      <div class="field count">
+        <label for="opt-count">Cantidad</label>
+        <input
+          id="opt-count"
+          class="input"
+          type="number"
+          min="1"
+          max="100"
+          [value]="count()"
+          (change)="setCount($any($event.target).value)"
+        />
+      </div>
+
+      <div class="checks">
+        @for (def of kind().options; track def.key) {
+          @if (def.type === 'check') {
+            <label class="checkbox" [title]="def.title ?? ''">
+              <input type="checkbox" [checked]="opts()[def.key]" (change)="setOpt(def.key, $any($event.target).checked)" />
+              {{ def.label }}
+            </label>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="results-head">
+      <span class="faint">{{ rows().length }} {{ rows().length === 1 ? 'resultado' : 'resultados' }}</span>
+      <span class="grow"></span>
+      <button class="btn btn-ghost btn-sm" type="button" title="Copiar como JSON" (click)="copyJson()">
+        <app-icon name="copy" [size]="15" /> JSON
+      </button>
+      <button
+        class="btn btn-ghost btn-sm"
+        type="button"
+        [title]="kind().table ? 'Con cabecera y tabuladores: se pega en columnas en una hoja de cálculo' : 'Uno por línea'"
+        (click)="copyAll()"
+      >
+        <app-icon name="copy" [size]="15" /> Copiar todos
+      </button>
+      <button class="btn btn-primary btn-sm" type="button" (click)="regenerate()">
+        <app-icon name="repeat" [size]="15" /> Generar otros
+      </button>
+    </div>
+
+    @if (kind().table) {
+      <div class="table-wrap results-table">
+        <table class="table">
+          <thead>
+            <tr>
+              @for (c of columns(); track c.key) {
+                <th>{{ c.label }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track $index) {
+              <tr>
+                @for (f of row.fields; track f.key) {
+                  <td class="nowrap">
+                    <button class="cell" type="button" [title]="'Copiar ' + f.label" (click)="copy(f.value, f.label)">
+                      {{ f.value }}
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <ul class="results">
+        @for (row of rows(); track $index) {
+          @let main = row.fields[0];
+          <li class="result">
+            <button class="value mono" type="button" title="Copiar" (click)="copy(main.value, main.label)">
+              {{ main.value }}
+            </button>
+            @if (row.tag) {
+              <span class="chip">{{ row.tag }}</span>
+            }
+            @for (f of row.fields.slice(1); track f.key) {
+              <button class="extra" type="button" [title]="'Copiar ' + f.label" (click)="copy(f.value, f.label)">
+                <span class="faint">{{ f.label }}</span> <span class="mono">{{ f.value }}</span>
+              </button>
+            }
+            <span class="grow"></span>
+            <button
+              class="btn btn-ghost btn-sm btn-icon copy"
+              type="button"
+              title="Copiar"
+              aria-label="Copiar"
+              (click)="copy(main.value, main.label)"
+            >
+              <app-icon name="copy" [size]="15" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <aside class="card validator">
+    <h3 class="section-title"><app-icon name="shieldCheck" [size]="18" /> Validar</h3>
+    <p class="hint">
+      Pega cualquiera de estos datos (documentos, cuentas, tarjetas, teléfonos, matrículas, referencias
+      catastrales, CUPS, EAN o UUID): se detecta el tipo solo.
+    </p>
+    <input
+      class="input mono"
+      type="text"
+      placeholder="12345678Z"
+      spellcheck="false"
+      autocomplete="off"
+      [value]="validation()"
+      (input)="validation.set($any($event.target).value)"
+    />
+    @if (validation().trim()) {
+      @let r = result();
+      <div class="verdict" [class.ok]="r.valid" [class.bad]="!r.valid">
+        <app-icon [name]="r.valid ? 'check' : 'alert'" [size]="18" />
+        <div>
+          <strong>{{ r.type ?? 'Formato desconocido' }}</strong>
+          <div class="verdict-msg">{{ r.message }}</div>
+        </div>
+      </div>
+    }
+  </aside>
+</div>

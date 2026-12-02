@@ -109,6 +109,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'herramientas/datos-prueba',
+        title: 'Datos de prueba · Atlas',
+        loadComponent: () =>
+          import('./tools/test-data/components/test-data-page/test-data-page.component').then(
+            (m) => m.TestDataPageComponent,
+          ),
+      },
+      {
         path: 'espacios',
         title: 'Espacios · Atlas',
         loadComponent: () =>

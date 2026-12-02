@@ -18,6 +18,7 @@ import {
   Availability,
   KIND_COLORS,
   KIND_LABELS,
+  carryOverYear,
 } from '../../model/absence';
 import { AbsencesService } from '../../service/absences.service';
 import { AbsenceFormComponent } from '../absence-form/absence-form.component';
@@ -31,6 +32,8 @@ interface DayCell {
   day: string;
   absence?: Absence;
   holiday?: string;
+  /** La ausencia consume este día (no es fin de semana ni festivo) */
+  counts: boolean;
 }
 
 @Component({
@@ -59,6 +62,7 @@ export class AbsencesPageComponent implements OnInit {
   statusLabels = ABSENCE_STATUS_LABELS;
   fmtDate = fmtDate;
   isWeekend = isWeekend;
+  carryOverYear = carryOverYear;
 
   title = computed(() => `${MONTHS[this.month()]} ${this.year()}`);
 
@@ -76,11 +80,11 @@ export class AbsencesPageComponent implements OnInit {
     this.rows().map((r) => ({
       ...r,
       cells: this.days().map(
-        (d): DayCell => ({
-          day: d.iso,
-          holiday: r.holidays[d.iso],
-          absence: r.absences.find((a) => a.startDate <= d.iso && a.endDate >= d.iso),
-        }),
+        (d): DayCell => {
+          const holiday = r.holidays[d.iso];
+          const absence = r.absences.find((a) => a.startDate <= d.iso && a.endDate >= d.iso);
+          return { day: d.iso, holiday, absence, counts: !!absence && !holiday && !isWeekend(d.iso) };
+        },
       ),
     })),
   );
@@ -122,11 +126,15 @@ export class AbsencesPageComponent implements OnInit {
   }
 
   cellTitle(name: string, cell: DayCell): string {
+    if (cell.holiday) {
+      return `Festivo: ${cell.holiday}`;
+    }
     if (cell.absence) {
       const a = cell.absence;
-      return `${name}: ${KIND_LABELS[a.kind]} (${ABSENCE_STATUS_LABELS[a.status].toLowerCase()})${a.notes ? '\n' + a.notes : ''}`;
+      const of = carryOverYear(a) ? ` de ${carryOverYear(a)}` : '';
+      return `${name}: ${KIND_LABELS[a.kind]}${of} (${ABSENCE_STATUS_LABELS[a.status].toLowerCase()})${a.notes ? '\n' + a.notes : ''}`;
     }
-    return cell.holiday ? `Festivo: ${cell.holiday}` : `${name} · ${fmtDate(cell.day)}\nClic para añadir una ausencia`;
+    return `${name} · ${fmtDate(cell.day)}\nClic para añadir una ausencia`;
   }
 
   onSaved(message = 'Ausencia guardada.'): void {

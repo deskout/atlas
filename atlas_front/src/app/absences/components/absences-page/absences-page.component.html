@@ -50,14 +50,14 @@
             <td
               [class.weekend]="isWeekend(c.day)"
               [class.today]="c.day === today"
-              [class.holiday]="c.holiday && !c.absence"
-              [class.requested]="c.absence?.status === 'REQUESTED'"
-              [style.--kind]="c.absence ? kindColors[c.absence.kind] : null"
-              [class.absent]="!!c.absence"
+              [class.holiday]="!!c.holiday"
+              [class.requested]="c.counts && c.absence?.status === 'REQUESTED'"
+              [style.--kind]="c.counts ? kindColors[c.absence!.kind] : null"
+              [class.absent]="c.counts"
               [title]="cellTitle(r.name, c)"
               (click)="cellClick(r.personId, c)"
             >
-              @if (c.holiday && !c.absence) {
+              @if (c.holiday) {
                 F
               }
             </td>
@@ -80,7 +80,12 @@
       @for (a of list(); track a.id) {
         <tr class="clickable" (click)="form.set({ absence: a, personId: null, day: null })">
           <td><b>{{ a.personName }}</b></td>
-          <td><span class="badge" [style.--badge-color]="kindColors[a.kind]">{{ kindLabels[a.kind] }}</span></td>
+          <td>
+            <span class="badge" [style.--badge-color]="kindColors[a.kind]">{{ kindLabels[a.kind] }}</span>
+            @if (carryOverYear(a); as y) {
+              <span class="faint"> de {{ y }}</span>
+            }
+          </td>
           <td>
             <span class="badge" [class.warn]="a.status === 'REQUESTED'" [class.ok]="a.status === 'APPROVED'">{{ statusLabels[a.status] }}</span>
           </td>

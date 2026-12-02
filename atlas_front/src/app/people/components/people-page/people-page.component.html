@@ -37,6 +37,9 @@
         <tr class="clickable" [class.selected]="selected()?.id === p.id" (click)="selected.set(p)">
           <td>
             <b>{{ p.name }}</b>
+            @if (p.superior) {
+              <span class="badge info" style="margin-left: 6px">Superior</span>
+            }
             @if (!p.active) {
               <span class="badge" style="margin-left: 6px">Inactiva</span>
             }

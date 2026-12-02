@@ -64,6 +64,9 @@ public class Person extends Core<Long> {
 
     private boolean active = true;
 
+    /** Superior (jefe, responsable): sale en Personas y Ausencias, pero no en el equipo del Panel */
+    private boolean superior;
+
     private String notes;
 
     /** Solo lectura */

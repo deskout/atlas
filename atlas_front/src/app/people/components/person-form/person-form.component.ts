@@ -31,6 +31,7 @@ export class PersonFormComponent implements OnInit {
   city = signal('');
   oneOnOneDays = signal(14);
   active = signal(true);
+  superior = signal(false);
   notes = signal('');
 
   submitting = signal(false);
@@ -52,6 +53,7 @@ export class PersonFormComponent implements OnInit {
       this.city.set(p.city ?? '');
       this.oneOnOneDays.set(p.oneOnOneDays);
       this.active.set(p.active);
+      this.superior.set(p.superior);
       this.notes.set(p.notes ?? '');
     }
   }
@@ -78,6 +80,7 @@ export class PersonFormComponent implements OnInit {
       city: this.city().trim() || null,
       oneOnOneDays: Number(this.oneOnOneDays()),
       active: this.active(),
+      superior: this.superior(),
       notes: this.notes(),
     };
     const existing = this.person();

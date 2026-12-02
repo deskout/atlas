@@ -23,6 +23,8 @@ export interface Person {
   city: string | null;
   oneOnOneDays: number;
   active: boolean;
+  /** Superior (jefe, responsable): sale en Personas y Ausencias, pero no en el equipo del Panel */
+  superior: boolean;
   notes: string;
   // Solo lectura
   doingCount?: number;

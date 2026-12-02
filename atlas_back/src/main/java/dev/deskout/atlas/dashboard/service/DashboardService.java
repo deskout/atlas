@@ -33,7 +33,9 @@ public class DashboardService {
 
     public Dashboard build() {
         LocalDate today = LocalDate.now();
-        List<Person> people = peopleService.getAll(false);
+        // Los superiores no son parte del equipo: no salen en el trabajo, la disponibilidad ni los 1:1 del Panel.
+        // Sus ausencias sí salen (vienen de absenceMapper, no de esta lista).
+        List<Person> people = peopleService.getAll(false).stream().filter(p -> !p.isSuperior()).toList();
 
         TaskFilter filter = new TaskFilter();
         filter.setOnlyOpen(true);

@@ -8,7 +8,7 @@
 
     <sql id="selectPerson">
         SELECT p.person_id, p.name, p.email, p.role, p.seniority, p.start_date, p.weekly_hours,
-               p.vacation_days, p.region, p.city, p.one_on_one_days, p.active, p.notes,
+               p.vacation_days, p.region, p.city, p.one_on_one_days, p.active, p.superior, p.notes,
                p.created_at, p.updated_at,
                (SELECT count(*) FROM work.tasks t
                  WHERE t.assignee_id = p.person_id AND t.status = 'DOING') AS doing_count,
@@ -30,7 +30,7 @@
     </select>
 
     <select id="findRefs" resultMap="personResultMap">
-        SELECT p.person_id, p.name, p.region, p.city, p.weekly_hours, p.one_on_one_days, p.active
+        SELECT p.person_id, p.name, p.region, p.city, p.weekly_hours, p.one_on_one_days, p.active, p.superior
         FROM team.people p
         <if test="!includeInactive">WHERE p.active</if>
         ORDER BY p.name
@@ -38,9 +38,9 @@
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="person_id">
         INSERT INTO team.people (name, email, role, seniority, start_date, weekly_hours, vacation_days,
-                                 region, city, one_on_one_days, active, notes)
+                                 region, city, one_on_one_days, active, superior, notes)
         VALUES (#{name}, #{email}, #{role}, #{seniority}, #{startDate}, #{weeklyHours}, #{vacationDays},
-                #{region}, #{city}, #{oneOnOneDays}, #{active}, #{notes})
+                #{region}, #{city}, #{oneOnOneDays}, #{active}, #{superior}, #{notes})
     </insert>
 
     <update id="update">
@@ -56,6 +56,7 @@
             city = #{city},
             one_on_one_days = #{oneOnOneDays},
             active = #{active},
+            superior = #{superior},
             notes = #{notes},
             updated_at = now()
         WHERE person_id = #{id}

@@ -92,6 +92,11 @@
     </div>
 
     <label class="checkbox">
+      <input type="checkbox" name="superior" [ngModel]="superior()" (ngModelChange)="superior.set($event)" />
+      Es un superior <span class="faint">(jefe o responsable: sale en Ausencias, pero no en el trabajo del equipo del Panel)</span>
+    </label>
+
+    <label class="checkbox">
       <input type="checkbox" name="active" [ngModel]="active()" (ngModelChange)="active.set($event)" />
       Activa en el equipo <span class="faint">(desmárcalo si se va: se conserva su historial)</span>
     </label>

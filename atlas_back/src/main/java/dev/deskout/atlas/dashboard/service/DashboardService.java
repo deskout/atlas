@@ -59,7 +59,7 @@ public class DashboardService {
                         .build())
                 .toList();
 
-        List<Absence> upcoming = absenceMapper.findBetween(today, today.plusDays(14), null, false);
+        List<Absence> upcoming = absenceMapper.findBetween(today, today.plusDays(30), null, false);
         calendarService.fillWorkingDays(upcoming);
         int pendingAbsences = (int) absenceMapper.findBetween(today.minusDays(60), today.plusDays(365), null, false)
                 .stream().filter(a -> a.getStatus() == AbsenceStatus.REQUESTED).count();

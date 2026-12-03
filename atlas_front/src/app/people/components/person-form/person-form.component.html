@@ -137,7 +137,7 @@
     @if (isTeam()) {
     <label class="checkbox">
       <input type="checkbox" name="superior" [ngModel]="superior()" (ngModelChange)="superior.set($event)" />
-      Es un superior <span class="faint">(jefe o responsable: sale en Ausencias, pero no en el trabajo del equipo del Panel, en la Planificación ni en los 1:1)</span>
+      Es responsable <span class="faint">(jefe o superior: sale en Ausencias, pero no en el trabajo del equipo del Panel, en la Planificación ni en los 1:1)</span>
     </label>
     }
 

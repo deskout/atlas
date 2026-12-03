@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
@@ -41,7 +42,7 @@ const SORT_VALUE: Record<SortKey, (p: Person) => string | number | null> = {
     const i = SENIORITIES.indexOf(p.seniority);
     return i < 0 ? SENIORITIES.length : SENIORITIES.length - 1 - i;
   },
-  // Primero a quien menos le queda (o más retraso lleva); los superiores no tienen 1:1
+  // Primero a quien menos le queda (o más retraso lleva); los responsables no tienen 1:1
   oneOnOne: (p) => (p.superior || !p.oneOnOne ? null : -p.oneOnOne.daysOverdue),
   location: (p) => join([p.city, p.region], ', ') || null,
 };
@@ -73,7 +74,7 @@ function compareValues(a: string | number, b: string | number): number {
 
 @Component({
   selector: 'app-people-page',
-  imports: [FormsModule, GroupsDialogComponent, IconComponent, PageHeaderComponent, PersonFormComponent, PersonPanelComponent],
+  imports: [FormsModule, NgTemplateOutlet, GroupsDialogComponent, IconComponent, PageHeaderComponent, PersonFormComponent, PersonPanelComponent],
   templateUrl: './people-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -100,9 +101,16 @@ export class PeoplePageComponent implements OnInit {
 
   columns = computed(() => (this.isTeam() ? TEAM_COLUMNS : GROUP_COLUMNS));
 
+  /** Responsables: sin 1:1, mismas columnas que los grupos */
+  bossColumns = GROUP_COLUMNS;
+
   join = join;
 
-  visible = computed(() => {
+  /** Tabla principal: en el Equipo, sin los responsables (van en su propia tabla, debajo) */
+  visible = computed(() => (this.isTeam() ? this.sorted().filter((p) => !p.superior) : this.sorted()));
+  bosses = computed(() => (this.isTeam() ? this.sorted().filter((p) => p.superior) : []));
+
+  private sorted = computed(() => {
     const q = this.search().trim().toLowerCase();
     const value = SORT_VALUE[this.sortKey()];
     const key = this.sortKey();

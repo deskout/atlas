@@ -37,91 +37,97 @@
   </button>
 </div>
 
-<div class="table-wrap">
-  <table class="table">
-    <thead>
-      <tr>
-        @for (c of columns(); track c.key) {
-          <th [class.num]="c.num" [attr.aria-sort]="ariaSort(c.key)">
-            <button class="th-sort" type="button" [class.active]="sortKey() === c.key" [title]="c.hint"
-              (click)="sortBy(c.key)">
-              {{ c.label }}
-              <app-icon class="th-sort-arrow" [class.desc]="sortKey() === c.key && sortReverse()"
-                name="chevronDown" [size]="13" [strokeWidth]="2.5" />
-            </button>
-          </th>
-        }
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (p of visible(); track p.id) {
-        <tr class="clickable" [class.selected]="selected()?.id === p.id" (click)="selected.set(p)">
-          <td>
-            <b>{{ p.name }}</b>
-            @if (p.superior) {
-              <span class="badge info" style="margin-left: 6px">Superior</span>
-            }
-            @if (!p.active) {
-              <span class="badge" style="margin-left: 6px">Inactiva</span>
-            }
-          </td>
-          <td class="muted nowrap">
-            @if (p.fileNumber) {
-              {{ p.fileNumber }}
-              <button class="copy-btn" type="button" title="Copiar expediente" aria-label="Copiar expediente"
-                (click)="copy(p.fileNumber, 'Expediente', $event)">
-                <app-icon name="copy" [size]="13" />
+@if (isTeam()) {
+  <h2 class="section-title people-section">Equipo</h2>
+  <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: visible(), cols: columns(), oneOnOne: true }" />
+  @if (bosses().length) {
+    <h2 class="section-title people-section">Responsables</h2>
+    <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: bosses(), cols: bossColumns, oneOnOne: false }" />
+  }
+} @else {
+  <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: visible(), cols: columns(), oneOnOne: false }" />
+}
+
+<ng-template #peopleTable let-rows let-cols="cols" let-hasOneOnOne="oneOnOne">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          @for (c of cols; track c.key) {
+            <th [class.num]="c.num" [attr.aria-sort]="ariaSort(c.key)">
+              <button class="th-sort" type="button" [class.active]="sortKey() === c.key" [title]="c.hint"
+                (click)="sortBy(c.key)">
+                {{ c.label }}
+                <app-icon class="th-sort-arrow" [class.desc]="sortKey() === c.key && sortReverse()"
+                  name="chevronDown" [size]="13" [strokeWidth]="2.5" />
               </button>
-            }
-          </td>
-          <td class="muted nowrap">
-            @if (p.email) {
-              {{ p.email }}
-              <button class="copy-btn" type="button" title="Copiar email" aria-label="Copiar email"
-                (click)="copy(p.email, 'Email', $event)">
-                <app-icon name="copy" [size]="13" />
-              </button>
-            }
-          </td>
-          <td class="muted">{{ join([p.role, p.seniority], ' · ') }}</td>
-          @if (isTeam()) {
+            </th>
+          }
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of rows; track p.id) {
+          <tr class="clickable" [class.selected]="selected()?.id === p.id" (click)="selected.set(p)">
             <td>
-              @if (p.superior) {
-                <span class="faint">—</span>
-              } @else {
-                <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
+              <b>{{ p.name }}</b>
+              @if (!p.active) {
+                <span class="badge" style="margin-left: 6px">Inactiva</span>
               }
             </td>
-          }
-          <td class="muted">{{ join([p.city, p.region], ', ') }}</td>
-          <td class="actions">
-            <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="$event.stopPropagation(); editing.set(p)">
-              <app-icon name="pencil" [size]="15" />
-            </button>
-            <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Borrar" (click)="remove(p, $event)">
-              <app-icon name="trash" [size]="15" />
-            </button>
-          </td>
-        </tr>
-      } @empty {
-        @if (loaded()) {
-          <tr>
-            <td [attr.colspan]="columns().length + 1" class="table-empty">
-              @if (search()) {
-                Nadie coincide con la búsqueda.
-              } @else if (isTeam()) {
-                Añade a la primera persona del equipo.
-              } @else {
-                Aún no hay nadie en {{ group()?.name }}.
+            <td class="muted nowrap">
+              @if (p.fileNumber) {
+                {{ p.fileNumber }}
+                <button class="copy-btn" type="button" title="Copiar expediente" aria-label="Copiar expediente"
+                  (click)="copy(p.fileNumber, 'Expediente', $event)">
+                  <app-icon name="copy" [size]="13" />
+                </button>
               }
+            </td>
+            <td class="muted nowrap">
+              @if (p.email) {
+                {{ p.email }}
+                <button class="copy-btn" type="button" title="Copiar email" aria-label="Copiar email"
+                  (click)="copy(p.email, 'Email', $event)">
+                  <app-icon name="copy" [size]="13" />
+                </button>
+              }
+            </td>
+            <td class="muted">{{ join([p.role, p.seniority], ' · ') }}</td>
+            @if (hasOneOnOne) {
+              <td>
+                <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
+              </td>
+            }
+            <td class="muted">{{ join([p.city, p.region], ', ') }}</td>
+            <td class="actions">
+              <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="$event.stopPropagation(); editing.set(p)">
+                <app-icon name="pencil" [size]="15" />
+              </button>
+              <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Borrar" (click)="remove(p, $event)">
+                <app-icon name="trash" [size]="15" />
+              </button>
             </td>
           </tr>
+        } @empty {
+          @if (loaded()) {
+            <tr>
+              <td [attr.colspan]="cols.length + 1" class="table-empty">
+                @if (search()) {
+                  Nadie coincide con la búsqueda.
+                } @else if (isTeam()) {
+                  Añade a la primera persona del equipo.
+                } @else {
+                  Aún no hay nadie en {{ group()?.name }}.
+                }
+              </td>
+            </tr>
+          }
         }
-      }
-    </tbody>
-  </table>
-</div>
+      </tbody>
+    </table>
+  </div>
+</ng-template>
 
 @if (selected(); as p) {
   <app-person-panel [person]="p" (closed)="selected.set(null)" (edit)="editing.set($event)" />

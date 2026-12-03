@@ -32,7 +32,7 @@
 
     <div class="field">
       <label for="t-title">Título</label>
-      <input id="t-title" class="input" name="title" maxlength="200" required autocomplete="off"
+      <input #titleInput id="t-title" class="input" name="title" maxlength="200" required autocomplete="off"
         [ngModel]="title()" (ngModelChange)="title.set($event)" />
     </div>
 

@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, OnInit, input, output, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { errorMessage } from '../../../@core/utils/http-error';
@@ -94,7 +104,7 @@ import { TaskNotesComponent } from '../task-notes/task-notes.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
 })
-export class TaskFormComponent implements OnInit {
+export class TaskFormComponent implements OnInit, AfterViewInit {
   task = input<Task | null>(null);
   projectId = input<number | null>(null);
   status = input<TaskStatus>('BACKLOG');
@@ -121,6 +131,8 @@ export class TaskFormComponent implements OnInit {
   submitting = signal(false);
   error = signal('');
 
+  private titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+
   constructor(
     private service: TasksService,
     projectsService: ProjectsService,
@@ -145,6 +157,13 @@ export class TaskFormComponent implements OnInit {
     } else {
       this.project.set(this.projectId());
       this.taskStatus.set(this.status());
+    }
+  }
+
+  /** Al crear, el foco va directo al título; al editar no se toca */
+  ngAfterViewInit(): void {
+    if (!this.task()) {
+      setTimeout(() => this.titleInput()?.nativeElement.focus());
     }
   }
 

@@ -115,6 +115,10 @@ public class ApplicationsService {
         a.setName(a.getName().trim());
         a.setDescription(clean(a.getDescription()));
         a.setBusinessArea(clean(a.getBusinessArea()));
+        a.setPhysicalApp(clean(a.getPhysicalApp()));
+        a.setBusinessApp(clean(a.getBusinessApp()));
+        a.setBusinessAppName(clean(a.getBusinessAppName()));
+        a.setProductOwner(clean(a.getProductOwner()));
         a.setRepoUrl(clean(a.getRepoUrl()));
         a.setMainBranch(clean(a.getMainBranch()));
         a.setPipelineUrl(clean(a.getPipelineUrl()));

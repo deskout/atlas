@@ -45,6 +45,15 @@ export class ApplicationFormComponent implements OnInit {
   people = signal<Person[]>([]);
   projects = signal<Project[]>([]);
   others = signal<Application[]>([]);
+  /** Personas del grupo «Clientes»; null si el grupo no existe, undefined mientras carga */
+  clients = signal<Person[] | null | undefined>(undefined);
+
+  /** Los del grupo Clientes y, si ya tenía uno que ya no está, también ese (para no perderlo) */
+  productOwners = computed(() => {
+    const names = (this.clients() ?? []).map((p) => p.name);
+    const current = this.form()?.productOwner;
+    return current && !names.includes(current) ? [current, ...names] : names;
+  });
 
   submitting = signal(false);
   error = signal('');
@@ -75,6 +84,14 @@ export class ApplicationFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.peopleService.getAll().subscribe((p) => this.people.set(p));
+    this.peopleService.getGroups().subscribe((groups) => {
+      const group = groups.find((g) => g.name.trim().toLowerCase() === 'clientes');
+      if (!group) {
+        this.clients.set(null);
+        return;
+      }
+      this.peopleService.getAll(false, group).subscribe((p) => this.clients.set(p));
+    });
     this.projectsService.getAll().subscribe((p) => this.projects.set(p));
     this.service.getAll().subscribe((a) => this.others.set(a));
     if (this.id === null) {

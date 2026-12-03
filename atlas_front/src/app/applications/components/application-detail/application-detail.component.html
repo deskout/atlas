@@ -177,6 +177,20 @@
             <dd>{{ a.techOwnerName || '—' }}</dd>
             <dt>Responsable funcional</dt>
             <dd>{{ a.businessOwnerName || '—' }}</dd>
+            <dt>Product Owner</dt>
+            <dd>{{ a.productOwner || '—' }}</dd>
+            @if (a.physicalApp) {
+              <dt>Aplicación física</dt>
+              <dd>{{ a.physicalApp }}</dd>
+            }
+            @if (a.businessApp) {
+              <dt>Aplicación de negocio</dt>
+              <dd>{{ a.businessApp }}</dd>
+            }
+            @if (a.businessAppName) {
+              <dt>Nombre de la aplicación de negocio</dt>
+              <dd>{{ a.businessAppName }}</dd>
+            }
             <dt>Proyectos</dt>
             <dd class="projects">
               @for (p of appProjects(); track p.id) {

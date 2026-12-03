@@ -123,6 +123,66 @@
             }
           </select>
         </div>
+        <div class="field">
+          <label for="ap-po">Product Owner</label>
+          <select id="ap-po" class="input" name="productOwner" [(ngModel)]="f.productOwner">
+            <option value="">—</option>
+            @for (name of productOwners(); track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </select>
+          @if (clients() === null) {
+            <span class="form-note warn"
+              ><app-icon name="alert" [size]="13" /> No existe el grupo de personas «Clientes».
+              <a routerLink="/personas">Créalo en Personas</a> para poder elegir.</span
+            >
+          } @else if (!clients()!.length) {
+            <span class="form-note warn"
+              ><app-icon name="alert" [size]="13" /> El grupo «Clientes» no tiene personas.</span
+            >
+          }
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="ap-physical"
+            >Aplicación física <span class="optional">(opcional)</span></label
+          >
+          <input
+            id="ap-physical"
+            class="input"
+            name="physicalApp"
+            maxlength="160"
+            autocomplete="off"
+            [(ngModel)]="f.physicalApp"
+          />
+        </div>
+        <div class="field">
+          <label for="ap-business-app"
+            >Aplicación de negocio <span class="optional">(opcional)</span></label
+          >
+          <input
+            id="ap-business-app"
+            class="input"
+            name="businessApp"
+            maxlength="160"
+            autocomplete="off"
+            [(ngModel)]="f.businessApp"
+          />
+        </div>
+        <div class="field">
+          <label for="ap-business-app-name"
+            >Nombre de la aplicación de negocio <span class="optional">(opcional)</span></label
+          >
+          <input
+            id="ap-business-app-name"
+            class="input"
+            name="businessAppName"
+            maxlength="160"
+            autocomplete="off"
+            [(ngModel)]="f.businessAppName"
+          />
+        </div>
       </div>
       <div class="field">
         <label>Proyectos</label>

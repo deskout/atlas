@@ -183,3 +183,16 @@
   flex-wrap: wrap;
   gap: 8px 24px;
 }
+
+/* Avisos bajo un campo (p. ej. falta el grupo «Clientes» para el Product Owner) */
+.form-note.warn {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--color-warning);
+}
+
+.form-note.warn a {
+  color: inherit;
+  text-decoration: underline;
+}

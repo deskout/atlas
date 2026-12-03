@@ -62,8 +62,13 @@ export interface Application {
   status: ApplicationStatus;
   criticality: Criticality;
   businessArea: string;
+  physicalApp: string;
+  businessApp: string;
+  businessAppName: string;
   techOwnerId: number | null;
   businessOwnerId: number | null;
+  /** Nombre de una persona del grupo «Clientes» (se guarda el nombre, no el id) */
+  productOwner: string;
   /** En cloud: sin servidor propio, los entornos no llevan host, IP ni puerto */
   cloud: boolean;
   /** Back y front en un mismo proyecto. Lo normal es que vayan separados */
@@ -174,8 +179,12 @@ export function emptyApplication(): Application {
     status: 'ACTIVE',
     criticality: 'MEDIUM',
     businessArea: '',
+    physicalApp: '',
+    businessApp: '',
+    businessAppName: '',
     techOwnerId: null,
     businessOwnerId: null,
+    productOwner: '',
     cloud: false,
     singleRepo: false,
     repoUrl: '',

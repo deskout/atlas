@@ -94,6 +94,10 @@ export class ApplicationsPageComponent implements OnInit {
       a.name,
       a.description,
       a.businessArea,
+      a.physicalApp,
+      a.businessApp,
+      a.businessAppName,
+      a.productOwner,
       ...a.technologies.map(techLabel),
       ...a.environments.flatMap((e) => [e.host, e.ip, e.frontUrl, e.apiUrl, e.dbHost, e.dbName]),
     ].join(' ');

@@ -47,8 +47,21 @@ public class Application extends Core<Long> {
     @Size(max = 160, message = "El área de negocio no puede pasar de 160 caracteres.")
     private String businessArea;
 
+    @Size(max = 160, message = "La aplicación física no puede pasar de 160 caracteres.")
+    private String physicalApp;
+
+    @Size(max = 160, message = "La aplicación de negocio no puede pasar de 160 caracteres.")
+    private String businessApp;
+
+    @Size(max = 160, message = "El nombre de la aplicación de negocio no puede pasar de 160 caracteres.")
+    private String businessAppName;
+
     private Long techOwnerId;
     private Long businessOwnerId;
+
+    /** Nombre de una persona del grupo "Clientes" (se guarda el nombre, no el id) */
+    @Size(max = 160, message = "El Product Owner no puede pasar de 160 caracteres.")
+    private String productOwner;
 
     /** En cloud: sin servidor propio, los entornos no llevan host, IP ni puerto */
     private boolean cloud;

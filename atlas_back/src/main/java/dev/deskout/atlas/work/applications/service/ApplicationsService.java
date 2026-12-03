@@ -148,7 +148,7 @@ public class ApplicationsService {
         }
         a.setTechnologies(techs);
 
-        a.setEnvironments(normalizeEnvironments(orEmpty(a.getEnvironments()), a.isCloud()));
+        a.setEnvironments(normalizeEnvironments(orEmpty(a.getEnvironments())));
 
         List<AppLink> links = new ArrayList<>();
         for (AppLink l : orEmpty(a.getLinks())) {
@@ -176,11 +176,8 @@ public class ApplicationsService {
         a.setIncoming(new ArrayList<>());
     }
 
-    /**
-     * Un registro por entorno, en orden; los que vienen vacíos no se guardan. En cloud no hay
-     * servidor (host, IP, puerto).
-     */
-    static List<AppEnvironment> normalizeEnvironments(List<AppEnvironment> envs, boolean cloud) {
+    /** Un registro por entorno, en orden; los que vienen vacíos no se guardan. */
+    static List<AppEnvironment> normalizeEnvironments(List<AppEnvironment> envs) {
         Set<Environment> seen = EnumSet.noneOf(Environment.class);
         List<AppEnvironment> result = new ArrayList<>();
         for (AppEnvironment e : envs) {
@@ -190,9 +187,6 @@ public class ApplicationsService {
             e.setFrontUrl(clean(e.getFrontUrl()));
             e.setApiUrl(clean(e.getApiUrl()));
             e.setDocsUrl(clean(e.getDocsUrl()));
-            e.setHost(cloud ? "" : clean(e.getHost()));
-            e.setIp(cloud ? "" : clean(e.getIp()));
-            e.setPort(cloud ? "" : clean(e.getPort()));
             e.setDeployPath(clean(e.getDeployPath()));
             e.setDbEngine(clean(e.getDbEngine()));
             e.setDbHost(clean(e.getDbHost()));
@@ -210,8 +204,8 @@ public class ApplicationsService {
     }
 
     private static boolean isEmpty(AppEnvironment e) {
-        return e.getLastDeploy() == null && Stream.of(e.getFrontUrl(), e.getApiUrl(), e.getDocsUrl(), e.getHost(),
-                e.getIp(), e.getPort(), e.getDeployPath(), e.getDbEngine(), e.getDbHost(), e.getDbName(),
+        return e.getLastDeploy() == null && Stream.of(e.getFrontUrl(), e.getApiUrl(), e.getDocsUrl(),
+                e.getDeployPath(), e.getDbEngine(), e.getDbHost(), e.getDbName(),
                 e.getDbSchema(), e.getLogsPath(), e.getVersion(), e.getNotes()).allMatch(String::isEmpty);
     }
 

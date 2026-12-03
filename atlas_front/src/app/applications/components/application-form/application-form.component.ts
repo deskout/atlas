@@ -131,25 +131,9 @@ export class ApplicationFormComponent implements OnInit {
     this.form.set(a);
   }
 
-  /** Lo que no se ve no cuenta: en cloud no hay servidor */
   hasData(n: EnvName): boolean {
     const e = this.envs()?.[n];
-    const hidden = this.hiddenEnvFields();
-    return (
-      !!e &&
-      Object.entries(e).some(
-        ([k, v]) => k !== 'env' && !hidden.has(k) && !!v && String(v).trim() !== '',
-      )
-    );
-  }
-
-  private hiddenEnvFields(): Set<string> {
-    const f = this.form();
-    const hidden = new Set<string>();
-    if (f?.cloud) {
-      ['host', 'ip', 'port'].forEach((k) => hidden.add(k));
-    }
-    return hidden;
+    return !!e && Object.entries(e).some(([k, v]) => k !== 'env' && !!v && String(v).trim() !== '');
   }
 
   /** Entorno cuyo «último despliegue» se edita desde Identidad */
@@ -242,13 +226,9 @@ export class ApplicationFormComponent implements OnInit {
       // Las filas a medias no se mandan
       technologies: f.technologies.filter((t) => t.name.trim()),
       links: f.links.filter((l) => l.label.trim() && l.url.trim()),
-      environments: ENVIRONMENTS.filter((n) => this.hasData(n)).map((n) => {
-        const e = { ...this.envs()![n] };
-        if (f.cloud) {
-          e.host = e.ip = e.port = '';
-        }
-        return e;
-      }),
+      environments: ENVIRONMENTS.filter((n) => this.hasData(n)).map((n) => ({
+        ...this.envs()![n],
+      })),
       incoming: undefined,
     };
     this.submitting.set(true);

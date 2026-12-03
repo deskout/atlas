@@ -100,13 +100,6 @@ export class ApplicationDetailComponent {
       {
         title: a.cloud ? 'Cloud' : 'Servidor',
         rows: [
-          ...(a.cloud
-            ? []
-            : [
-                { label: 'Host', value: e.host, copy: true },
-                { label: 'IP', value: e.ip, copy: true },
-                { label: 'Puerto', value: e.port, copy: true },
-              ]),
           {
             label: 'Ruta de despliegue',
             value: e.deployPath,

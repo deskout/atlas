@@ -63,7 +63,7 @@ public class Application extends Core<Long> {
     @Size(max = 160, message = "El Product Owner no puede pasar de 160 caracteres.")
     private String productOwner;
 
-    /** En cloud: sin servidor propio, los entornos no llevan host, IP ni puerto */
+    /** En cloud: sin servidor propio (se despliega en ITNow) */
     private boolean cloud;
 
     /** Back y front en un mismo proyecto. Lo normal es que vayan separados (false) */

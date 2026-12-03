@@ -29,9 +29,6 @@ export interface AppEnvironment {
   apiUrl: string;
   /** Swagger / OpenAPI */
   docsUrl: string;
-  host: string;
-  ip: string;
-  port: string;
   deployPath: string;
   dbEngine: string;
   dbHost: string;
@@ -69,7 +66,7 @@ export interface Application {
   businessOwnerId: number | null;
   /** Nombre de una persona del grupo «Clientes» (se guarda el nombre, no el id) */
   productOwner: string;
-  /** En cloud: sin servidor propio, los entornos no llevan host, IP ni puerto */
+  /** En cloud: sin servidor propio (se despliega en ITNow) */
   cloud: boolean;
   /** Back y front en un mismo proyecto. Lo normal es que vayan separados */
   singleRepo: boolean;
@@ -155,9 +152,6 @@ export function emptyEnvironment(env: EnvName): AppEnvironment {
     frontUrl: '',
     apiUrl: '',
     docsUrl: '',
-    host: '',
-    ip: '',
-    port: '',
     deployPath: '',
     dbEngine: '',
     dbHost: '',

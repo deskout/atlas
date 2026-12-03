@@ -22,12 +22,6 @@ public class AppEnvironment {
     /** Swagger / OpenAPI */
     private String docsUrl;
 
-    @Size(max = 255, message = "El servidor no puede pasar de 255 caracteres.")
-    private String host;
-    @Size(max = 64, message = "La IP no puede pasar de 64 caracteres.")
-    private String ip;
-    @Size(max = 20, message = "El puerto no puede pasar de 20 caracteres.")
-    private String port;
     private String deployPath;
 
     @Size(max = 60, message = "El motor de BD no puede pasar de 60 caracteres.")

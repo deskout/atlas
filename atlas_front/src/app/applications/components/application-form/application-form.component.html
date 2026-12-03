@@ -378,22 +378,6 @@
             </div>
 
             <h3>{{ f.cloud ? 'Cloud' : 'Servidor' }}</h3>
-            @if (!f.cloud) {
-              <div class="form-row">
-                <div class="field">
-                  <label>Host</label
-                  ><input class="input" name="env-host" maxlength="255" [(ngModel)]="e.host" />
-                </div>
-                <div class="field">
-                  <label>IP</label
-                  ><input class="input" name="env-ip" maxlength="64" [(ngModel)]="e.ip" />
-                </div>
-                <div class="field narrow">
-                  <label>Puerto</label
-                  ><input class="input" name="env-port" maxlength="20" [(ngModel)]="e.port" />
-                </div>
-              </div>
-            }
             <div class="form-row">
               <div class="field">
                 <label>Ruta de despliegue</label

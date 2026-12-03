@@ -107,7 +107,12 @@ export class ApplicationDetailComponent {
                 { label: 'IP', value: e.ip, copy: true },
                 { label: 'Puerto', value: e.port, copy: true },
               ]),
-          { label: 'Ruta de despliegue', value: e.deployPath, copy: true },
+          {
+            label: 'Ruta de despliegue',
+            value: e.deployPath,
+            copy: true,
+            text: a.cloud ? 'Despliegue en ITNow' : undefined,
+          },
           { label: 'Logs', value: e.logsPath, copy: true, text: `${a.code} en Kibana` },
         ],
       },

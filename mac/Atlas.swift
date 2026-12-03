@@ -67,8 +67,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
   func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
     guard message.body as? String == "actualizar", !checking, !script.isEmpty else { return }
     checking = true
+    let progress = showProgress("Buscando actualizaciones…")
     run(["--comprobar"]) { _, text in
       self.checking = false
+      self.window.endSheet(progress)
       if let text, !text.isEmpty {
         self.askUpdate(text, onCancel: {})
       } else {
@@ -115,6 +117,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
   }
 
   // MARK: - Actualizaciones
+
+  /// Hoja con una rueda girando y un texto, para que se vea que está trabajando; se quita con window.endSheet
+  private func showProgress(_ message: String) -> NSWindow {
+    let spinner = NSProgressIndicator()
+    spinner.style = .spinning
+    spinner.controlSize = .regular
+    spinner.startAnimation(nil)
+    let label = NSTextField(labelWithString: message)
+    label.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
+    let stack = NSStackView(views: [spinner, label])
+    stack.orientation = .horizontal
+    stack.spacing = 12
+    stack.edgeInsets = NSEdgeInsets(top: 24, left: 28, bottom: 24, right: 28)
+    let sheet = NSPanel(
+      contentRect: NSRect(x: 0, y: 0, width: 320, height: 80),
+      styleMask: [.titled], backing: .buffered, defer: false)
+    sheet.contentView = stack
+    window.beginSheet(sheet)
+    return sheet
+  }
 
   /// onCancel: qué hacer con "Ahora no" (al abrir, arrancar Atlas; desde el botón, nada)
   private func askUpdate(_ changes: String, onCancel: (() -> Void)? = nil) {

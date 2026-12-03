@@ -10,8 +10,8 @@
 /* Pestañas de la ficha */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  overflow-x: auto;
   border-bottom: 1px solid var(--color-border);
 }
 

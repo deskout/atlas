@@ -106,6 +106,16 @@
     color 0.25s var(--ease-out);
 }
 
+/* Actualizar: un botón con el aspecto de los enlaces */
+button.nav-link {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .nav-label {
   min-width: 0;
   overflow: hidden;

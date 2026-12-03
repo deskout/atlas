@@ -9,6 +9,15 @@ import { BRAIN_SECTIONS, Section, TEAM_SECTIONS, WORK_SECTIONS } from '../../nav
 
 const COLLAPSED_KEY = 'atlas.sidebar.collapsed';
 
+/** Puente con Atlas.app (mac/Atlas.swift); no existe si Atlas se abre en un navegador */
+interface AtlasAppBridge {
+  postMessage(message: string): void;
+}
+function atlasApp(): AtlasAppBridge | undefined {
+  return (window as { webkit?: { messageHandlers?: { atlas?: AtlasAppBridge } } }).webkit
+    ?.messageHandlers?.atlas;
+}
+
 /**
  * Estructura común: barra lateral en escritorio, barra superior con las secciones en pantallas
  * estrechas, y el contenido en medio.
@@ -38,6 +47,9 @@ export class ShellComponent implements OnInit {
   /** Barra lateral contraída: solo iconos, con separadores en lugar de los títulos de grupo */
   collapsed = signal(this.restoreCollapsed());
 
+  /** Solo dentro de Atlas.app: es la app la que busca, pregunta y se actualiza */
+  canUpdate = !!atlasApp();
+
   constructor(
     private router: Router,
     private workspaces: WorkspacesService,
@@ -55,6 +67,11 @@ export class ShellComponent implements OnInit {
     } catch {
       // sin almacenamiento: no se recuerda el estado
     }
+  }
+
+  /** Lo mismo que al abrir la app: busca actualizaciones y, si las hay, pregunta si actualizar */
+  checkUpdates(): void {
+    atlasApp()?.postMessage('actualizar');
   }
 
   /** Activa también con las sub-pestañas (Festivos dentro de Ausencias…) */

@@ -1,14 +1,16 @@
 // Atlas.app: una ventana propia con Atlas dentro (WKWebView), con su icono en el Dock.
 // Al abrirla busca actualizaciones (mac/abrir.sh --comprobar) y, si las hay, pregunta: si se acepta, lanza
 // mac/actualizar_app.sh y se cierra; ese script actualiza y la vuelve a abrir con --actualizado. Si no,
-// ejecuta mac/abrir.sh --ventana (arranca Docker y Atlas si hace falta) y carga la URL que devuelve. Pulsar el icono del Dock con la app abierta solo trae al frente la ventana que ya hay.
+// ejecuta mac/abrir.sh --ventana (arranca Docker y Atlas si hace falta) y carga la URL que devuelve.
+// El botón "Actualizar" de la web hace la misma comprobación en cualquier momento (mensaje "actualizar" al
+// manejador window.webkit.messageHandlers.atlas). Pulsar el icono del Dock con la app abierta solo trae al frente la ventana que ya hay.
 // Lo compila mac/crear_app.sh; la ruta de abrir.sh va en el Info.plist (clave AtlasAbrir).
 import Cocoa
 import WebKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
-  WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate
+  WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler
 {
   private var window: NSWindow!
   private var webView: WKWebView!
@@ -16,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
   private var script = ""
   private var titleObservation: NSKeyValueObservation?
   private let zoomKey = "zoom"
+  private var checking = false
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     buildMenu()
@@ -60,6 +63,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
     }
   }
 
+  /// Botón "Actualizar" de la web: la misma comprobación que al abrir, sin salir de lo que se está viendo
+  func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+    guard message.body as? String == "actualizar", !checking, !script.isEmpty else { return }
+    checking = true
+    run(["--comprobar"]) { _, text in
+      self.checking = false
+      if let text, !text.isEmpty {
+        self.askUpdate(text, onCancel: {})
+      } else {
+        let alert = NSAlert()
+        alert.messageText = "No hay actualizaciones"
+        alert.informativeText = "Ya tienes la última versión de Atlas."
+        alert.beginSheetModal(for: self.window)
+      }
+    }
+  }
+
   /// Arranca Docker y Atlas (abrir.sh --ventana) y carga la URL que devuelve
   private func launch() {
     webView.loadHTMLString(Self.loadingPage("Arrancando Atlas…"), baseURL: nil)
@@ -96,7 +116,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
 
   // MARK: - Actualizaciones
 
-  private func askUpdate(_ changes: String) {
+  /// onCancel: qué hacer con "Ahora no" (al abrir, arrancar Atlas; desde el botón, nada)
+  private func askUpdate(_ changes: String, onCancel: (() -> Void)? = nil) {
     let list = changes.split(separator: "\n").map { "• \($0)" }.joined(separator: "\n")
     let alert = NSAlert()
     alert.messageText = "Hay una actualización de Atlas"
@@ -104,7 +125,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
     alert.addButton(withTitle: "Actualizar")
     alert.addButton(withTitle: "Ahora no")
     alert.beginSheetModal(for: window) { response in
-      if response == .alertFirstButtonReturn { self.update() } else { self.launch() }
+      if response == .alertFirstButtonReturn {
+        self.update()
+      } else if let onCancel {
+        onCancel()
+      } else {
+        self.launch()
+      }
     }
   }
 
@@ -148,6 +175,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
 
   private func buildWindow() {
     let config = WKWebViewConfiguration()
+    config.userContentController.add(self, name: "atlas")
     webView = WKWebView(frame: .zero, configuration: config)
     webView.navigationDelegate = self
     webView.uiDelegate = self

@@ -241,6 +241,12 @@ export const ICONS = {
   ],
   toFront: ['M5 3h14', 'm18 13-6-6-6 6', 'M12 7v14'],
   toBack: ['M12 17V3', 'm6 11 6 6 6-6', 'M19 21H5'],
+  refresh: [
+    'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8',
+    'M21 3v5h-5',
+    'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16',
+    'M8 16H3v5',
+  ],
 } satisfies Record<string, string[]>;
 
 export type IconName = keyof typeof ICONS;

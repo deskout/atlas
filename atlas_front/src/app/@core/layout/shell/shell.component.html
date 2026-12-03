@@ -65,16 +65,18 @@
   </nav>
 
   <div class="footer">
-    <a
-      class="nav-link"
-      routerLink="/espacios"
-      routerLinkActive="active"
-      style="--section-color: var(--section-espacios)"
-      [attr.title]="collapsed() ? 'Espacios' : null"
-    >
-      <span class="nav-icon"><app-icon name="layers" [size]="18" /></span>
-      <span class="nav-label">Espacios</span>
-    </a>
+    @if (canUpdate) {
+      <button
+        class="nav-link"
+        type="button"
+        style="--section-color: var(--section-espacios)"
+        [attr.title]="collapsed() ? 'Actualizar' : null"
+        (click)="checkUpdates()"
+      >
+        <span class="nav-icon"><app-icon name="refresh" [size]="18" /></span>
+        <span class="nav-label">Actualizar</span>
+      </button>
+    }
     <a
       class="nav-link"
       routerLink="/backups"

@@ -4,7 +4,21 @@
   icon="users"
   color="var(--section-personas)"
 >
-  <select class="input" aria-label="Página de personas" style="height: 36px; min-width: 170px"
+  <button class="btn btn-ghost btn-icon" type="button" title="Gestionar grupos" (click)="showGroups.set(true)">
+    <app-icon name="layers" [size]="16" />
+  </button>
+  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva persona
+  </button>
+</app-page-header>
+
+<div class="toolbar">
+  <input class="input" type="search" placeholder="Buscar…" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  <label class="checkbox">
+    <input type="checkbox" [ngModel]="includeInactive()" (ngModelChange)="toggleInactive($event)" />
+    Mostrar inactivas
+  </label>
+  <select class="input" aria-label="Página de personas"
     [ngModel]="groupKey()" (ngModelChange)="selectGroup($event)">
     <option [ngValue]="null">Equipo</option>
     @if (commonGroups().length) {
@@ -22,20 +36,6 @@
       </optgroup>
     }
   </select>
-  <button class="btn btn-ghost btn-icon" type="button" title="Gestionar grupos" (click)="showGroups.set(true)">
-    <app-icon name="layers" [size]="16" />
-  </button>
-  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
-    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva persona
-  </button>
-</app-page-header>
-
-<div class="toolbar">
-  <input class="input" type="search" placeholder="Buscar…" [ngModel]="search()" (ngModelChange)="search.set($event)" />
-  <label class="checkbox">
-    <input type="checkbox" [ngModel]="includeInactive()" (ngModelChange)="toggleInactive($event)" />
-    Mostrar inactivas
-  </label>
 </div>
 
 <div class="table-wrap">

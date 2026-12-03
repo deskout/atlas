@@ -107,10 +107,10 @@
   align-items: start;
 }
 
-/* La columna central, 100px más estrecha; la lateral conserva sus 320px */
+/* Ficha centrada: la columna central pierde 200px y la lateral conserva sus 320px */
 @media (min-width: 1001px) {
-  .layout {
-    margin-right: 100px;
+  :host {
+    padding-inline: 100px;
   }
 }
 

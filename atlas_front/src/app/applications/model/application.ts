@@ -56,9 +56,15 @@ export interface Application {
   businessArea: string;
   techOwnerId: number | null;
   businessOwnerId: number | null;
+  /** Back y front en un mismo proyecto. Lo normal es que vayan separados */
+  singleRepo: boolean;
+  /** Con back y front separados, repoUrl, mainBranch y pipelineUrl son los del back */
   repoUrl: string;
   mainBranch: string;
   pipelineUrl: string;
+  frontRepoUrl: string;
+  frontMainBranch: string;
+  frontPipelineUrl: string;
   /** Dónde están las credenciales, nunca las credenciales */
   credentialsLocation: string;
   /** Markdown */
@@ -151,9 +157,13 @@ export function emptyApplication(): Application {
     businessArea: '',
     techOwnerId: null,
     businessOwnerId: null,
+    singleRepo: false,
     repoUrl: '',
     mainBranch: '',
     pipelineUrl: '',
+    frontRepoUrl: '',
+    frontMainBranch: '',
+    frontPipelineUrl: '',
     credentialsLocation: '',
     notes: '',
     projectIds: [],

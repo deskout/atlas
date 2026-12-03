@@ -101,6 +101,10 @@ public class ApplicationsService {
         a.setRepoUrl(clean(a.getRepoUrl()));
         a.setMainBranch(clean(a.getMainBranch()));
         a.setPipelineUrl(clean(a.getPipelineUrl()));
+        // Con un solo proyecto no hay front aparte
+        a.setFrontRepoUrl(a.isSingleRepo() ? "" : clean(a.getFrontRepoUrl()));
+        a.setFrontMainBranch(a.isSingleRepo() ? "" : clean(a.getFrontMainBranch()));
+        a.setFrontPipelineUrl(a.isSingleRepo() ? "" : clean(a.getFrontPipelineUrl()));
         a.setCredentialsLocation(clean(a.getCredentialsLocation()));
         a.setNotes(a.getNotes() == null ? "" : a.getNotes().stripTrailing());
 

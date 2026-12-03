@@ -155,37 +155,47 @@
 
       <section class="card">
         <h2><app-icon name="hash" [size]="16" /> CI/CD y Calidad</h2>
-        @if (a.repoUrl || a.mainBranch || a.pipelineUrl) {
-          <dl class="summary">
-            @if (a.repoUrl) {
-              <dt>Repositorio</dt>
-              <dd>
-                @if (isUrl(a.repoUrl)) {
-                  <a [href]="a.repoUrl" target="_blank" rel="noopener noreferrer">{{ a.repoUrl }}</a>
-                } @else {
-                  <span class="mono">{{ a.repoUrl }}</span>
-                }
-                <button class="copy" type="button" title="Copiar" (click)="copy(a.repoUrl)"><app-icon name="copy" [size]="13" /></button>
-              </dd>
-            }
-            @if (a.mainBranch) {
-              <dt>Rama principal</dt>
-              <dd class="mono">{{ a.mainBranch }}</dd>
-            }
-            @if (a.pipelineUrl) {
-              <dt>Sonar</dt>
-              <dd>
-                @if (isUrl(a.pipelineUrl)) {
-                  <a [href]="a.pipelineUrl" target="_blank" rel="noopener noreferrer">{{ a.pipelineUrl }}</a>
-                } @else {
-                  {{ a.pipelineUrl }}
-                }
-              </dd>
-            }
-          </dl>
+        @if (a.singleRepo) {
+          <ng-container *ngTemplateOutlet="repo; context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }" />
         } @else {
-          <p class="none">Sin datos.</p>
+          <h3>Back</h3>
+          <ng-container *ngTemplateOutlet="repo; context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }" />
+          <h3>Front</h3>
+          <ng-container *ngTemplateOutlet="repo; context: { url: a.frontRepoUrl, branch: a.frontMainBranch, sonar: a.frontPipelineUrl }" />
         }
+        <ng-template #repo let-url="url" let-branch="branch" let-sonar="sonar">
+          @if (url || branch || sonar) {
+            <dl class="summary">
+              @if (url) {
+                <dt>Repositorio</dt>
+                <dd>
+                  @if (isUrl(url)) {
+                    <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+                  } @else {
+                    <span class="mono">{{ url }}</span>
+                  }
+                  <button class="copy" type="button" title="Copiar" (click)="copy(url)"><app-icon name="copy" [size]="13" /></button>
+                </dd>
+              }
+              @if (branch) {
+                <dt>Rama principal</dt>
+                <dd class="mono">{{ branch }}</dd>
+              }
+              @if (sonar) {
+                <dt>Sonar</dt>
+                <dd>
+                  @if (isUrl(sonar)) {
+                    <a [href]="sonar" target="_blank" rel="noopener noreferrer">{{ sonar }}</a>
+                  } @else {
+                    {{ sonar }}
+                  }
+                </dd>
+              }
+            </dl>
+          } @else {
+            <p class="none">Sin datos.</p>
+          }
+        </ng-template>
       </section>
 
       <section class="card">

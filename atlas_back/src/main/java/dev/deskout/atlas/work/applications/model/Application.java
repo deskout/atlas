@@ -50,12 +50,23 @@ public class Application extends Core<Long> {
     private Long techOwnerId;
     private Long businessOwnerId;
 
+    /** Back y front en un mismo proyecto. Lo normal es que vayan separados (false) */
+    private boolean singleRepo;
+
+    /** Con back y front separados, repoUrl, mainBranch y pipelineUrl son los del back */
     private String repoUrl;
 
     @Size(max = 120, message = "La rama no puede pasar de 120 caracteres.")
     private String mainBranch;
 
     private String pipelineUrl;
+
+    private String frontRepoUrl;
+
+    @Size(max = 120, message = "La rama del front no puede pasar de 120 caracteres.")
+    private String frontMainBranch;
+
+    private String frontPipelineUrl;
 
     /** Dónde están las credenciales (nunca las credenciales) */
     private String credentialsLocation;

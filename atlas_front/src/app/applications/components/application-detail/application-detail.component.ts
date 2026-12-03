@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { DialogService } from '../../../@core/services/dialog.service';
@@ -33,7 +34,7 @@ interface EnvRow {
 
 @Component({
   selector: 'app-application-detail',
-  imports: [RouterLink, IconComponent, MarkdownViewComponent],
+  imports: [NgTemplateOutlet, RouterLink, IconComponent, MarkdownViewComponent],
   templateUrl: './application-detail.component.html',
   styleUrl: './application-detail.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

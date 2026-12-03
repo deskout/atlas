@@ -187,12 +187,29 @@
 
     <!-- 4. CI/CD y Calidad -->
     <section class="card form">
-      <h2>CI/CD y Calidad</h2>
+      <div class="section-head">
+        <h2>CI/CD y Calidad</h2>
+        <label class="checkbox">
+          <input type="checkbox" name="singleRepo" [(ngModel)]="f.singleRepo" />
+          Un solo proyecto (back y front juntos)
+        </label>
+      </div>
+      @if (!f.singleRepo) {
+        <h3>Back</h3>
+      }
       <div class="form-row">
         <div class="field wide"><label>Repositorio</label><input class="input" name="repo" placeholder="https://github.com/…" [(ngModel)]="f.repoUrl" /></div>
         <div class="field"><label>Rama principal</label><input class="input" name="branch" maxlength="120" placeholder="main" [(ngModel)]="f.mainBranch" /></div>
       </div>
       <div class="field"><label>Sonar</label><input class="input" name="pipeline" placeholder="https://sonarcloud.io/project/overview?id=…" [(ngModel)]="f.pipelineUrl" /></div>
+      @if (!f.singleRepo) {
+        <h3>Front</h3>
+        <div class="form-row">
+          <div class="field wide"><label>Repositorio</label><input class="input" name="front-repo" placeholder="https://github.com/…" [(ngModel)]="f.frontRepoUrl" /></div>
+          <div class="field"><label>Rama principal</label><input class="input" name="front-branch" maxlength="120" placeholder="main" [(ngModel)]="f.frontMainBranch" /></div>
+        </div>
+        <div class="field"><label>Sonar</label><input class="input" name="front-pipeline" placeholder="https://sonarcloud.io/project/overview?id=…" [(ngModel)]="f.frontPipelineUrl" /></div>
+      }
     </section>
 
     <!-- 5. Enlaces -->

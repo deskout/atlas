@@ -20,8 +20,9 @@
 
     <sql id="selectApplication">
         SELECT a.application_id, a.code, a.name, a.description, a.kind, a.status, a.criticality,
-               a.business_area, a.tech_owner_id, a.business_owner_id, a.repo_url, a.main_branch,
-               a.pipeline_url, a.credentials_location, a.notes, a.created_at, a.updated_at,
+               a.business_area, a.tech_owner_id, a.business_owner_id, a.single_repo, a.repo_url,
+               a.main_branch, a.pipeline_url, a.front_repo_url, a.front_main_branch, a.front_pipeline_url,
+               a.credentials_location, a.notes, a.created_at, a.updated_at,
                tech.name AS tech_owner_name, biz.name AS business_owner_name
         FROM work.applications a
         LEFT JOIN team.people tech ON tech.person_id = a.tech_owner_id
@@ -97,10 +98,12 @@
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="application_id">
         INSERT INTO work.applications (code, name, description, kind, status, criticality, business_area,
-                                       tech_owner_id, business_owner_id, repo_url, main_branch, pipeline_url,
+                                       tech_owner_id, business_owner_id, single_repo, repo_url, main_branch, pipeline_url,
+                                       front_repo_url, front_main_branch, front_pipeline_url,
                                        credentials_location, notes)
         VALUES (#{code}, #{name}, #{description}, #{kind}, #{status}, #{criticality}, #{businessArea},
-                #{techOwnerId}, #{businessOwnerId}, #{repoUrl}, #{mainBranch}, #{pipelineUrl},
+                #{techOwnerId}, #{businessOwnerId}, #{singleRepo}, #{repoUrl}, #{mainBranch}, #{pipelineUrl},
+                #{frontRepoUrl}, #{frontMainBranch}, #{frontPipelineUrl},
                 #{credentialsLocation}, #{notes})
     </insert>
 
@@ -115,9 +118,13 @@
             business_area = #{businessArea},
             tech_owner_id = #{techOwnerId},
             business_owner_id = #{businessOwnerId},
+            single_repo = #{singleRepo},
             repo_url = #{repoUrl},
             main_branch = #{mainBranch},
             pipeline_url = #{pipelineUrl},
+            front_repo_url = #{frontRepoUrl},
+            front_main_branch = #{frontMainBranch},
+            front_pipeline_url = #{frontPipelineUrl},
             credentials_location = #{credentialsLocation},
             notes = #{notes},
             updated_at = now()

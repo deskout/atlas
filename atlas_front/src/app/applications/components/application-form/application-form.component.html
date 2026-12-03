@@ -180,19 +180,19 @@
         </div>
         <div class="field">
           <label>Notas de {{ env() }} <span class="optional">(opcional)</span></label>
-          <textarea class="input" name="env-notes" rows="2" [(ngModel)]="e.notes"></textarea>
+          <textarea class="input notes" name="env-notes" rows="5" placeholder="Markdown: particularidades de este entorno…" [(ngModel)]="e.notes"></textarea>
         </div>
       </section>
     }
 
-    <!-- 4. Código y CI/CD -->
+    <!-- 4. CI/CD y Calidad -->
     <section class="card form">
-      <h2>Código y CI/CD</h2>
+      <h2>CI/CD y Calidad</h2>
       <div class="form-row">
         <div class="field wide"><label>Repositorio</label><input class="input" name="repo" placeholder="https://github.com/…" [(ngModel)]="f.repoUrl" /></div>
         <div class="field"><label>Rama principal</label><input class="input" name="branch" maxlength="120" placeholder="main" [(ngModel)]="f.mainBranch" /></div>
       </div>
-      <div class="field"><label>Pipeline</label><input class="input" name="pipeline" placeholder="https://jenkins/…" [(ngModel)]="f.pipelineUrl" /></div>
+      <div class="field"><label>Sonar</label><input class="input" name="pipeline" placeholder="https://sonarcloud.io/project/overview?id=…" [(ngModel)]="f.pipelineUrl" /></div>
     </section>
 
     <!-- 5. Enlaces -->

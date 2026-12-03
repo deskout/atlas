@@ -63,7 +63,9 @@
             }
           </div>
           @if (e.notes) {
-            <p class="env-notes">{{ e.notes }}</p>
+            <div class="env-notes">
+              <app-markdown-view [content]="e.notes" [resolve]="noLinks" />
+            </div>
           }
         } @else {
           <p class="none">Sin datos de {{ env() }}.</p>
@@ -152,7 +154,7 @@
       </section>
 
       <section class="card">
-        <h2><app-icon name="hash" [size]="16" /> Código y CI/CD</h2>
+        <h2><app-icon name="hash" [size]="16" /> CI/CD y Calidad</h2>
         @if (a.repoUrl || a.mainBranch || a.pipelineUrl) {
           <dl class="summary">
             @if (a.repoUrl) {
@@ -171,7 +173,7 @@
               <dd class="mono">{{ a.mainBranch }}</dd>
             }
             @if (a.pipelineUrl) {
-              <dt>Pipeline</dt>
+              <dt>Sonar</dt>
               <dd>
                 @if (isUrl(a.pipelineUrl)) {
                   <a [href]="a.pipelineUrl" target="_blank" rel="noopener noreferrer">{{ a.pipelineUrl }}</a>

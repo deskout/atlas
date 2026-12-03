@@ -57,7 +57,6 @@
   max-width: 80ch;
   margin: 0 0 20px;
   color: var(--color-text-muted);
-  white-space: pre-line;
 }
 
 .layout {
@@ -131,7 +130,6 @@
   border-top: 1px solid var(--color-border);
   font-size: 13.5px;
   color: var(--color-text-muted);
-  white-space: pre-line;
 }
 
 dl {

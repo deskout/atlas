@@ -351,3 +351,35 @@ dd:hover .copy,
 .person-link:hover {
   text-decoration: underline;
 }
+
+/* CI/CD: Back y Front como subtítulos (entre el h2 de la tarjeta y los h3 en versalitas) */
+.card h3.repo-title {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-text);
+}
+
+.card h3.repo-title:first-of-type {
+  margin-top: 4px;
+}
+
+/* Repositorio, rama y Sonar en una línea */
+.repo-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px 24px;
+}
+
+.repo-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .repo-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

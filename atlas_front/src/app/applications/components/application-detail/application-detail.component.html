@@ -168,14 +168,14 @@
               "
             />
           } @else {
-            <h3>Back</h3>
+            <h3 class="repo-title">Back</h3>
             <ng-container
               *ngTemplateOutlet="
                 repo;
                 context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }
               "
             />
-            <h3>Front</h3>
+            <h3 class="repo-title">Front</h3>
             <ng-container
               *ngTemplateOutlet="
                 repo;
@@ -189,34 +189,41 @@
           }
           <ng-template #repo let-url="url" let-branch="branch" let-sonar="sonar">
             @if (url || branch || sonar) {
-              <dl class="summary">
-                @if (url) {
+              <!-- En una línea: repositorio, rama principal y Sonar -->
+              <dl class="repo-row">
+                <div>
                   <dt>Repositorio</dt>
                   <dd>
-                    @if (isUrl(url)) {
+                    @if (!url) {
+                      —
+                    } @else if (isUrl(url)) {
                       <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
                     } @else {
                       <span class="mono">{{ url }}</span>
                     }
-                    <button class="copy" type="button" title="Copiar" (click)="copy(url)">
-                      <app-icon name="copy" [size]="13" />
-                    </button>
+                    @if (url) {
+                      <button class="copy" type="button" title="Copiar" (click)="copy(url)">
+                        <app-icon name="copy" [size]="13" />
+                      </button>
+                    }
                   </dd>
-                }
-                @if (branch) {
+                </div>
+                <div>
                   <dt>Rama principal</dt>
-                  <dd class="mono">{{ branch }}</dd>
-                }
-                @if (sonar) {
+                  <dd class="mono">{{ branch || '—' }}</dd>
+                </div>
+                <div>
                   <dt>Sonar</dt>
                   <dd>
-                    @if (isUrl(sonar)) {
+                    @if (!sonar) {
+                      —
+                    } @else if (isUrl(sonar)) {
                       <a [href]="sonar" target="_blank" rel="noopener noreferrer">{{ sonar }}</a>
                     } @else {
                       {{ sonar }}
                     }
                   </dd>
-                }
+                </div>
               </dl>
             } @else {
               <p class="none">Sin datos.</p>

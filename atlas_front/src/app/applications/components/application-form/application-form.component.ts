@@ -28,6 +28,8 @@ import {
 } from '../../model/application';
 import { ApplicationsService } from '../../service/applications.service';
 
+type FormTab = 'identidad' | 'tecnologias' | 'entornos' | 'links' | 'notas';
+
 @Component({
   selector: 'app-application-form',
   imports: [FormsModule, RouterLink, IconComponent],
@@ -41,6 +43,16 @@ export class ApplicationFormComponent implements OnInit {
   /** Los cuatro entornos, tengan datos o no: los vacíos no se guardan */
   envs = signal<Record<EnvName, AppEnvironment> | null>(null);
   env = signal<EnvName>('DEV');
+
+  /** Pestaña visible: la ficha se reparte en cinco para no ser una página kilométrica */
+  tab = signal<FormTab>('identidad');
+  tabs: [FormTab, string][] = [
+    ['identidad', 'Identidad'],
+    ['tecnologias', 'Tecnologías'],
+    ['entornos', 'Entornos'],
+    ['links', 'Links'],
+    ['notas', 'Notas'],
+  ];
 
   people = signal<Person[]>([]);
   projects = signal<Project[]>([]);

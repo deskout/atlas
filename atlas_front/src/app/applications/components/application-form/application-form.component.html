@@ -19,581 +19,619 @@
       <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
     }
 
-    <!-- 1. Identidad -->
-    <section class="card form">
-      <h2>Identidad</h2>
-      <div class="form-row">
-        <div class="field narrow">
-          <label for="ap-code">Código</label>
-          <input
-            id="ap-code"
-            class="input"
-            name="code"
-            maxlength="20"
-            required
-            autocomplete="off"
-            placeholder="PORTAL"
-            style="text-transform: uppercase"
-            [(ngModel)]="f.code"
-          />
-        </div>
-        <div class="field wide">
-          <label for="ap-name">Nombre</label>
-          <input
-            id="ap-name"
-            class="input"
-            name="name"
-            maxlength="160"
-            required
-            autocomplete="off"
-            [(ngModel)]="f.name"
-          />
-        </div>
-      </div>
-      <div class="field">
-        <label for="ap-desc">Descripción <span class="optional">(opcional)</span></label>
-        <textarea
-          id="ap-desc"
-          class="input"
-          name="description"
-          rows="2"
-          [(ngModel)]="f.description"
-        ></textarea>
-      </div>
-      <div class="form-row">
-        <div class="field">
-          <label>Tipo</label>
-          <select class="input" name="kind" [(ngModel)]="f.kind">
-            @for (k of kinds; track k[0]) {
-              <option [ngValue]="k[0]">{{ k[1] }}</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label>Estado</label>
-          <select class="input" name="status" [(ngModel)]="f.status">
-            @for (s of statuses; track s[0]) {
-              <option [ngValue]="s[0]">{{ s[1] }}</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label>Criticidad</label>
-          <div class="segmented">
-            @for (c of criticalities; track c[0]) {
-              <button
-                type="button"
-                [class.active]="f.criticality === c[0]"
-                (click)="f.criticality = c[0]"
-              >
-                {{ c[1] }}
-              </button>
-            }
-          </div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="field">
-          <label for="ap-area"
-            >Área de negocio / cliente <span class="optional">(opcional)</span></label
-          >
-          <input
-            id="ap-area"
-            class="input"
-            name="businessArea"
-            maxlength="160"
-            [(ngModel)]="f.businessArea"
-          />
-        </div>
-        <div class="field">
-          <label>Responsable técnico</label>
-          <select class="input" name="techOwner" [(ngModel)]="f.techOwnerId">
-            <option [ngValue]="null">—</option>
-            @for (p of people(); track p.id) {
-              <option [ngValue]="p.id">{{ p.name }}</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label>Responsable funcional</label>
-          <select class="input" name="businessOwner" [(ngModel)]="f.businessOwnerId">
-            <option [ngValue]="null">—</option>
-            @for (p of people(); track p.id) {
-              <option [ngValue]="p.id">{{ p.name }}</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label for="ap-po">Product Owner</label>
-          <select id="ap-po" class="input" name="productOwner" [(ngModel)]="f.productOwner">
-            <option value="">—</option>
-            @for (name of productOwners(); track name) {
-              <option [value]="name">{{ name }}</option>
-            }
-          </select>
-          @if (clients() !== undefined && !clients()?.length) {
-            <span class="form-note warn"
-              ><app-icon name="alert" [size]="13" /> No existe grupo Clientes o está vacío</span
-            >
-          }
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="field">
-          <label for="ap-physical"
-            >Aplicación física <span class="optional">(opcional)</span></label
-          >
-          <input
-            id="ap-physical"
-            class="input"
-            name="physicalApp"
-            maxlength="160"
-            autocomplete="off"
-            [(ngModel)]="f.physicalApp"
-          />
-        </div>
-        <div class="field">
-          <label for="ap-business-app"
-            >Aplicación de negocio <span class="optional">(opcional)</span></label
-          >
-          <input
-            id="ap-business-app"
-            class="input"
-            name="businessApp"
-            maxlength="160"
-            autocomplete="off"
-            [(ngModel)]="f.businessApp"
-          />
-        </div>
-        <div class="field">
-          <label for="ap-business-app-name"
-            >Nombre de la aplicación de negocio <span class="optional">(opcional)</span></label
-          >
-          <input
-            id="ap-business-app-name"
-            class="input"
-            name="businessAppName"
-            maxlength="160"
-            autocomplete="off"
-            [(ngModel)]="f.businessAppName"
-          />
-        </div>
-      </div>
-      <div class="field">
-        <label>Proyectos</label>
-        <div class="toggles">
-          @for (p of projects(); track p.id) {
-            <button
-              type="button"
-              class="toggle"
-              [class.on]="hasProject(p.id!)"
-              [title]="p.name"
-              (click)="toggleProject(p.id!)"
-            >
-              @if (hasProject(p.id!)) {
-                <app-icon name="check" [size]="13" [strokeWidth]="2.5" />
-              }
-              {{ p.code }}
-            </button>
-          } @empty {
-            <span class="form-note">Todavía no hay proyectos.</span>
-          }
-        </div>
-      </div>
-      <div class="flags">
-        <label class="checkbox">
-          <input type="checkbox" name="cloud" [(ngModel)]="f.cloud" />
-          En cloud (sin servidor propio)
-        </label>
-        <label class="checkbox">
-          <input type="checkbox" name="singleRepo" [(ngModel)]="f.singleRepo" />
-          Un solo proyecto (back y front juntos)
-        </label>
-      </div>
-    </section>
+    <nav class="tabs" role="tablist">
+      @for (t of tabs; track t[0]) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="tab() === t[0]"
+          [attr.aria-selected]="tab() === t[0]"
+          (click)="tab.set(t[0])"
+        >
+          {{ t[1] }}
+        </button>
+      }
+    </nav>
 
-    <!-- 2. Tecnologías -->
-    <section class="card form">
-      <h2>Tecnologías</h2>
-      @for (l of techLayers; track l.value) {
-        <div class="section-head">
-          <h3>{{ l.label }}</h3>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="addTechnology(l.value)">
-            <app-icon name="plus" [size]="14" /> Añadir
-          </button>
-        </div>
-        @for (t of f.technologies; track $index; let i = $index) {
-          @if (t.layer === l.value) {
+    @switch (tab()) {
+      @case ('identidad') {
+        <!-- 1. Identidad -->
+        <section class="card form">
+          <h2>Identidad</h2>
+          <div class="form-row">
+            <div class="field narrow">
+              <label for="ap-code">Código</label>
+              <input
+                id="ap-code"
+                class="input"
+                name="code"
+                maxlength="20"
+                required
+                autocomplete="off"
+                placeholder="PORTAL"
+                style="text-transform: uppercase"
+                [(ngModel)]="f.code"
+              />
+            </div>
+            <div class="field wide">
+              <label for="ap-name">Nombre</label>
+              <input
+                id="ap-name"
+                class="input"
+                name="name"
+                maxlength="160"
+                required
+                autocomplete="off"
+                [(ngModel)]="f.name"
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ap-desc">Descripción <span class="optional">(opcional)</span></label>
+            <textarea
+              id="ap-desc"
+              class="input"
+              name="description"
+              rows="2"
+              [(ngModel)]="f.description"
+            ></textarea>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Tipo</label>
+              <select class="input" name="kind" [(ngModel)]="f.kind">
+                @for (k of kinds; track k[0]) {
+                  <option [ngValue]="k[0]">{{ k[1] }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label>Estado</label>
+              <select class="input" name="status" [(ngModel)]="f.status">
+                @for (s of statuses; track s[0]) {
+                  <option [ngValue]="s[0]">{{ s[1] }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label>Criticidad</label>
+              <div class="segmented">
+                @for (c of criticalities; track c[0]) {
+                  <button
+                    type="button"
+                    [class.active]="f.criticality === c[0]"
+                    (click)="f.criticality = c[0]"
+                  >
+                    {{ c[1] }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="ap-area"
+                >Área de negocio / cliente <span class="optional">(opcional)</span></label
+              >
+              <input
+                id="ap-area"
+                class="input"
+                name="businessArea"
+                maxlength="160"
+                [(ngModel)]="f.businessArea"
+              />
+            </div>
+            <div class="field">
+              <label>Responsable técnico</label>
+              <select class="input" name="techOwner" [(ngModel)]="f.techOwnerId">
+                <option [ngValue]="null">—</option>
+                @for (p of people(); track p.id) {
+                  <option [ngValue]="p.id">{{ p.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label>Responsable funcional</label>
+              <select class="input" name="businessOwner" [(ngModel)]="f.businessOwnerId">
+                <option [ngValue]="null">—</option>
+                @for (p of people(); track p.id) {
+                  <option [ngValue]="p.id">{{ p.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="ap-po">Product Owner</label>
+              <select id="ap-po" class="input" name="productOwner" [(ngModel)]="f.productOwner">
+                <option value="">—</option>
+                @for (name of productOwners(); track name) {
+                  <option [value]="name">{{ name }}</option>
+                }
+              </select>
+              @if (clients() !== undefined && !clients()?.length) {
+                <span class="form-note warn"
+                  ><app-icon name="alert" [size]="13" /> No existe grupo Clientes o está vacío</span
+                >
+              }
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="ap-physical"
+                >Aplicación física <span class="optional">(opcional)</span></label
+              >
+              <input
+                id="ap-physical"
+                class="input"
+                name="physicalApp"
+                maxlength="160"
+                autocomplete="off"
+                [(ngModel)]="f.physicalApp"
+              />
+            </div>
+            <div class="field">
+              <label for="ap-business-app"
+                >Aplicación de negocio <span class="optional">(opcional)</span></label
+              >
+              <input
+                id="ap-business-app"
+                class="input"
+                name="businessApp"
+                maxlength="160"
+                autocomplete="off"
+                [(ngModel)]="f.businessApp"
+              />
+            </div>
+            <div class="field">
+              <label for="ap-business-app-name"
+                >Nombre de la aplicación de negocio <span class="optional">(opcional)</span></label
+              >
+              <input
+                id="ap-business-app-name"
+                class="input"
+                name="businessAppName"
+                maxlength="160"
+                autocomplete="off"
+                [(ngModel)]="f.businessAppName"
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label>Proyectos</label>
+            <div class="toggles">
+              @for (p of projects(); track p.id) {
+                <button
+                  type="button"
+                  class="toggle"
+                  [class.on]="hasProject(p.id!)"
+                  [title]="p.name"
+                  (click)="toggleProject(p.id!)"
+                >
+                  @if (hasProject(p.id!)) {
+                    <app-icon name="check" [size]="13" [strokeWidth]="2.5" />
+                  }
+                  {{ p.code }}
+                </button>
+              } @empty {
+                <span class="form-note">Todavía no hay proyectos.</span>
+              }
+            </div>
+          </div>
+          <div class="flags">
+            <label class="checkbox">
+              <input type="checkbox" name="cloud" [(ngModel)]="f.cloud" />
+              En cloud (sin servidor propio)
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" name="singleRepo" [(ngModel)]="f.singleRepo" />
+              Un solo proyecto (back y front juntos)
+            </label>
+          </div>
+        </section>
+      }
+      @case ('tecnologias') {
+        <!-- 2. Tecnologías -->
+        <section class="card form">
+          <h2>Tecnologías</h2>
+          @for (l of techLayers; track l.value) {
+            <div class="section-head">
+              <h3>{{ l.label }}</h3>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="addTechnology(l.value)">
+                <app-icon name="plus" [size]="14" /> Añadir
+              </button>
+            </div>
+            @for (t of f.technologies; track $index; let i = $index) {
+              @if (t.layer === l.value) {
+                <div class="list-row">
+                  <input
+                    class="input"
+                    [name]="'tech-name-' + i"
+                    maxlength="80"
+                    [placeholder]="
+                      l.value === 'BACK' ? 'Java, Spring Boot, PostgreSQL…' : 'Angular, TypeScript…'
+                    "
+                    [(ngModel)]="t.name"
+                  />
+                  <input
+                    class="input short"
+                    [name]="'tech-version-' + i"
+                    maxlength="40"
+                    placeholder="Versión"
+                    [(ngModel)]="t.version"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm btn-icon"
+                    title="Quitar"
+                    (click)="removeAt(f.technologies, i)"
+                  >
+                    <app-icon name="x" [size]="15" />
+                  </button>
+                </div>
+              }
+            }
+            @if (!hasLayer(l.value)) {
+              <p class="form-note">
+                {{
+                  l.value === 'BACK'
+                    ? 'Lenguaje, framework, BD, servidor de aplicaciones…'
+                    : 'Framework, librerías de UI…'
+                }}
+                con su versión.
+              </p>
+            }
+          }
+        </section>
+      }
+      @case ('entornos') {
+        <!-- 3. Entornos -->
+        @if (envs(); as envs) {
+          <section class="card form">
+            <div class="section-head">
+              <h2>Entornos</h2>
+              <div class="segmented">
+                @for (n of environments; track n) {
+                  <button type="button" [class.active]="env() === n" (click)="env.set(n)">
+                    {{ n }}
+                    @if (hasData(n)) {
+                      <span class="dot"></span>
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+            @let e = envs[env()];
+            @if (!hasData(env())) {
+              <div class="copy-from">
+                <span class="form-note">Sin datos en {{ env() }}.</span>
+                @for (n of environments; track n) {
+                  @if (n !== env() && hasData(n)) {
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="copyFrom(n)">
+                      <app-icon name="copy" [size]="13" /> Copiar de {{ n }}
+                    </button>
+                  }
+                }
+              </div>
+            }
+
+            <h3>URLs</h3>
+            <div class="form-row">
+              <div class="field">
+                <label>Front</label
+                ><input
+                  class="input"
+                  name="env-front"
+                  placeholder="https://…"
+                  [(ngModel)]="e.frontUrl"
+                />
+              </div>
+              <div class="field">
+                <label>API</label
+                ><input
+                  class="input"
+                  name="env-api"
+                  placeholder="https://…"
+                  [(ngModel)]="e.apiUrl"
+                />
+              </div>
+              <div class="field">
+                <label>Swagger / docs</label
+                ><input
+                  class="input"
+                  name="env-docs"
+                  placeholder="https://…"
+                  [(ngModel)]="e.docsUrl"
+                />
+              </div>
+            </div>
+
+            <h3>{{ f.cloud ? 'Cloud' : 'Servidor' }}</h3>
+            @if (!f.cloud) {
+              <div class="form-row">
+                <div class="field">
+                  <label>Host</label
+                  ><input class="input" name="env-host" maxlength="255" [(ngModel)]="e.host" />
+                </div>
+                <div class="field">
+                  <label>IP</label
+                  ><input class="input" name="env-ip" maxlength="64" [(ngModel)]="e.ip" />
+                </div>
+                <div class="field narrow">
+                  <label>Puerto</label
+                  ><input class="input" name="env-port" maxlength="20" [(ngModel)]="e.port" />
+                </div>
+              </div>
+            }
+            <div class="form-row">
+              <div class="field">
+                <label>Ruta de despliegue</label
+                ><input class="input" name="env-deploy" [(ngModel)]="e.deployPath" />
+              </div>
+              <div class="field">
+                <label>Logs</label
+                ><input
+                  class="input"
+                  name="env-logs"
+                  placeholder="https://… (Kibana)"
+                  [(ngModel)]="e.logsPath"
+                />
+              </div>
+            </div>
+
+            <h3>Base de datos</h3>
+            <div class="form-row">
+              <div class="field">
+                <label>Motor</label
+                ><input
+                  class="input"
+                  name="env-dbengine"
+                  maxlength="60"
+                  placeholder="PostgreSQL 16, Oracle 19c…"
+                  [(ngModel)]="e.dbEngine"
+                />
+              </div>
+              <div class="field">
+                <label>Servidor</label
+                ><input class="input" name="env-dbhost" maxlength="255" [(ngModel)]="e.dbHost" />
+              </div>
+              <div class="field">
+                <label>BD</label
+                ><input class="input" name="env-dbname" maxlength="120" [(ngModel)]="e.dbName" />
+              </div>
+              <div class="field">
+                <label>Esquema</label
+                ><input
+                  class="input"
+                  name="env-dbschema"
+                  maxlength="120"
+                  [(ngModel)]="e.dbSchema"
+                />
+              </div>
+            </div>
+
+            <h3>Despliegue</h3>
+            <div class="form-row">
+              <div class="field">
+                <label>Versión desplegada</label
+                ><input class="input" name="env-version" maxlength="60" [(ngModel)]="e.version" />
+              </div>
+              <div class="field">
+                <label>Último despliegue</label
+                ><input
+                  class="input"
+                  type="date"
+                  name="env-lastdeploy"
+                  [ngModel]="e.lastDeploy ?? ''"
+                  (ngModelChange)="e.lastDeploy = $event || null"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label>Notas de {{ env() }} <span class="optional">(opcional)</span></label>
+              <textarea
+                class="input notes"
+                name="env-notes"
+                rows="5"
+                placeholder="Markdown: particularidades de este entorno…"
+                [(ngModel)]="e.notes"
+              ></textarea>
+            </div>
+          </section>
+        }
+      }
+      @case ('links') {
+        <!-- 4. CI/CD y Calidad -->
+        <section class="card form">
+          <h2>CI/CD y Calidad</h2>
+          @if (!f.singleRepo) {
+            <h3>Back</h3>
+          }
+          <div class="form-row">
+            <div class="field wide">
+              <label>Repositorio</label
+              ><input
+                class="input"
+                name="repo"
+                placeholder="https://github.com/…"
+                [(ngModel)]="f.repoUrl"
+              />
+            </div>
+            <div class="field">
+              <label>Rama principal</label
+              ><input
+                class="input"
+                name="branch"
+                maxlength="120"
+                placeholder="main"
+                [(ngModel)]="f.mainBranch"
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label>Sonar</label
+            ><input
+              class="input"
+              name="pipeline"
+              placeholder="https://sonarcloud.io/project/overview?id=…"
+              [(ngModel)]="f.pipelineUrl"
+            />
+          </div>
+          @if (!f.singleRepo) {
+            <h3>Front</h3>
+            <div class="form-row">
+              <div class="field wide">
+                <label>Repositorio</label
+                ><input
+                  class="input"
+                  name="front-repo"
+                  placeholder="https://github.com/…"
+                  [(ngModel)]="f.frontRepoUrl"
+                />
+              </div>
+              <div class="field">
+                <label>Rama principal</label
+                ><input
+                  class="input"
+                  name="front-branch"
+                  maxlength="120"
+                  placeholder="main"
+                  [(ngModel)]="f.frontMainBranch"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label>Sonar</label
+              ><input
+                class="input"
+                name="front-pipeline"
+                placeholder="https://sonarcloud.io/project/overview?id=…"
+                [(ngModel)]="f.frontPipelineUrl"
+              />
+            </div>
+          }
+        </section>
+
+        <!-- 5. Enlaces -->
+        <section class="card form">
+          <div class="section-head">
+            <h2>Enlaces</h2>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="addLink()">
+              <app-icon name="plus" [size]="14" /> Añadir
+            </button>
+          </div>
+          @for (l of f.links; track $index; let i = $index) {
             <div class="list-row">
               <input
-                class="input"
-                [name]="'tech-name-' + i"
-                maxlength="80"
-                [placeholder]="
-                  l.value === 'BACK' ? 'Java, Spring Boot, PostgreSQL…' : 'Angular, TypeScript…'
-                "
-                [(ngModel)]="t.name"
+                class="input short"
+                [name]="'link-label-' + i"
+                maxlength="120"
+                placeholder="Jira, Sonar, Grafana…"
+                [(ngModel)]="l.label"
               />
               <input
-                class="input short"
-                [name]="'tech-version-' + i"
-                maxlength="40"
-                placeholder="Versión"
-                [(ngModel)]="t.version"
+                class="input"
+                [name]="'link-url-' + i"
+                placeholder="https://…"
+                [(ngModel)]="l.url"
               />
               <button
                 type="button"
                 class="btn btn-ghost btn-sm btn-icon"
                 title="Quitar"
-                (click)="removeAt(f.technologies, i)"
+                (click)="removeAt(f.links, i)"
               >
                 <app-icon name="x" [size]="15" />
               </button>
             </div>
+          } @empty {
+            <p class="form-note">Jira, Confluence, Sonar, Grafana, Kibana…</p>
           }
-        }
-        @if (!hasLayer(l.value)) {
-          <p class="form-note">
-            {{
-              l.value === 'BACK'
-                ? 'Lenguaje, framework, BD, servidor de aplicaciones…'
-                : 'Framework, librerías de UI…'
-            }}
-            con su versión.
-          </p>
-        }
-      }
-    </section>
+        </section>
 
-    <!-- 3. Entornos -->
-    @if (envs(); as envs) {
-      <section class="card form">
-        <div class="section-head">
-          <h2>Entornos</h2>
-          <div class="segmented">
-            @for (n of environments; track n) {
-              <button type="button" [class.active]="env() === n" (click)="env.set(n)">
-                {{ n }}
-                @if (hasData(n)) {
-                  <span class="dot"></span>
+        <!-- 6. Integraciones -->
+        <section class="card form">
+          <div class="section-head">
+            <h2>Integraciones</h2>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="!targets().length"
+              (click)="addIntegration()"
+            >
+              <app-icon name="plus" [size]="14" /> Añadir
+            </button>
+          </div>
+          @for (g of f.outgoing; track $index; let i = $index) {
+            <div class="list-row">
+              <span class="arrow">Llama a</span>
+              <select class="input" [name]="'int-target-' + i" [(ngModel)]="g.otherId">
+                @for (t of targets(); track t.id) {
+                  <option [ngValue]="t.id">{{ t.code }} · {{ t.name }}</option>
                 }
+              </select>
+              <select class="input short" [name]="'int-kind-' + i" [(ngModel)]="g.kind">
+                @for (k of integrationKinds; track k[0]) {
+                  <option [ngValue]="k[0]">{{ k[1] }}</option>
+                }
+              </select>
+              <input
+                class="input"
+                [name]="'int-desc-' + i"
+                placeholder="Para qué (opcional)"
+                [(ngModel)]="g.description"
+              />
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-icon"
+                title="Quitar"
+                (click)="removeAt(f.outgoing, i)"
+              >
+                <app-icon name="x" [size]="15" />
               </button>
-            }
-          </div>
-        </div>
-        @let e = envs[env()];
-        @if (!hasData(env())) {
-          <div class="copy-from">
-            <span class="form-note">Sin datos en {{ env() }}.</span>
-            @for (n of environments; track n) {
-              @if (n !== env() && hasData(n)) {
-                <button type="button" class="btn btn-ghost btn-sm" (click)="copyFrom(n)">
-                  <app-icon name="copy" [size]="13" /> Copiar de {{ n }}
-                </button>
-              }
-            }
-          </div>
-        }
-
-        <h3>URLs</h3>
-        <div class="form-row">
-          <div class="field">
-            <label>Front</label
-            ><input
-              class="input"
-              name="env-front"
-              placeholder="https://…"
-              [(ngModel)]="e.frontUrl"
-            />
-          </div>
-          <div class="field">
-            <label>API</label
-            ><input class="input" name="env-api" placeholder="https://…" [(ngModel)]="e.apiUrl" />
-          </div>
-          <div class="field">
-            <label>Swagger / docs</label
-            ><input class="input" name="env-docs" placeholder="https://…" [(ngModel)]="e.docsUrl" />
-          </div>
-        </div>
-
-        <h3>{{ f.cloud ? 'Cloud' : 'Servidor' }}</h3>
-        @if (!f.cloud) {
-          <div class="form-row">
-            <div class="field">
-              <label>Host</label
-              ><input class="input" name="env-host" maxlength="255" [(ngModel)]="e.host" />
             </div>
-            <div class="field">
-              <label>IP</label
-              ><input class="input" name="env-ip" maxlength="64" [(ngModel)]="e.ip" />
-            </div>
-            <div class="field narrow">
-              <label>Puerto</label
-              ><input class="input" name="env-port" maxlength="20" [(ngModel)]="e.port" />
-            </div>
-          </div>
-        }
-        <div class="form-row">
-          <div class="field">
-            <label>Ruta de despliegue</label
-            ><input class="input" name="env-deploy" [(ngModel)]="e.deployPath" />
-          </div>
-          <div class="field">
-            <label>Logs</label
-            ><input
-              class="input"
-              name="env-logs"
-              placeholder="https://… (Kibana)"
-              [(ngModel)]="e.logsPath"
-            />
-          </div>
-        </div>
-
-        <h3>Base de datos</h3>
-        <div class="form-row">
-          <div class="field">
-            <label>Motor</label
-            ><input
-              class="input"
-              name="env-dbengine"
-              maxlength="60"
-              placeholder="PostgreSQL 16, Oracle 19c…"
-              [(ngModel)]="e.dbEngine"
-            />
-          </div>
-          <div class="field">
-            <label>Servidor</label
-            ><input class="input" name="env-dbhost" maxlength="255" [(ngModel)]="e.dbHost" />
-          </div>
-          <div class="field">
-            <label>BD</label
-            ><input class="input" name="env-dbname" maxlength="120" [(ngModel)]="e.dbName" />
-          </div>
-          <div class="field">
-            <label>Esquema</label
-            ><input class="input" name="env-dbschema" maxlength="120" [(ngModel)]="e.dbSchema" />
-          </div>
-        </div>
-
-        <h3>Despliegue</h3>
-        <div class="form-row">
-          <div class="field">
-            <label>Versión desplegada</label
-            ><input class="input" name="env-version" maxlength="60" [(ngModel)]="e.version" />
-          </div>
-          <div class="field">
-            <label>Último despliegue</label
-            ><input
-              class="input"
-              type="date"
-              name="env-lastdeploy"
-              [ngModel]="e.lastDeploy ?? ''"
-              (ngModelChange)="e.lastDeploy = $event || null"
-            />
-          </div>
-        </div>
-        <div class="field">
-          <label>Notas de {{ env() }} <span class="optional">(opcional)</span></label>
+          } @empty {
+            <p class="form-note">
+              {{
+                targets().length
+                  ? 'Las aplicaciones a las que llama esta. Las que la llaman a ella salen solas en su ficha.'
+                  : 'Cuando haya más aplicaciones podrás apuntar con cuáles habla.'
+              }}
+            </p>
+          }
+        </section>
+      }
+      @case ('notas') {
+        <!-- 5. Notas y accesos -->
+        <section class="card form">
+          <h2>Notas</h2>
           <textarea
             class="input notes"
-            name="env-notes"
-            rows="5"
-            placeholder="Markdown: particularidades de este entorno…"
-            [(ngModel)]="e.notes"
+            name="notes"
+            rows="10"
+            placeholder="Markdown: runbook, cómo desplegar, problemas conocidos…"
+            [(ngModel)]="f.notes"
           ></textarea>
-        </div>
-      </section>
-    }
+        </section>
 
-    <!-- 4. CI/CD y Calidad -->
-    <section class="card form">
-      <h2>CI/CD y Calidad</h2>
-      @if (!f.singleRepo) {
-        <h3>Back</h3>
-      }
-      <div class="form-row">
-        <div class="field wide">
-          <label>Repositorio</label
-          ><input
-            class="input"
-            name="repo"
-            placeholder="https://github.com/…"
-            [(ngModel)]="f.repoUrl"
-          />
-        </div>
-        <div class="field">
-          <label>Rama principal</label
-          ><input
-            class="input"
-            name="branch"
-            maxlength="120"
-            placeholder="main"
-            [(ngModel)]="f.mainBranch"
-          />
-        </div>
-      </div>
-      <div class="field">
-        <label>Sonar</label
-        ><input
-          class="input"
-          name="pipeline"
-          placeholder="https://sonarcloud.io/project/overview?id=…"
-          [(ngModel)]="f.pipelineUrl"
-        />
-      </div>
-      @if (!f.singleRepo) {
-        <h3>Front</h3>
-        <div class="form-row">
-          <div class="field wide">
-            <label>Repositorio</label
-            ><input
-              class="input"
-              name="front-repo"
-              placeholder="https://github.com/…"
-              [(ngModel)]="f.frontRepoUrl"
-            />
-          </div>
+        <section class="card form">
+          <h2>Accesos</h2>
           <div class="field">
-            <label>Rama principal</label
-            ><input
+            <label for="ap-cred">Dónde están las credenciales</label>
+            <input
+              id="ap-cred"
               class="input"
-              name="front-branch"
-              maxlength="120"
-              placeholder="main"
-              [(ngModel)]="f.frontMainBranch"
+              name="credentials"
+              placeholder="KeePass del equipo › Aplicaciones › Portal"
+              [(ngModel)]="f.credentialsLocation"
             />
           </div>
-        </div>
-        <div class="field">
-          <label>Sonar</label
-          ><input
-            class="input"
-            name="front-pipeline"
-            placeholder="https://sonarcloud.io/project/overview?id=…"
-            [(ngModel)]="f.frontPipelineUrl"
-          />
-        </div>
+          <p class="form-note">
+            <app-icon name="lock" [size]="13" /> Nunca contraseñas: viajan con los backups y al
+            exportar el espacio.
+          </p>
+        </section>
       }
-    </section>
-
-    <!-- 5. Enlaces -->
-    <section class="card form">
-      <div class="section-head">
-        <h2>Enlaces</h2>
-        <button type="button" class="btn btn-ghost btn-sm" (click)="addLink()">
-          <app-icon name="plus" [size]="14" /> Añadir
-        </button>
-      </div>
-      @for (l of f.links; track $index; let i = $index) {
-        <div class="list-row">
-          <input
-            class="input short"
-            [name]="'link-label-' + i"
-            maxlength="120"
-            placeholder="Jira, Sonar, Grafana…"
-            [(ngModel)]="l.label"
-          />
-          <input
-            class="input"
-            [name]="'link-url-' + i"
-            placeholder="https://…"
-            [(ngModel)]="l.url"
-          />
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm btn-icon"
-            title="Quitar"
-            (click)="removeAt(f.links, i)"
-          >
-            <app-icon name="x" [size]="15" />
-          </button>
-        </div>
-      } @empty {
-        <p class="form-note">Jira, Confluence, Sonar, Grafana, Kibana…</p>
-      }
-    </section>
-
-    <!-- 6. Integraciones -->
-    <section class="card form">
-      <div class="section-head">
-        <h2>Integraciones</h2>
-        <button
-          type="button"
-          class="btn btn-ghost btn-sm"
-          [disabled]="!targets().length"
-          (click)="addIntegration()"
-        >
-          <app-icon name="plus" [size]="14" /> Añadir
-        </button>
-      </div>
-      @for (g of f.outgoing; track $index; let i = $index) {
-        <div class="list-row">
-          <span class="arrow">Llama a</span>
-          <select class="input" [name]="'int-target-' + i" [(ngModel)]="g.otherId">
-            @for (t of targets(); track t.id) {
-              <option [ngValue]="t.id">{{ t.code }} · {{ t.name }}</option>
-            }
-          </select>
-          <select class="input short" [name]="'int-kind-' + i" [(ngModel)]="g.kind">
-            @for (k of integrationKinds; track k[0]) {
-              <option [ngValue]="k[0]">{{ k[1] }}</option>
-            }
-          </select>
-          <input
-            class="input"
-            [name]="'int-desc-' + i"
-            placeholder="Para qué (opcional)"
-            [(ngModel)]="g.description"
-          />
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm btn-icon"
-            title="Quitar"
-            (click)="removeAt(f.outgoing, i)"
-          >
-            <app-icon name="x" [size]="15" />
-          </button>
-        </div>
-      } @empty {
-        <p class="form-note">
-          {{
-            targets().length
-              ? 'Las aplicaciones a las que llama esta. Las que la llaman a ella salen solas en su ficha.'
-              : 'Cuando haya más aplicaciones podrás apuntar con cuáles habla.'
-          }}
-        </p>
-      }
-    </section>
-
-    <!-- 7. Accesos y notas -->
-    <section class="card form">
-      <h2>Accesos</h2>
-      <div class="field">
-        <label for="ap-cred">Dónde están las credenciales</label>
-        <input
-          id="ap-cred"
-          class="input"
-          name="credentials"
-          placeholder="KeePass del equipo › Aplicaciones › Portal"
-          [(ngModel)]="f.credentialsLocation"
-        />
-      </div>
-      <p class="form-note">
-        <app-icon name="lock" [size]="13" /> Nunca contraseñas: viajan con los backups y al exportar
-        el espacio.
-      </p>
-    </section>
-
-    <section class="card form">
-      <h2>Notas</h2>
-      <textarea
-        class="input notes"
-        name="notes"
-        rows="10"
-        placeholder="Markdown: runbook, cómo desplegar, problemas conocidos…"
-        [(ngModel)]="f.notes"
-      ></textarea>
-    </section>
+    }
 
     <div class="bottom-actions">
       <a class="btn btn-ghost" [routerLink]="cancelLink()">Cancelar</a>

@@ -18,4 +18,7 @@ public class Technology {
 
     @Size(max = 40, message = "La versión no puede pasar de 40 caracteres.")
     private String version;
+
+    /** Back o front; si no llega, back */
+    private TechLayer layer;
 }

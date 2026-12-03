@@ -9,6 +9,7 @@ import dev.deskout.atlas.work.applications.model.AppLink;
 import dev.deskout.atlas.work.applications.model.Application;
 import dev.deskout.atlas.work.applications.model.Environment;
 import dev.deskout.atlas.work.applications.model.Integration;
+import dev.deskout.atlas.work.applications.model.TechLayer;
 import dev.deskout.atlas.work.applications.model.Technology;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -120,6 +121,9 @@ public class ApplicationsService {
         for (Technology t : orEmpty(a.getTechnologies())) {
             t.setName(t.getName().trim());
             t.setVersion(clean(t.getVersion()));
+            if (t.getLayer() == null) {
+                t.setLayer(TechLayer.BACK);
+            }
             techs.add(t);
         }
         a.setTechnologies(techs);

@@ -104,18 +104,24 @@
 
     <!-- 2. Tecnologías -->
     <section class="card form">
-      <div class="section-head">
-        <h2>Tecnologías</h2>
-        <button type="button" class="btn btn-ghost btn-sm" (click)="addTechnology()"><app-icon name="plus" [size]="14" /> Añadir</button>
-      </div>
-      @for (t of f.technologies; track $index; let i = $index) {
-        <div class="list-row">
-          <input class="input" [name]="'tech-name-' + i" maxlength="80" placeholder="Java, Angular, PostgreSQL…" [(ngModel)]="t.name" />
-          <input class="input short" [name]="'tech-version-' + i" maxlength="40" placeholder="Versión" [(ngModel)]="t.version" />
-          <button type="button" class="btn btn-ghost btn-sm btn-icon" title="Quitar" (click)="removeAt(f.technologies, i)"><app-icon name="x" [size]="15" /></button>
+      <h2>Tecnologías</h2>
+      @for (l of techLayers; track l.value) {
+        <div class="section-head">
+          <h3>{{ l.label }}</h3>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="addTechnology(l.value)"><app-icon name="plus" [size]="14" /> Añadir</button>
         </div>
-      } @empty {
-        <p class="form-note">Lenguajes, frameworks, BD, servidores de aplicaciones… con su versión.</p>
+        @for (t of f.technologies; track $index; let i = $index) {
+          @if (t.layer === l.value) {
+            <div class="list-row">
+              <input class="input" [name]="'tech-name-' + i" maxlength="80" [placeholder]="l.value === 'BACK' ? 'Java, Spring Boot, PostgreSQL…' : 'Angular, TypeScript…'" [(ngModel)]="t.name" />
+              <input class="input short" [name]="'tech-version-' + i" maxlength="40" placeholder="Versión" [(ngModel)]="t.version" />
+              <button type="button" class="btn btn-ghost btn-sm btn-icon" title="Quitar" (click)="removeAt(f.technologies, i)"><app-icon name="x" [size]="15" /></button>
+            </div>
+          }
+        }
+        @if (!hasLayer(l.value)) {
+          <p class="form-note">{{ l.value === 'BACK' ? 'Lenguaje, framework, BD, servidor de aplicaciones…' : 'Framework, librerías de UI…' }} con su versión.</p>
+        }
       }
     </section>
 

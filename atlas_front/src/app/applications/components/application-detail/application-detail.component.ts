@@ -20,6 +20,8 @@ import {
   EnvName,
   INTEGRATION_LABELS,
   KIND_LABELS,
+  TECH_LAYERS,
+  TechLayer,
   isUrl,
   techLabel,
 } from '../../model/application';
@@ -51,8 +53,13 @@ export class ApplicationDetailComponent {
   criticalityLabels = CRITICALITY_LABELS;
   integrationLabels = INTEGRATION_LABELS;
   techLabel = techLabel;
+  techLayers = TECH_LAYERS;
   isUrl = isUrl;
   noLinks = () => null;
+
+  hasLayer(a: Application, layer: TechLayer): boolean {
+    return a.technologies.some((t) => t.layer === layer);
+  }
 
   appProjects = computed(() => {
     const ids = this.app()?.projectIds ?? [];

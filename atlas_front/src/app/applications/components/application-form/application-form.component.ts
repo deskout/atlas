@@ -21,6 +21,8 @@ import {
   INTEGRATION_LABELS,
   IntegrationKind,
   KIND_LABELS,
+  TECH_LAYERS,
+  TechLayer,
   emptyApplication,
   emptyEnvironment,
 } from '../../model/application';
@@ -54,6 +56,7 @@ export class ApplicationFormComponent implements OnInit {
   criticalities = Object.entries(CRITICALITY_LABELS) as [Criticality, string][];
   integrationKinds = Object.entries(INTEGRATION_LABELS) as [IntegrationKind, string][];
   environments = ENVIRONMENTS;
+  techLayers = TECH_LAYERS;
 
   /** Aplicaciones con las que se puede integrar: todas menos ella misma */
   targets = computed(() => this.others().filter((a) => a.id !== this.id));
@@ -123,8 +126,12 @@ export class ApplicationFormComponent implements OnInit {
 
   // ----- Listas -----
 
-  addTechnology(): void {
-    this.form()!.technologies.push({ name: '', version: '' });
+  hasLayer(layer: TechLayer): boolean {
+    return this.form()!.technologies.some((t) => t.layer === layer);
+  }
+
+  addTechnology(layer: TechLayer): void {
+    this.form()!.technologies.push({ name: '', version: '', layer });
   }
 
   addLink(): void {

@@ -276,3 +276,7 @@ dd:hover .copy,
 .access {
   white-space: pre-line;
 }
+
+.techs .none {
+  margin: 0;
+}

@@ -4,10 +4,18 @@ export type Criticality = 'HIGH' | 'MEDIUM' | 'LOW';
 export type EnvName = 'DEV' | 'INT' | 'PRE' | 'PRO';
 export type IntegrationKind = 'REST' | 'SOAP' | 'QUEUE' | 'DATABASE' | 'FILE' | 'OTHER';
 
+export type TechLayer = 'BACK' | 'FRONT';
+
 export interface Technology {
   name: string;
   version: string;
+  layer: TechLayer;
 }
+
+export const TECH_LAYERS: { value: TechLayer; label: string }[] = [
+  { value: 'BACK', label: 'Back' },
+  { value: 'FRONT', label: 'Front' },
+];
 
 export interface AppLink {
   label: string;

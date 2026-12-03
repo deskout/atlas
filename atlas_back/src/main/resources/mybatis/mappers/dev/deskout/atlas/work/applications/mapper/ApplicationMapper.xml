@@ -59,9 +59,9 @@
     </select>
 
     <select id="findTechnologies" resultType="dev.deskout.atlas.work.applications.model.Technology">
-        SELECT name, version FROM work.application_technologies
+        SELECT name, version, layer FROM work.application_technologies
         WHERE application_id = #{id}
-        ORDER BY position, technology_id
+        ORDER BY CASE layer WHEN 'BACK' THEN 0 ELSE 1 END, position, technology_id
     </select>
 
     <select id="findEnvironments" resultType="dev.deskout.atlas.work.applications.model.AppEnvironment">
@@ -162,8 +162,8 @@
     </insert>
 
     <insert id="insertTechnologies">
-        INSERT INTO work.application_technologies (application_id, name, version, position) VALUES
-        <foreach collection="items" item="t" index="i" separator=",">(#{id}, #{t.name}, #{t.version}, #{i})</foreach>
+        INSERT INTO work.application_technologies (application_id, name, version, layer, position) VALUES
+        <foreach collection="items" item="t" index="i" separator=",">(#{id}, #{t.name}, #{t.version}, #{t.layer}, #{i})</foreach>
     </insert>
 
     <insert id="insertEnvironments">

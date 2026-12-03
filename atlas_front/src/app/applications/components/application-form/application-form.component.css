@@ -172,3 +172,7 @@
     flex: 1 1 140px;
   }
 }
+
+.section-head h3 {
+  margin: 0;
+}

@@ -143,11 +143,19 @@
       <section class="card">
         <h2><app-icon name="wrench" [size]="16" /> Tecnologías</h2>
         @if (a.technologies.length) {
-          <div class="techs">
-            @for (t of a.technologies; track $index) {
-              <span class="chip">{{ techLabel(t) }}</span>
-            }
-          </div>
+          @for (l of techLayers; track l.value) {
+            <h3>{{ l.label }}</h3>
+            <div class="techs">
+              @for (t of a.technologies; track $index) {
+                @if (t.layer === l.value) {
+                  <span class="chip">{{ techLabel(t) }}</span>
+                }
+              }
+              @if (!hasLayer(a, l.value)) {
+                <span class="none">—</span>
+              }
+            </div>
+          }
         } @else {
           <p class="none">Sin tecnologías.</p>
         }

@@ -20,7 +20,7 @@
 
     <sql id="selectApplication">
         SELECT a.application_id, a.code, a.name, a.description, a.kind, a.status, a.criticality,
-               a.business_area, a.physical_app, a.front_physical_app, a.business_app, a.business_app_name, a.product_owner, a.tech_owner_id, a.business_owner_id, a.cloud, a.single_repo, a.repo_url,
+               a.business_area, a.physical_app, a.front_physical_app, a.physical_app_name, a.front_physical_app_name, a.business_app, a.business_app_name, a.product_owner, a.tech_owner_id, a.business_owner_id, a.cloud, a.single_repo, a.repo_url,
                a.main_branch, a.pipeline_url, a.front_repo_url, a.front_main_branch, a.front_pipeline_url,
                a.credentials_location, a.notes, a.created_at, a.updated_at,
                a.documentation &lt;&gt; '' AS has_documentation,
@@ -109,12 +109,12 @@
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="application_id">
         INSERT INTO work.applications (code, name, description, kind, status, criticality, business_area,
-                                       physical_app, front_physical_app, business_app, business_app_name, product_owner,
+                                       physical_app, front_physical_app, physical_app_name, front_physical_app_name, business_app, business_app_name, product_owner,
                                        tech_owner_id, business_owner_id, cloud, single_repo, repo_url, main_branch, pipeline_url,
                                        front_repo_url, front_main_branch, front_pipeline_url,
                                        credentials_location, notes)
         VALUES (#{code}, #{name}, #{description}, #{kind}, #{status}, #{criticality}, #{businessArea},
-                #{physicalApp}, #{frontPhysicalApp}, #{businessApp}, #{businessAppName}, #{productOwner},
+                #{physicalApp}, #{frontPhysicalApp}, #{physicalAppName}, #{frontPhysicalAppName}, #{businessApp}, #{businessAppName}, #{productOwner},
                 #{techOwnerId}, #{businessOwnerId}, #{cloud}, #{singleRepo}, #{repoUrl}, #{mainBranch}, #{pipelineUrl},
                 #{frontRepoUrl}, #{frontMainBranch}, #{frontPipelineUrl},
                 #{credentialsLocation}, #{notes})
@@ -131,6 +131,8 @@
             business_area = #{businessArea},
             physical_app = #{physicalApp},
             front_physical_app = #{frontPhysicalApp},
+            physical_app_name = #{physicalAppName},
+            front_physical_app_name = #{frontPhysicalAppName},
             business_app = #{businessApp},
             business_app_name = #{businessAppName},
             product_owner = #{productOwner},

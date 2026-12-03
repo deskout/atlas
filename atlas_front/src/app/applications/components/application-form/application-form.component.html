@@ -171,62 +171,43 @@
               }
             </div>
           </div>
-          <div class="form-row">
+          <!-- Inventario corporativo: nombre y código de la app de negocio y de la física (una por proyecto) -->
+          <div class="form-row pairs">
             <div class="field">
-              <label for="ap-physical"
-                >Aplicación física{{ f.singleRepo ? '' : ' (back)' }}
-                <span class="optional">(opcional)</span></label
-              >
-              <input
-                id="ap-physical"
-                class="input"
-                name="physicalApp"
-                maxlength="160"
-                autocomplete="off"
-                [(ngModel)]="f.physicalApp"
-              />
+              <label for="ap-business-app-name">Nombre de app de negocio <span class="optional">(opcional)</span></label>
+              <input id="ap-business-app-name" class="input" name="businessAppName" maxlength="160" autocomplete="off" [(ngModel)]="f.businessAppName" />
             </div>
-            @if (!f.singleRepo) {
+            <div class="field">
+              <label for="ap-business-app">Código de app de negocio <span class="optional">(opcional)</span></label>
+              <input id="ap-business-app" class="input" name="businessApp" maxlength="160" autocomplete="off" [(ngModel)]="f.businessApp" />
+            </div>
+            @if (f.singleRepo) {
               <div class="field">
-                <label for="ap-physical-front"
-                  >Aplicación física (front) <span class="optional">(opcional)</span></label
-                >
-                <input
-                  id="ap-physical-front"
-                  class="input"
-                  name="frontPhysicalApp"
-                  maxlength="160"
-                  autocomplete="off"
-                  [(ngModel)]="f.frontPhysicalApp"
-                />
+                <label for="ap-physical-name">Nombre de app física <span class="optional">(opcional)</span></label>
+                <input id="ap-physical-name" class="input" name="physicalAppName" maxlength="160" autocomplete="off" [(ngModel)]="f.physicalAppName" />
+              </div>
+              <div class="field">
+                <label for="ap-physical">Código de app física <span class="optional">(opcional)</span></label>
+                <input id="ap-physical" class="input" name="physicalApp" maxlength="160" autocomplete="off" [(ngModel)]="f.physicalApp" />
+              </div>
+            } @else {
+              <div class="field">
+                <label for="ap-physical-name">Nombre de app física (back) <span class="optional">(opcional)</span></label>
+                <input id="ap-physical-name" class="input" name="physicalAppName" maxlength="160" autocomplete="off" [(ngModel)]="f.physicalAppName" />
+              </div>
+              <div class="field">
+                <label for="ap-physical">Código de app física (back) <span class="optional">(opcional)</span></label>
+                <input id="ap-physical" class="input" name="physicalApp" maxlength="160" autocomplete="off" [(ngModel)]="f.physicalApp" />
+              </div>
+              <div class="field">
+                <label for="ap-physical-front-name">Nombre de app física (front) <span class="optional">(opcional)</span></label>
+                <input id="ap-physical-front-name" class="input" name="frontPhysicalAppName" maxlength="160" autocomplete="off" [(ngModel)]="f.frontPhysicalAppName" />
+              </div>
+              <div class="field">
+                <label for="ap-physical-front">Código de app física (front) <span class="optional">(opcional)</span></label>
+                <input id="ap-physical-front" class="input" name="frontPhysicalApp" maxlength="160" autocomplete="off" [(ngModel)]="f.frontPhysicalApp" />
               </div>
             }
-            <div class="field">
-              <label for="ap-business-app"
-                >Aplicación de negocio <span class="optional">(opcional)</span></label
-              >
-              <input
-                id="ap-business-app"
-                class="input"
-                name="businessApp"
-                maxlength="160"
-                autocomplete="off"
-                [(ngModel)]="f.businessApp"
-              />
-            </div>
-            <div class="field">
-              <label for="ap-business-app-name"
-                >Nombre de la aplicación de negocio <span class="optional">(opcional)</span></label
-              >
-              <input
-                id="ap-business-app-name"
-                class="input"
-                name="businessAppName"
-                maxlength="160"
-                autocomplete="off"
-                [(ngModel)]="f.businessAppName"
-              />
-            </div>
           </div>
           <div class="row-last">
             <div class="field">

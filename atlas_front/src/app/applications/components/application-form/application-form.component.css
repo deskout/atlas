@@ -265,3 +265,8 @@
   gap: 5px;
   color: var(--color-warning);
 }
+
+/* Inventario corporativo: nombre y código, de dos en dos */
+.form-row.pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

@@ -116,6 +116,7 @@ public class ApplicationsService {
         a.setDescription(clean(a.getDescription()));
         a.setBusinessArea(clean(a.getBusinessArea()));
         a.setPhysicalApp(clean(a.getPhysicalApp()));
+        a.setPhysicalAppName(clean(a.getPhysicalAppName()));
         a.setBusinessApp(clean(a.getBusinessApp()));
         a.setBusinessAppName(clean(a.getBusinessAppName()));
         a.setProductOwner(clean(a.getProductOwner()));
@@ -124,6 +125,7 @@ public class ApplicationsService {
         a.setPipelineUrl(clean(a.getPipelineUrl()));
         // Con un solo proyecto no hay front aparte
         a.setFrontPhysicalApp(a.isSingleRepo() ? "" : clean(a.getFrontPhysicalApp()));
+        a.setFrontPhysicalAppName(a.isSingleRepo() ? "" : clean(a.getFrontPhysicalAppName()));
         a.setFrontRepoUrl(a.isSingleRepo() ? "" : clean(a.getFrontRepoUrl()));
         a.setFrontMainBranch(a.isSingleRepo() ? "" : clean(a.getFrontMainBranch()));
         a.setFrontPipelineUrl(a.isSingleRepo() ? "" : clean(a.getFrontPipelineUrl()));

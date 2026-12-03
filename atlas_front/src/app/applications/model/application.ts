@@ -59,10 +59,13 @@ export interface Application {
   status: ApplicationStatus;
   criticality: Criticality;
   businessArea: string;
-  /** Con back y front separados, la del back */
+  /** Código de la aplicación física; con back y front separados, el del back */
   physicalApp: string;
-  /** Aplicación física del front; vacía con un solo proyecto */
+  /** Nombre de la aplicación física; con back y front separados, el del back */
+  physicalAppName: string;
+  /** Código y nombre de la aplicación física del front; vacíos con un solo proyecto */
   frontPhysicalApp: string;
+  frontPhysicalAppName: string;
   businessApp: string;
   businessAppName: string;
   techOwnerId: number | null;
@@ -177,7 +180,9 @@ export function emptyApplication(): Application {
     criticality: 'MEDIUM',
     businessArea: '',
     physicalApp: '',
+    physicalAppName: '',
     frontPhysicalApp: '',
+    frontPhysicalAppName: '',
     businessApp: '',
     businessAppName: '',
     techOwnerId: null,

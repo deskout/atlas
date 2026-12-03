@@ -175,21 +175,29 @@
             <dd>{{ a.businessOwnerName || '—' }}</dd>
             <dt>Product Owner</dt>
             <dd>{{ a.productOwner || '—' }}</dd>
-            @if (a.physicalApp) {
-              <dt>Aplicación física{{ a.singleRepo ? '' : ' (back)' }}</dt>
-              <dd>{{ a.physicalApp }}</dd>
-            }
-            @if (!a.singleRepo && a.frontPhysicalApp) {
-              <dt>Aplicación física (front)</dt>
-              <dd>{{ a.frontPhysicalApp }}</dd>
+            @if (a.businessAppName) {
+              <dt>Nombre de app de negocio</dt>
+              <dd>{{ a.businessAppName }}</dd>
             }
             @if (a.businessApp) {
-              <dt>Aplicación de negocio</dt>
+              <dt>Código de app de negocio</dt>
               <dd>{{ a.businessApp }}</dd>
             }
-            @if (a.businessAppName) {
-              <dt>Nombre de la aplicación de negocio</dt>
-              <dd>{{ a.businessAppName }}</dd>
+            @if (a.physicalAppName) {
+              <dt>Nombre de app física{{ a.singleRepo ? '' : ' (back)' }}</dt>
+              <dd>{{ a.physicalAppName }}</dd>
+            }
+            @if (a.physicalApp) {
+              <dt>Código de app física{{ a.singleRepo ? '' : ' (back)' }}</dt>
+              <dd>{{ a.physicalApp }}</dd>
+            }
+            @if (!a.singleRepo && a.frontPhysicalAppName) {
+              <dt>Nombre de app física (front)</dt>
+              <dd>{{ a.frontPhysicalAppName }}</dd>
+            }
+            @if (!a.singleRepo && a.frontPhysicalApp) {
+              <dt>Código de app física (front)</dt>
+              <dd>{{ a.frontPhysicalApp }}</dd>
             }
             <dt>Proyectos</dt>
             <dd class="projects">

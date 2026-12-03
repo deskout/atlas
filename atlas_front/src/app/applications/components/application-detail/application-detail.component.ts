@@ -95,11 +95,6 @@ export class ApplicationDetailComponent {
           { label: 'Front', value: e.frontUrl },
           { label: 'API', value: e.apiUrl },
           { label: 'Swagger / docs', value: e.docsUrl },
-        ],
-      },
-      {
-        title: a.cloud ? 'Cloud' : 'Servidor',
-        rows: [
           {
             label: 'Ruta de despliegue',
             value: e.deployPath,

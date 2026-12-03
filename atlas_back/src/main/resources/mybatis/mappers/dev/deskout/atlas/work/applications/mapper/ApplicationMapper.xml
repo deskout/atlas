@@ -77,7 +77,7 @@
 
     <select id="findEnvironments" resultType="dev.deskout.atlas.work.applications.model.AppEnvironment">
         SELECT env, front_url, api_url, docs_url, host, ip, port, deploy_path, db_engine, db_host,
-               db_name, db_schema, logs_path, front_logs_path, version, last_deploy, notes
+               db_name, db_schema, logs_path, version, last_deploy, notes
         FROM work.application_environments
         WHERE application_id = #{id}
         ORDER BY CASE env WHEN 'DEV' THEN 0 WHEN 'INT' THEN 1 WHEN 'PRE' THEN 2 ELSE 3 END
@@ -181,10 +181,10 @@
     <insert id="insertEnvironments">
         INSERT INTO work.application_environments (application_id, env, front_url, api_url, docs_url, host, ip,
                                                    port, deploy_path, db_engine, db_host, db_name, db_schema,
-                                                   logs_path, front_logs_path, version, last_deploy, notes) VALUES
+                                                   logs_path, version, last_deploy, notes) VALUES
         <foreach collection="items" item="e" separator=",">
             (#{id}, #{e.env}, #{e.frontUrl}, #{e.apiUrl}, #{e.docsUrl}, #{e.host}, #{e.ip}, #{e.port},
-             #{e.deployPath}, #{e.dbEngine}, #{e.dbHost}, #{e.dbName}, #{e.dbSchema}, #{e.logsPath}, #{e.frontLogsPath},
+             #{e.deployPath}, #{e.dbEngine}, #{e.dbHost}, #{e.dbName}, #{e.dbSchema}, #{e.logsPath},
              #{e.version}, #{e.lastDeploy}, #{e.notes})
         </foreach>
     </insert>

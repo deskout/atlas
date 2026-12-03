@@ -81,9 +81,13 @@
                       <dt>{{ r.label }}</dt>
                       <dd>
                         @if (isUrl(r.value)) {
-                          <a [href]="r.value" target="_blank" rel="noopener noreferrer">{{
-                            r.value
-                          }}</a>
+                          <a
+                            [href]="r.value"
+                            [title]="r.value"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >{{ r.text ?? r.value }}</a
+                          >
                         } @else {
                           <span class="mono">{{ r.value }}</span>
                         }

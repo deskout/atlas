@@ -144,7 +144,7 @@ public class ApplicationsService {
         }
         a.setTechnologies(techs);
 
-        a.setEnvironments(normalizeEnvironments(orEmpty(a.getEnvironments()), a.isCloud(), a.isSingleRepo()));
+        a.setEnvironments(normalizeEnvironments(orEmpty(a.getEnvironments()), a.isCloud()));
 
         List<AppLink> links = new ArrayList<>();
         for (AppLink l : orEmpty(a.getLinks())) {
@@ -174,9 +174,9 @@ public class ApplicationsService {
 
     /**
      * Un registro por entorno, en orden; los que vienen vacíos no se guardan. En cloud no hay
-     * servidor (host, IP, puerto) y con un solo proyecto no hay logs del front aparte.
+     * servidor (host, IP, puerto).
      */
-    static List<AppEnvironment> normalizeEnvironments(List<AppEnvironment> envs, boolean cloud, boolean singleRepo) {
+    static List<AppEnvironment> normalizeEnvironments(List<AppEnvironment> envs, boolean cloud) {
         Set<Environment> seen = EnumSet.noneOf(Environment.class);
         List<AppEnvironment> result = new ArrayList<>();
         for (AppEnvironment e : envs) {
@@ -195,7 +195,6 @@ public class ApplicationsService {
             e.setDbName(clean(e.getDbName()));
             e.setDbSchema(clean(e.getDbSchema()));
             e.setLogsPath(clean(e.getLogsPath()));
-            e.setFrontLogsPath(singleRepo ? "" : clean(e.getFrontLogsPath()));
             e.setVersion(clean(e.getVersion()));
             e.setNotes(clean(e.getNotes()));
             if (!isEmpty(e)) {
@@ -209,7 +208,7 @@ public class ApplicationsService {
     private static boolean isEmpty(AppEnvironment e) {
         return e.getLastDeploy() == null && Stream.of(e.getFrontUrl(), e.getApiUrl(), e.getDocsUrl(), e.getHost(),
                 e.getIp(), e.getPort(), e.getDeployPath(), e.getDbEngine(), e.getDbHost(), e.getDbName(),
-                e.getDbSchema(), e.getLogsPath(), e.getFrontLogsPath(), e.getVersion(), e.getNotes()).allMatch(String::isEmpty);
+                e.getDbSchema(), e.getLogsPath(), e.getVersion(), e.getNotes()).allMatch(String::isEmpty);
     }
 
     private static String clean(String s) {

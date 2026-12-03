@@ -102,7 +102,7 @@ export class ApplicationFormComponent implements OnInit {
     this.form.set(a);
   }
 
-  /** Lo que no se ve no cuenta: en cloud no hay servidor y con un solo proyecto no hay logs del front */
+  /** Lo que no se ve no cuenta: en cloud no hay servidor */
   hasData(n: EnvName): boolean {
     const e = this.envs()?.[n];
     const hidden = this.hiddenEnvFields();
@@ -119,9 +119,6 @@ export class ApplicationFormComponent implements OnInit {
     const hidden = new Set<string>();
     if (f?.cloud) {
       ['host', 'ip', 'port'].forEach((k) => hidden.add(k));
-    }
-    if (f?.singleRepo) {
-      hidden.add('frontLogsPath');
     }
     return hidden;
   }
@@ -195,9 +192,6 @@ export class ApplicationFormComponent implements OnInit {
         const e = { ...this.envs()![n] };
         if (f.cloud) {
           e.host = e.ip = e.port = '';
-        }
-        if (f.singleRepo) {
-          e.frontLogsPath = '';
         }
         return e;
       }),

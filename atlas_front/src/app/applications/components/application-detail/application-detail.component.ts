@@ -33,6 +33,8 @@ interface EnvRow {
   value: string;
   /** Se puede copiar con un clic (servidores, rutas…) */
   copy?: boolean;
+  /** Texto del enlace en vez de la URL entera (las de Kibana son larguísimas) */
+  text?: string;
 }
 
 @Component({
@@ -106,10 +108,7 @@ export class ApplicationDetailComponent {
                 { label: 'Puerto', value: e.port, copy: true },
               ]),
           { label: 'Ruta de despliegue', value: e.deployPath, copy: true },
-          { label: a.singleRepo ? 'Logs' : 'Logs del back', value: e.logsPath, copy: true },
-          ...(a.singleRepo
-            ? []
-            : [{ label: 'Logs del front', value: e.frontLogsPath, copy: true }]),
+          { label: 'Logs', value: e.logsPath, copy: true, text: `${a.code} en Kibana` },
         ],
       },
       {

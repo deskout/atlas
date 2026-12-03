@@ -284,18 +284,14 @@
             ><input class="input" name="env-deploy" [(ngModel)]="e.deployPath" />
           </div>
           <div class="field">
-            <label>{{ f.singleRepo ? 'Logs' : 'Logs del back' }}</label><input
+            <label>Logs</label
+            ><input
               class="input"
               name="env-logs"
+              placeholder="https://… (Kibana)"
               [(ngModel)]="e.logsPath"
             />
           </div>
-          @if (!f.singleRepo) {
-            <div class="field">
-              <label>Logs del front</label
-              ><input class="input" name="env-front-logs" [(ngModel)]="e.frontLogsPath" />
-            </div>
-          }
         </div>
 
         <h3>Base de datos</h3>

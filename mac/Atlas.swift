@@ -212,7 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
     let main = NSMenu()
 
     let appMenu = NSMenu()
-    appMenu.addItem(withTitle: "Acerca de Atlas", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+    appMenu.addItem(withTitle: "Acerca de Atlas", action: #selector(showAbout), keyEquivalent: "")
     appMenu.addItem(.separator())
     appMenu.addItem(withTitle: "Ocultar Atlas", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
     let others = appMenu.addItem(withTitle: "Ocultar otros", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -264,6 +264,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
     let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
     item.submenu = menu
     main.addItem(item)
+  }
+
+  @objc private func showAbout() {
+    NSApp.orderFrontStandardAboutPanel(options: [
+      NSApplication.AboutPanelOptionKey(rawValue: "Copyright"):
+        "Hecho por Deskout. 2026.\nCopyright ©appuccino. Si lo copias, al menos invítame a un café.\nNingún abogado fue consultado durante el desarrollo de esta app.",
+    ])
   }
 
   @objc private func reload() {

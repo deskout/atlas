@@ -3,14 +3,7 @@
   [subtitle]="isTeam() ? 'Tu equipo: quién es, cómo está y en qué anda.' : group()?.common ? 'Grupo Común: lo ven todos los espacios. Solo a modo informativo.' : 'Personas fuera del equipo: solo a modo informativo.'"
   icon="users"
   color="var(--section-personas)"
->
-  <button class="btn btn-ghost btn-icon" type="button" title="Gestionar grupos" (click)="showGroups.set(true)">
-    <app-icon name="layers" [size]="16" />
-  </button>
-  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
-    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva persona
-  </button>
-</app-page-header>
+/>
 
 <div class="toolbar">
   <input class="input" type="search" placeholder="Buscar…" [ngModel]="search()" (ngModelChange)="search.set($event)" />
@@ -36,6 +29,12 @@
       </optgroup>
     }
   </select>
+  <button class="btn btn-ghost btn-icon" type="button" title="Gestionar grupos" (click)="showGroups.set(true)">
+    <app-icon name="layers" [size]="16" />
+  </button>
+  <button class="btn btn-primary" type="button" (click)="editing.set(null)">
+    <app-icon name="plus" [size]="16" [strokeWidth]="2.5" /> Nueva persona
+  </button>
 </div>
 
 <div class="table-wrap">

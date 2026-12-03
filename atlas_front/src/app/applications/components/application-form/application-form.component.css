@@ -176,3 +176,10 @@
 .section-head h3 {
   margin: 0;
 }
+
+/* Marcas generales de la ficha (cloud, un solo proyecto) */
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}

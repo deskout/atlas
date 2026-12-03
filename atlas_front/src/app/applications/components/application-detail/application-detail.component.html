@@ -21,6 +21,9 @@
       <div class="meta">
         <span class="badge {{ statusBadge[a.status] }}">{{ statusLabels[a.status] }}</span>
         <span class="badge">{{ kindLabels[a.kind] }}</span>
+        @if (a.cloud) {
+          <span class="badge info">Cloud</span>
+        }
         <span class="crit {{ a.criticality.toLowerCase() }}"
           ><app-icon name="flame" [size]="13" /> Criticidad
           {{ criticalityLabels[a.criticality].toLowerCase() }}</span

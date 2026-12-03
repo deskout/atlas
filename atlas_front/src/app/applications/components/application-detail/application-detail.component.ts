@@ -82,7 +82,8 @@ export class ApplicationDetailComponent {
   /** Datos del entorno elegido, por bloques; solo lo que tiene valor */
   envBlocks = computed(() => {
     const e = this.current();
-    if (!e) {
+    const a = this.app();
+    if (!e || !a) {
       return [];
     }
     const blocks: { title: string; rows: EnvRow[] }[] = [
@@ -95,13 +96,20 @@ export class ApplicationDetailComponent {
         ],
       },
       {
-        title: 'Servidor',
+        title: a.cloud ? 'Cloud' : 'Servidor',
         rows: [
-          { label: 'Host', value: e.host, copy: true },
-          { label: 'IP', value: e.ip, copy: true },
-          { label: 'Puerto', value: e.port, copy: true },
+          ...(a.cloud
+            ? []
+            : [
+                { label: 'Host', value: e.host, copy: true },
+                { label: 'IP', value: e.ip, copy: true },
+                { label: 'Puerto', value: e.port, copy: true },
+              ]),
           { label: 'Ruta de despliegue', value: e.deployPath, copy: true },
-          { label: 'Logs', value: e.logsPath, copy: true },
+          { label: a.singleRepo ? 'Logs' : 'Logs del back', value: e.logsPath, copy: true },
+          ...(a.singleRepo
+            ? []
+            : [{ label: 'Logs del front', value: e.frontLogsPath, copy: true }]),
         ],
       },
       {

@@ -145,6 +145,16 @@
           }
         </div>
       </div>
+      <div class="flags">
+        <label class="checkbox">
+          <input type="checkbox" name="cloud" [(ngModel)]="f.cloud" />
+          En cloud (sin servidor propio)
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" name="singleRepo" [(ngModel)]="f.singleRepo" />
+          Un solo proyecto (back y front juntos)
+        </label>
+      </div>
     </section>
 
     <!-- 2. Tecnologías -->
@@ -251,28 +261,41 @@
           </div>
         </div>
 
-        <h3>Servidor</h3>
-        <div class="form-row">
-          <div class="field">
-            <label>Host</label
-            ><input class="input" name="env-host" maxlength="255" [(ngModel)]="e.host" />
+        <h3>{{ f.cloud ? 'Cloud' : 'Servidor' }}</h3>
+        @if (!f.cloud) {
+          <div class="form-row">
+            <div class="field">
+              <label>Host</label
+              ><input class="input" name="env-host" maxlength="255" [(ngModel)]="e.host" />
+            </div>
+            <div class="field">
+              <label>IP</label
+              ><input class="input" name="env-ip" maxlength="64" [(ngModel)]="e.ip" />
+            </div>
+            <div class="field narrow">
+              <label>Puerto</label
+              ><input class="input" name="env-port" maxlength="20" [(ngModel)]="e.port" />
+            </div>
           </div>
-          <div class="field">
-            <label>IP</label><input class="input" name="env-ip" maxlength="64" [(ngModel)]="e.ip" />
-          </div>
-          <div class="field narrow">
-            <label>Puerto</label
-            ><input class="input" name="env-port" maxlength="20" [(ngModel)]="e.port" />
-          </div>
-        </div>
+        }
         <div class="form-row">
           <div class="field">
             <label>Ruta de despliegue</label
             ><input class="input" name="env-deploy" [(ngModel)]="e.deployPath" />
           </div>
           <div class="field">
-            <label>Logs</label><input class="input" name="env-logs" [(ngModel)]="e.logsPath" />
+            <label>{{ f.singleRepo ? 'Logs' : 'Logs del back' }}</label><input
+              class="input"
+              name="env-logs"
+              [(ngModel)]="e.logsPath"
+            />
           </div>
+          @if (!f.singleRepo) {
+            <div class="field">
+              <label>Logs del front</label
+              ><input class="input" name="env-front-logs" [(ngModel)]="e.frontLogsPath" />
+            </div>
+          }
         </div>
 
         <h3>Base de datos</h3>
@@ -333,13 +356,7 @@
 
     <!-- 4. CI/CD y Calidad -->
     <section class="card form">
-      <div class="section-head">
-        <h2>CI/CD y Calidad</h2>
-        <label class="checkbox">
-          <input type="checkbox" name="singleRepo" [(ngModel)]="f.singleRepo" />
-          Un solo proyecto (back y front juntos)
-        </label>
-      </div>
+      <h2>CI/CD y Calidad</h2>
       @if (!f.singleRepo) {
         <h3>Back</h3>
       }

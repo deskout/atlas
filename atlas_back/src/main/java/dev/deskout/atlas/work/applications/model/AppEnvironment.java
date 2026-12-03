@@ -39,7 +39,10 @@ public class AppEnvironment {
     @Size(max = 120, message = "El esquema no puede pasar de 120 caracteres.")
     private String dbSchema;
 
+    /** Con back y front separados, los del back */
     private String logsPath;
+    /** Solo con back y front separados */
+    private String frontLogsPath;
 
     @Size(max = 60, message = "La versión no puede pasar de 60 caracteres.")
     private String version;

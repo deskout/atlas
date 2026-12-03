@@ -102,9 +102,28 @@ export class ApplicationFormComponent implements OnInit {
     this.form.set(a);
   }
 
+  /** Lo que no se ve no cuenta: en cloud no hay servidor y con un solo proyecto no hay logs del front */
   hasData(n: EnvName): boolean {
     const e = this.envs()?.[n];
-    return !!e && Object.entries(e).some(([k, v]) => k !== 'env' && !!v && String(v).trim() !== '');
+    const hidden = this.hiddenEnvFields();
+    return (
+      !!e &&
+      Object.entries(e).some(
+        ([k, v]) => k !== 'env' && !hidden.has(k) && !!v && String(v).trim() !== '',
+      )
+    );
+  }
+
+  private hiddenEnvFields(): Set<string> {
+    const f = this.form();
+    const hidden = new Set<string>();
+    if (f?.cloud) {
+      ['host', 'ip', 'port'].forEach((k) => hidden.add(k));
+    }
+    if (f?.singleRepo) {
+      hidden.add('frontLogsPath');
+    }
+    return hidden;
   }
 
   /** Copia los datos de otro entorno al actual (para no teclearlo todo dos veces) */
@@ -172,7 +191,16 @@ export class ApplicationFormComponent implements OnInit {
       // Las filas a medias no se mandan
       technologies: f.technologies.filter((t) => t.name.trim()),
       links: f.links.filter((l) => l.label.trim() && l.url.trim()),
-      environments: ENVIRONMENTS.filter((n) => this.hasData(n)).map((n) => this.envs()![n]),
+      environments: ENVIRONMENTS.filter((n) => this.hasData(n)).map((n) => {
+        const e = { ...this.envs()![n] };
+        if (f.cloud) {
+          e.host = e.ip = e.port = '';
+        }
+        if (f.singleRepo) {
+          e.frontLogsPath = '';
+        }
+        return e;
+      }),
       incoming: undefined,
     };
     this.submitting.set(true);

@@ -37,7 +37,10 @@ export interface AppEnvironment {
   dbHost: string;
   dbName: string;
   dbSchema: string;
+  /** Con back y front separados, los del back */
   logsPath: string;
+  /** Solo con back y front separados */
+  frontLogsPath: string;
   version: string;
   /** yyyy-MM-dd */
   lastDeploy: string | null;
@@ -64,7 +67,9 @@ export interface Application {
   businessArea: string;
   techOwnerId: number | null;
   businessOwnerId: number | null;
-  /** Back y front en un mismo proyecto. Lo normal es que vayan separados */
+  /** En cloud: sin servidor propio, los entornos no llevan host, IP ni puerto */
+  cloud: boolean;
+  /** Back y front en un mismo proyecto. Lo normal es que vayan separados. Afecta a CI/CD y a los logs */
   singleRepo: boolean;
   /** Con back y front separados, repoUrl, mainBranch y pipelineUrl son los del back */
   repoUrl: string;
@@ -157,6 +162,7 @@ export function emptyEnvironment(env: EnvName): AppEnvironment {
     dbName: '',
     dbSchema: '',
     logsPath: '',
+    frontLogsPath: '',
     version: '',
     lastDeploy: null,
     notes: '',
@@ -174,6 +180,7 @@ export function emptyApplication(): Application {
     businessArea: '',
     techOwnerId: null,
     businessOwnerId: null,
+    cloud: false,
     singleRepo: false,
     repoUrl: '',
     mainBranch: '',

@@ -50,7 +50,11 @@ public class Application extends Core<Long> {
     private Long techOwnerId;
     private Long businessOwnerId;
 
-    /** Back y front en un mismo proyecto. Lo normal es que vayan separados (false) */
+    /** En cloud: sin servidor propio, los entornos no llevan host, IP ni puerto */
+    private boolean cloud;
+
+    /** Back y front en un mismo proyecto. Lo normal es que vayan separados (false).
+     * Afecta a CI/CD (repos) y a los entornos (logs). */
     private boolean singleRepo;
 
     /** Con back y front separados, repoUrl, mainBranch y pipelineUrl son los del back */

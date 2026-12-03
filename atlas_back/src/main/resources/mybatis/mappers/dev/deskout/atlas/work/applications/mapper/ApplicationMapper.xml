@@ -20,7 +20,7 @@
 
     <sql id="selectApplication">
         SELECT a.application_id, a.code, a.name, a.description, a.kind, a.status, a.criticality,
-               a.business_area, a.tech_owner_id, a.business_owner_id, a.single_repo, a.repo_url,
+               a.business_area, a.tech_owner_id, a.business_owner_id, a.cloud, a.single_repo, a.repo_url,
                a.main_branch, a.pipeline_url, a.front_repo_url, a.front_main_branch, a.front_pipeline_url,
                a.credentials_location, a.notes, a.created_at, a.updated_at,
                a.documentation &lt;&gt; '' AS has_documentation,
@@ -77,7 +77,7 @@
 
     <select id="findEnvironments" resultType="dev.deskout.atlas.work.applications.model.AppEnvironment">
         SELECT env, front_url, api_url, docs_url, host, ip, port, deploy_path, db_engine, db_host,
-               db_name, db_schema, logs_path, version, last_deploy, notes
+               db_name, db_schema, logs_path, front_logs_path, version, last_deploy, notes
         FROM work.application_environments
         WHERE application_id = #{id}
         ORDER BY CASE env WHEN 'DEV' THEN 0 WHEN 'INT' THEN 1 WHEN 'PRE' THEN 2 ELSE 3 END
@@ -109,11 +109,11 @@
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="application_id">
         INSERT INTO work.applications (code, name, description, kind, status, criticality, business_area,
-                                       tech_owner_id, business_owner_id, single_repo, repo_url, main_branch, pipeline_url,
+                                       tech_owner_id, business_owner_id, cloud, single_repo, repo_url, main_branch, pipeline_url,
                                        front_repo_url, front_main_branch, front_pipeline_url,
                                        credentials_location, notes)
         VALUES (#{code}, #{name}, #{description}, #{kind}, #{status}, #{criticality}, #{businessArea},
-                #{techOwnerId}, #{businessOwnerId}, #{singleRepo}, #{repoUrl}, #{mainBranch}, #{pipelineUrl},
+                #{techOwnerId}, #{businessOwnerId}, #{cloud}, #{singleRepo}, #{repoUrl}, #{mainBranch}, #{pipelineUrl},
                 #{frontRepoUrl}, #{frontMainBranch}, #{frontPipelineUrl},
                 #{credentialsLocation}, #{notes})
     </insert>
@@ -129,6 +129,7 @@
             business_area = #{businessArea},
             tech_owner_id = #{techOwnerId},
             business_owner_id = #{businessOwnerId},
+            cloud = #{cloud},
             single_repo = #{singleRepo},
             repo_url = #{repoUrl},
             main_branch = #{mainBranch},
@@ -180,10 +181,10 @@
     <insert id="insertEnvironments">
         INSERT INTO work.application_environments (application_id, env, front_url, api_url, docs_url, host, ip,
                                                    port, deploy_path, db_engine, db_host, db_name, db_schema,
-                                                   logs_path, version, last_deploy, notes) VALUES
+                                                   logs_path, front_logs_path, version, last_deploy, notes) VALUES
         <foreach collection="items" item="e" separator=",">
             (#{id}, #{e.env}, #{e.frontUrl}, #{e.apiUrl}, #{e.docsUrl}, #{e.host}, #{e.ip}, #{e.port},
-             #{e.deployPath}, #{e.dbEngine}, #{e.dbHost}, #{e.dbName}, #{e.dbSchema}, #{e.logsPath},
+             #{e.deployPath}, #{e.dbEngine}, #{e.dbHost}, #{e.dbName}, #{e.dbSchema}, #{e.logsPath}, #{e.frontLogsPath},
              #{e.version}, #{e.lastDeploy}, #{e.notes})
         </foreach>
     </insert>

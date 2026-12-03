@@ -854,7 +854,8 @@ select.input option {
   opacity: 1;
 }
 
-.table .copy-btn {
+.table .copy-btn,
+.field label .copy-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -874,7 +875,13 @@ select.input option {
   opacity: 0.7;
 }
 
-.table .copy-btn:hover {
+.field label .copy-btn {
+  padding: 2px;
+  opacity: 0.6;
+}
+
+.table .copy-btn:hover,
+.field label .copy-btn:hover {
   opacity: 1;
   background: rgba(255, 255, 255, 0.08);
 }

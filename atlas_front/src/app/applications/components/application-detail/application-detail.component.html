@@ -62,15 +62,39 @@
             }
             <div>
               <dt>Responsable técnico</dt>
-              <dd>{{ a.techOwnerName || '—' }}</dd>
+              <dd>
+                @if (techOwner(); as p) {
+                  <button class="person-link" type="button" title="Ver su ficha" (click)="viewing.set(p)">
+                    {{ a.techOwnerName }}
+                  </button>
+                } @else {
+                  {{ a.techOwnerName || '—' }}
+                }
+              </dd>
             </div>
             <div>
               <dt>Responsable funcional</dt>
-              <dd>{{ a.businessOwnerName || '—' }}</dd>
+              <dd>
+                @if (businessOwner(); as p) {
+                  <button class="person-link" type="button" title="Ver su ficha" (click)="viewing.set(p)">
+                    {{ a.businessOwnerName }}
+                  </button>
+                } @else {
+                  {{ a.businessOwnerName || '—' }}
+                }
+              </dd>
             </div>
             <div>
               <dt>Product Owner</dt>
-              <dd>{{ a.productOwner || '—' }}</dd>
+              <dd>
+                @if (productOwnerPerson(); as p) {
+                  <button class="person-link" type="button" title="Ver su ficha" (click)="viewing.set(p)">
+                    {{ a.productOwner }}
+                  </button>
+                } @else {
+                  {{ a.productOwner || '—' }}
+                }
+              </dd>
             </div>
           </dl>
         </section>
@@ -131,6 +155,73 @@
           } @else {
             <p class="none">Sin datos de {{ env() }}.</p>
           }
+        </section>
+
+        <!-- CI/CD y Calidad -->
+        <section class="card">
+          <h2><app-icon name="hash" [size]="16" /> CI/CD y Calidad</h2>
+          @if (a.singleRepo) {
+            <ng-container
+              *ngTemplateOutlet="
+                repo;
+                context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }
+              "
+            />
+          } @else {
+            <h3>Back</h3>
+            <ng-container
+              *ngTemplateOutlet="
+                repo;
+                context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }
+              "
+            />
+            <h3>Front</h3>
+            <ng-container
+              *ngTemplateOutlet="
+                repo;
+                context: {
+                  url: a.frontRepoUrl,
+                  branch: a.frontMainBranch,
+                  sonar: a.frontPipelineUrl,
+                }
+              "
+            />
+          }
+          <ng-template #repo let-url="url" let-branch="branch" let-sonar="sonar">
+            @if (url || branch || sonar) {
+              <dl class="summary">
+                @if (url) {
+                  <dt>Repositorio</dt>
+                  <dd>
+                    @if (isUrl(url)) {
+                      <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+                    } @else {
+                      <span class="mono">{{ url }}</span>
+                    }
+                    <button class="copy" type="button" title="Copiar" (click)="copy(url)">
+                      <app-icon name="copy" [size]="13" />
+                    </button>
+                  </dd>
+                }
+                @if (branch) {
+                  <dt>Rama principal</dt>
+                  <dd class="mono">{{ branch }}</dd>
+                }
+                @if (sonar) {
+                  <dt>Sonar</dt>
+                  <dd>
+                    @if (isUrl(sonar)) {
+                      <a [href]="sonar" target="_blank" rel="noopener noreferrer">{{ sonar }}</a>
+                    } @else {
+                      {{ sonar }}
+                    }
+                  </dd>
+                }
+              </dl>
+            } @else {
+              <p class="none">Sin datos.</p>
+            }
+          </ng-template>
         </section>
 
         <!-- Integraciones -->
@@ -253,72 +344,6 @@
         </section>
 
         <section class="card">
-          <h2><app-icon name="hash" [size]="16" /> CI/CD y Calidad</h2>
-          @if (a.singleRepo) {
-            <ng-container
-              *ngTemplateOutlet="
-                repo;
-                context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }
-              "
-            />
-          } @else {
-            <h3>Back</h3>
-            <ng-container
-              *ngTemplateOutlet="
-                repo;
-                context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }
-              "
-            />
-            <h3>Front</h3>
-            <ng-container
-              *ngTemplateOutlet="
-                repo;
-                context: {
-                  url: a.frontRepoUrl,
-                  branch: a.frontMainBranch,
-                  sonar: a.frontPipelineUrl,
-                }
-              "
-            />
-          }
-          <ng-template #repo let-url="url" let-branch="branch" let-sonar="sonar">
-            @if (url || branch || sonar) {
-              <dl class="summary">
-                @if (url) {
-                  <dt>Repositorio</dt>
-                  <dd>
-                    @if (isUrl(url)) {
-                      <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
-                    } @else {
-                      <span class="mono">{{ url }}</span>
-                    }
-                    <button class="copy" type="button" title="Copiar" (click)="copy(url)">
-                      <app-icon name="copy" [size]="13" />
-                    </button>
-                  </dd>
-                }
-                @if (branch) {
-                  <dt>Rama principal</dt>
-                  <dd class="mono">{{ branch }}</dd>
-                }
-                @if (sonar) {
-                  <dt>Sonar</dt>
-                  <dd>
-                    @if (isUrl(sonar)) {
-                      <a [href]="sonar" target="_blank" rel="noopener noreferrer">{{ sonar }}</a>
-                    } @else {
-                      {{ sonar }}
-                    }
-                  </dd>
-                }
-              </dl>
-            } @else {
-              <p class="none">Sin datos.</p>
-            }
-          </ng-template>
-        </section>
-
-        <section class="card">
           <h2><app-icon name="link" [size]="16" /> Enlaces</h2>
           @if (a.links.length) {
             <ul class="links">
@@ -345,5 +370,9 @@
         </section>
       </aside>
     </div>
+  }
+
+  @if (viewing(); as p) {
+    <app-person-form [person]="p" [groups]="groups()" [readonly]="true" (closed)="viewing.set(null)" />
   }
 }

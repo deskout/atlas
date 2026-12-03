@@ -8,6 +8,9 @@ import { ToastService } from '../../../@core/services/toast.service';
 import { fmtDate } from '../../../@core/utils/format';
 import { errorMessage } from '../../../@core/utils/http-error';
 import { MarkdownViewComponent } from '../../../brain/components/markdown-view/markdown-view.component';
+import { PersonFormComponent } from '../../../people/components/person-form/person-form.component';
+import { Person, PersonGroup } from '../../../people/model/person';
+import { PeopleService } from '../../../people/service/people.service';
 import { Project } from '../../../projects/model/project';
 import { ProjectsService } from '../../../projects/service/projects.service';
 import {
@@ -45,6 +48,7 @@ interface EnvRow {
     IconComponent,
     MarkdownViewComponent,
     ApplicationDocsComponent,
+    PersonFormComponent,
   ],
   templateUrl: './application-detail.component.html',
   styleUrl: './application-detail.component.css',
@@ -67,6 +71,25 @@ export class ApplicationDetailComponent {
   techLayers = TECH_LAYERS;
   isUrl = isUrl;
   noLinks = () => null;
+
+  /** Equipo (también inactivas) y grupo «Clientes», para abrir la ficha de los responsables */
+  people = signal<Person[]>([]);
+  clients = signal<Person[]>([]);
+  groups = signal<PersonGroup[]>([]);
+  /** Ficha de solo lectura abierta */
+  viewing = signal<Person | null>(null);
+
+  techOwner = computed(() => this.findPerson(this.people(), (p) => p.id === this.app()?.techOwnerId));
+  businessOwner = computed(() => this.findPerson(this.people(), (p) => p.id === this.app()?.businessOwnerId));
+  /** El Product Owner se guarda por nombre: se busca en Clientes */
+  productOwnerPerson = computed(() => {
+    const name = this.app()?.productOwner?.trim().toLowerCase();
+    return name ? this.findPerson(this.clients(), (p) => p.name.trim().toLowerCase() === name) : null;
+  });
+
+  private findPerson(list: Person[], match: (p: Person) => boolean): Person | null {
+    return list.find(match) ?? null;
+  }
 
   hasLayer(a: Application, layer: TechLayer): boolean {
     return a.technologies.some((t) => t.layer === layer);
@@ -134,8 +157,17 @@ export class ApplicationDetailComponent {
     private router: Router,
     private dialogs: DialogService,
     private toasts: ToastService,
+    peopleService: PeopleService,
   ) {
     this.projectsService.getAll().subscribe((p) => this.projects.set(p));
+    peopleService.getAll(true).subscribe((p) => this.people.set(p));
+    peopleService.getGroups().subscribe((groups) => {
+      this.groups.set(groups);
+      const clients = groups.find((g) => g.name.trim().toLowerCase() === 'clientes');
+      if (clients) {
+        peopleService.getAll(true, clients).subscribe((p) => this.clients.set(p));
+      }
+    });
     // Saltar de una aplicación a otra (integraciones) reutiliza el componente
     route.paramMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((params) => {
       this.load(Number(params.get('id')));

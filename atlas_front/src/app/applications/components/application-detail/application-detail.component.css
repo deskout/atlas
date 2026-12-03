@@ -336,3 +336,18 @@ dd:hover .copy,
   gap: 3px;
   min-width: 0;
 }
+
+/* Nombre de un responsable: abre su ficha de solo lectura */
+.person-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--section-aplicaciones);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.person-link:hover {
+  text-decoration: underline;
+}

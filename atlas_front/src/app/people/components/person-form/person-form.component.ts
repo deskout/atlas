@@ -1,15 +1,20 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, input, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { DialogService } from '../../../@core/services/dialog.service';
+import { ToastService } from '../../../@core/services/toast.service';
 import { errorMessage } from '../../../@core/utils/http-error';
 import { FILE_NUMBER_PATTERN, Person, PersonGroup, REGIONS, SENIORITIES, groupKey } from '../../model/person';
 import { PeopleService } from '../../service/people.service';
 
-/** Diálogo para crear o editar una persona del equipo o de un grupo informativo. */
+/**
+ * Diálogo para crear o editar una persona del equipo o de un grupo informativo.
+ * Con readonly, su ficha de solo lectura (se puede seleccionar y copiar, pero no guardar).
+ */
 @Component({
   selector: 'app-person-form',
-  imports: [FormsModule, IconComponent],
+  imports: [FormsModule, IconComponent, NgTemplateOutlet],
   templateUrl: './person-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
@@ -19,6 +24,7 @@ export class PersonFormComponent implements OnInit {
   groups = input<PersonGroup[]>([]);
   /** Clave del grupo de las personas nuevas (null = Equipo) */
   defaultGroupKey = input<string | null>(null);
+  readonly = input(false);
   saved = output<Person>();
   closed = output<void>();
 
@@ -69,7 +75,17 @@ export class PersonFormComponent implements OnInit {
   constructor(
     private peopleService: PeopleService,
     private dialogs: DialogService,
+    private toasts: ToastService,
   ) {}
+
+  async copy(value: string, label: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(value);
+      this.toasts.success(`${label} copiado.`);
+    } catch {
+      this.toasts.error('No se ha podido copiar al portapapeles.');
+    }
+  }
 
   ngOnInit(): void {
     const p = this.person();
@@ -99,7 +115,7 @@ export class PersonFormComponent implements OnInit {
   }
 
   async submit(): Promise<void> {
-    if (!this.name().trim() || this.fileNumberInvalid() || this.submitting()) {
+    if (this.readonly() || !this.name().trim() || this.fileNumberInvalid() || this.submitting()) {
       return;
     }
     const warning = this.moveWarning();

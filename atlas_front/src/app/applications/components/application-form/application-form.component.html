@@ -2,7 +2,9 @@
   <form class="page" (ngSubmit)="submit()">
     <header class="head">
       <div>
-        <a class="back" [routerLink]="cancelLink()"><app-icon name="undo" [size]="14" /> {{ id === null ? 'Aplicaciones' : f.code }}</a>
+        <a class="back" [routerLink]="cancelLink()"
+          ><app-icon name="undo" [size]="14" /> {{ id === null ? 'Aplicaciones' : f.code }}</a
+        >
         <h1>{{ id === null ? 'Nueva aplicación' : 'Editar ' + f.name }}</h1>
       </div>
       <div class="actions">
@@ -23,17 +25,40 @@
       <div class="form-row">
         <div class="field narrow">
           <label for="ap-code">Código</label>
-          <input id="ap-code" class="input" name="code" maxlength="20" required autocomplete="off"
-            placeholder="PORTAL" style="text-transform: uppercase" [(ngModel)]="f.code" />
+          <input
+            id="ap-code"
+            class="input"
+            name="code"
+            maxlength="20"
+            required
+            autocomplete="off"
+            placeholder="PORTAL"
+            style="text-transform: uppercase"
+            [(ngModel)]="f.code"
+          />
         </div>
         <div class="field wide">
           <label for="ap-name">Nombre</label>
-          <input id="ap-name" class="input" name="name" maxlength="160" required autocomplete="off" [(ngModel)]="f.name" />
+          <input
+            id="ap-name"
+            class="input"
+            name="name"
+            maxlength="160"
+            required
+            autocomplete="off"
+            [(ngModel)]="f.name"
+          />
         </div>
       </div>
       <div class="field">
         <label for="ap-desc">Descripción <span class="optional">(opcional)</span></label>
-        <textarea id="ap-desc" class="input" name="description" rows="2" [(ngModel)]="f.description"></textarea>
+        <textarea
+          id="ap-desc"
+          class="input"
+          name="description"
+          rows="2"
+          [(ngModel)]="f.description"
+        ></textarea>
       </div>
       <div class="form-row">
         <div class="field">
@@ -56,15 +81,29 @@
           <label>Criticidad</label>
           <div class="segmented">
             @for (c of criticalities; track c[0]) {
-              <button type="button" [class.active]="f.criticality === c[0]" (click)="f.criticality = c[0]">{{ c[1] }}</button>
+              <button
+                type="button"
+                [class.active]="f.criticality === c[0]"
+                (click)="f.criticality = c[0]"
+              >
+                {{ c[1] }}
+              </button>
             }
           </div>
         </div>
       </div>
       <div class="form-row">
         <div class="field">
-          <label for="ap-area">Área de negocio / cliente <span class="optional">(opcional)</span></label>
-          <input id="ap-area" class="input" name="businessArea" maxlength="160" [(ngModel)]="f.businessArea" />
+          <label for="ap-area"
+            >Área de negocio / cliente <span class="optional">(opcional)</span></label
+          >
+          <input
+            id="ap-area"
+            class="input"
+            name="businessArea"
+            maxlength="160"
+            [(ngModel)]="f.businessArea"
+          />
         </div>
         <div class="field">
           <label>Responsable técnico</label>
@@ -89,7 +128,13 @@
         <label>Proyectos</label>
         <div class="toggles">
           @for (p of projects(); track p.id) {
-            <button type="button" class="toggle" [class.on]="hasProject(p.id!)" [title]="p.name" (click)="toggleProject(p.id!)">
+            <button
+              type="button"
+              class="toggle"
+              [class.on]="hasProject(p.id!)"
+              [title]="p.name"
+              (click)="toggleProject(p.id!)"
+            >
               @if (hasProject(p.id!)) {
                 <app-icon name="check" [size]="13" [strokeWidth]="2.5" />
               }
@@ -108,19 +153,49 @@
       @for (l of techLayers; track l.value) {
         <div class="section-head">
           <h3>{{ l.label }}</h3>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="addTechnology(l.value)"><app-icon name="plus" [size]="14" /> Añadir</button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="addTechnology(l.value)">
+            <app-icon name="plus" [size]="14" /> Añadir
+          </button>
         </div>
         @for (t of f.technologies; track $index; let i = $index) {
           @if (t.layer === l.value) {
             <div class="list-row">
-              <input class="input" [name]="'tech-name-' + i" maxlength="80" [placeholder]="l.value === 'BACK' ? 'Java, Spring Boot, PostgreSQL…' : 'Angular, TypeScript…'" [(ngModel)]="t.name" />
-              <input class="input short" [name]="'tech-version-' + i" maxlength="40" placeholder="Versión" [(ngModel)]="t.version" />
-              <button type="button" class="btn btn-ghost btn-sm btn-icon" title="Quitar" (click)="removeAt(f.technologies, i)"><app-icon name="x" [size]="15" /></button>
+              <input
+                class="input"
+                [name]="'tech-name-' + i"
+                maxlength="80"
+                [placeholder]="
+                  l.value === 'BACK' ? 'Java, Spring Boot, PostgreSQL…' : 'Angular, TypeScript…'
+                "
+                [(ngModel)]="t.name"
+              />
+              <input
+                class="input short"
+                [name]="'tech-version-' + i"
+                maxlength="40"
+                placeholder="Versión"
+                [(ngModel)]="t.version"
+              />
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-icon"
+                title="Quitar"
+                (click)="removeAt(f.technologies, i)"
+              >
+                <app-icon name="x" [size]="15" />
+              </button>
             </div>
           }
         }
         @if (!hasLayer(l.value)) {
-          <p class="form-note">{{ l.value === 'BACK' ? 'Lenguaje, framework, BD, servidor de aplicaciones…' : 'Framework, librerías de UI…' }} con su versión.</p>
+          <p class="form-note">
+            {{
+              l.value === 'BACK'
+                ? 'Lenguaje, framework, BD, servidor de aplicaciones…'
+                : 'Framework, librerías de UI…'
+            }}
+            con su versión.
+          </p>
         }
       }
     </section>
@@ -147,7 +222,9 @@
             <span class="form-note">Sin datos en {{ env() }}.</span>
             @for (n of environments; track n) {
               @if (n !== env() && hasData(n)) {
-                <button type="button" class="btn btn-ghost btn-sm" (click)="copyFrom(n)"><app-icon name="copy" [size]="13" /> Copiar de {{ n }}</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="copyFrom(n)">
+                  <app-icon name="copy" [size]="13" /> Copiar de {{ n }}
+                </button>
               }
             }
           </div>
@@ -155,38 +232,101 @@
 
         <h3>URLs</h3>
         <div class="form-row">
-          <div class="field"><label>Front</label><input class="input" name="env-front" placeholder="https://…" [(ngModel)]="e.frontUrl" /></div>
-          <div class="field"><label>API</label><input class="input" name="env-api" placeholder="https://…" [(ngModel)]="e.apiUrl" /></div>
-          <div class="field"><label>Swagger / docs</label><input class="input" name="env-docs" placeholder="https://…" [(ngModel)]="e.docsUrl" /></div>
+          <div class="field">
+            <label>Front</label
+            ><input
+              class="input"
+              name="env-front"
+              placeholder="https://…"
+              [(ngModel)]="e.frontUrl"
+            />
+          </div>
+          <div class="field">
+            <label>API</label
+            ><input class="input" name="env-api" placeholder="https://…" [(ngModel)]="e.apiUrl" />
+          </div>
+          <div class="field">
+            <label>Swagger / docs</label
+            ><input class="input" name="env-docs" placeholder="https://…" [(ngModel)]="e.docsUrl" />
+          </div>
         </div>
 
         <h3>Servidor</h3>
         <div class="form-row">
-          <div class="field"><label>Host</label><input class="input" name="env-host" maxlength="255" [(ngModel)]="e.host" /></div>
-          <div class="field"><label>IP</label><input class="input" name="env-ip" maxlength="64" [(ngModel)]="e.ip" /></div>
-          <div class="field narrow"><label>Puerto</label><input class="input" name="env-port" maxlength="20" [(ngModel)]="e.port" /></div>
+          <div class="field">
+            <label>Host</label
+            ><input class="input" name="env-host" maxlength="255" [(ngModel)]="e.host" />
+          </div>
+          <div class="field">
+            <label>IP</label><input class="input" name="env-ip" maxlength="64" [(ngModel)]="e.ip" />
+          </div>
+          <div class="field narrow">
+            <label>Puerto</label
+            ><input class="input" name="env-port" maxlength="20" [(ngModel)]="e.port" />
+          </div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Ruta de despliegue</label><input class="input" name="env-deploy" [(ngModel)]="e.deployPath" /></div>
-          <div class="field"><label>Logs</label><input class="input" name="env-logs" [(ngModel)]="e.logsPath" /></div>
+          <div class="field">
+            <label>Ruta de despliegue</label
+            ><input class="input" name="env-deploy" [(ngModel)]="e.deployPath" />
+          </div>
+          <div class="field">
+            <label>Logs</label><input class="input" name="env-logs" [(ngModel)]="e.logsPath" />
+          </div>
         </div>
 
         <h3>Base de datos</h3>
         <div class="form-row">
-          <div class="field"><label>Motor</label><input class="input" name="env-dbengine" maxlength="60" placeholder="PostgreSQL 16, Oracle 19c…" [(ngModel)]="e.dbEngine" /></div>
-          <div class="field"><label>Servidor</label><input class="input" name="env-dbhost" maxlength="255" [(ngModel)]="e.dbHost" /></div>
-          <div class="field"><label>BD</label><input class="input" name="env-dbname" maxlength="120" [(ngModel)]="e.dbName" /></div>
-          <div class="field"><label>Esquema</label><input class="input" name="env-dbschema" maxlength="120" [(ngModel)]="e.dbSchema" /></div>
+          <div class="field">
+            <label>Motor</label
+            ><input
+              class="input"
+              name="env-dbengine"
+              maxlength="60"
+              placeholder="PostgreSQL 16, Oracle 19c…"
+              [(ngModel)]="e.dbEngine"
+            />
+          </div>
+          <div class="field">
+            <label>Servidor</label
+            ><input class="input" name="env-dbhost" maxlength="255" [(ngModel)]="e.dbHost" />
+          </div>
+          <div class="field">
+            <label>BD</label
+            ><input class="input" name="env-dbname" maxlength="120" [(ngModel)]="e.dbName" />
+          </div>
+          <div class="field">
+            <label>Esquema</label
+            ><input class="input" name="env-dbschema" maxlength="120" [(ngModel)]="e.dbSchema" />
+          </div>
         </div>
 
         <h3>Despliegue</h3>
         <div class="form-row">
-          <div class="field"><label>Versión desplegada</label><input class="input" name="env-version" maxlength="60" [(ngModel)]="e.version" /></div>
-          <div class="field"><label>Último despliegue</label><input class="input" type="date" name="env-lastdeploy" [ngModel]="e.lastDeploy ?? ''" (ngModelChange)="e.lastDeploy = $event || null" /></div>
+          <div class="field">
+            <label>Versión desplegada</label
+            ><input class="input" name="env-version" maxlength="60" [(ngModel)]="e.version" />
+          </div>
+          <div class="field">
+            <label>Último despliegue</label
+            ><input
+              class="input"
+              type="date"
+              name="env-lastdeploy"
+              [ngModel]="e.lastDeploy ?? ''"
+              (ngModelChange)="e.lastDeploy = $event || null"
+            />
+          </div>
         </div>
         <div class="field">
           <label>Notas de {{ env() }} <span class="optional">(opcional)</span></label>
-          <textarea class="input notes" name="env-notes" rows="5" placeholder="Markdown: particularidades de este entorno…" [(ngModel)]="e.notes"></textarea>
+          <textarea
+            class="input notes"
+            name="env-notes"
+            rows="5"
+            placeholder="Markdown: particularidades de este entorno…"
+            [(ngModel)]="e.notes"
+          ></textarea>
         </div>
       </section>
     }
@@ -204,17 +344,67 @@
         <h3>Back</h3>
       }
       <div class="form-row">
-        <div class="field wide"><label>Repositorio</label><input class="input" name="repo" placeholder="https://github.com/…" [(ngModel)]="f.repoUrl" /></div>
-        <div class="field"><label>Rama principal</label><input class="input" name="branch" maxlength="120" placeholder="main" [(ngModel)]="f.mainBranch" /></div>
+        <div class="field wide">
+          <label>Repositorio</label
+          ><input
+            class="input"
+            name="repo"
+            placeholder="https://github.com/…"
+            [(ngModel)]="f.repoUrl"
+          />
+        </div>
+        <div class="field">
+          <label>Rama principal</label
+          ><input
+            class="input"
+            name="branch"
+            maxlength="120"
+            placeholder="main"
+            [(ngModel)]="f.mainBranch"
+          />
+        </div>
       </div>
-      <div class="field"><label>Sonar</label><input class="input" name="pipeline" placeholder="https://sonarcloud.io/project/overview?id=…" [(ngModel)]="f.pipelineUrl" /></div>
+      <div class="field">
+        <label>Sonar</label
+        ><input
+          class="input"
+          name="pipeline"
+          placeholder="https://sonarcloud.io/project/overview?id=…"
+          [(ngModel)]="f.pipelineUrl"
+        />
+      </div>
       @if (!f.singleRepo) {
         <h3>Front</h3>
         <div class="form-row">
-          <div class="field wide"><label>Repositorio</label><input class="input" name="front-repo" placeholder="https://github.com/…" [(ngModel)]="f.frontRepoUrl" /></div>
-          <div class="field"><label>Rama principal</label><input class="input" name="front-branch" maxlength="120" placeholder="main" [(ngModel)]="f.frontMainBranch" /></div>
+          <div class="field wide">
+            <label>Repositorio</label
+            ><input
+              class="input"
+              name="front-repo"
+              placeholder="https://github.com/…"
+              [(ngModel)]="f.frontRepoUrl"
+            />
+          </div>
+          <div class="field">
+            <label>Rama principal</label
+            ><input
+              class="input"
+              name="front-branch"
+              maxlength="120"
+              placeholder="main"
+              [(ngModel)]="f.frontMainBranch"
+            />
+          </div>
         </div>
-        <div class="field"><label>Sonar</label><input class="input" name="front-pipeline" placeholder="https://sonarcloud.io/project/overview?id=…" [(ngModel)]="f.frontPipelineUrl" /></div>
+        <div class="field">
+          <label>Sonar</label
+          ><input
+            class="input"
+            name="front-pipeline"
+            placeholder="https://sonarcloud.io/project/overview?id=…"
+            [(ngModel)]="f.frontPipelineUrl"
+          />
+        </div>
       }
     </section>
 
@@ -222,13 +412,33 @@
     <section class="card form">
       <div class="section-head">
         <h2>Enlaces</h2>
-        <button type="button" class="btn btn-ghost btn-sm" (click)="addLink()"><app-icon name="plus" [size]="14" /> Añadir</button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="addLink()">
+          <app-icon name="plus" [size]="14" /> Añadir
+        </button>
       </div>
       @for (l of f.links; track $index; let i = $index) {
         <div class="list-row">
-          <input class="input short" [name]="'link-label-' + i" maxlength="120" placeholder="Jira, Sonar, Grafana…" [(ngModel)]="l.label" />
-          <input class="input" [name]="'link-url-' + i" placeholder="https://…" [(ngModel)]="l.url" />
-          <button type="button" class="btn btn-ghost btn-sm btn-icon" title="Quitar" (click)="removeAt(f.links, i)"><app-icon name="x" [size]="15" /></button>
+          <input
+            class="input short"
+            [name]="'link-label-' + i"
+            maxlength="120"
+            placeholder="Jira, Sonar, Grafana…"
+            [(ngModel)]="l.label"
+          />
+          <input
+            class="input"
+            [name]="'link-url-' + i"
+            placeholder="https://…"
+            [(ngModel)]="l.url"
+          />
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-icon"
+            title="Quitar"
+            (click)="removeAt(f.links, i)"
+          >
+            <app-icon name="x" [size]="15" />
+          </button>
         </div>
       } @empty {
         <p class="form-note">Jira, Confluence, Sonar, Grafana, Kibana…</p>
@@ -239,7 +449,14 @@
     <section class="card form">
       <div class="section-head">
         <h2>Integraciones</h2>
-        <button type="button" class="btn btn-ghost btn-sm" [disabled]="!targets().length" (click)="addIntegration()"><app-icon name="plus" [size]="14" /> Añadir</button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="!targets().length"
+          (click)="addIntegration()"
+        >
+          <app-icon name="plus" [size]="14" /> Añadir
+        </button>
       </div>
       @for (g of f.outgoing; track $index; let i = $index) {
         <div class="list-row">
@@ -254,12 +471,28 @@
               <option [ngValue]="k[0]">{{ k[1] }}</option>
             }
           </select>
-          <input class="input" [name]="'int-desc-' + i" placeholder="Para qué (opcional)" [(ngModel)]="g.description" />
-          <button type="button" class="btn btn-ghost btn-sm btn-icon" title="Quitar" (click)="removeAt(f.outgoing, i)"><app-icon name="x" [size]="15" /></button>
+          <input
+            class="input"
+            [name]="'int-desc-' + i"
+            placeholder="Para qué (opcional)"
+            [(ngModel)]="g.description"
+          />
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-icon"
+            title="Quitar"
+            (click)="removeAt(f.outgoing, i)"
+          >
+            <app-icon name="x" [size]="15" />
+          </button>
         </div>
       } @empty {
         <p class="form-note">
-          {{ targets().length ? 'Las aplicaciones a las que llama esta. Las que la llaman a ella salen solas en su ficha.' : 'Cuando haya más aplicaciones podrás apuntar con cuáles habla.' }}
+          {{
+            targets().length
+              ? 'Las aplicaciones a las que llama esta. Las que la llaman a ella salen solas en su ficha.'
+              : 'Cuando haya más aplicaciones podrás apuntar con cuáles habla.'
+          }}
         </p>
       }
     </section>
@@ -269,14 +502,29 @@
       <h2>Accesos</h2>
       <div class="field">
         <label for="ap-cred">Dónde están las credenciales</label>
-        <input id="ap-cred" class="input" name="credentials" placeholder="KeePass del equipo › Aplicaciones › Portal" [(ngModel)]="f.credentialsLocation" />
+        <input
+          id="ap-cred"
+          class="input"
+          name="credentials"
+          placeholder="KeePass del equipo › Aplicaciones › Portal"
+          [(ngModel)]="f.credentialsLocation"
+        />
       </div>
-      <p class="form-note"><app-icon name="lock" [size]="13" /> Nunca contraseñas: viajan con los backups y al exportar el espacio.</p>
+      <p class="form-note">
+        <app-icon name="lock" [size]="13" /> Nunca contraseñas: viajan con los backups y al exportar
+        el espacio.
+      </p>
     </section>
 
     <section class="card form">
       <h2>Notas</h2>
-      <textarea class="input notes" name="notes" rows="10" placeholder="Markdown: runbook, cómo desplegar, problemas conocidos…" [(ngModel)]="f.notes"></textarea>
+      <textarea
+        class="input notes"
+        name="notes"
+        rows="10"
+        placeholder="Markdown: runbook, cómo desplegar, problemas conocidos…"
+        [(ngModel)]="f.notes"
+      ></textarea>
     </section>
 
     <div class="bottom-actions">

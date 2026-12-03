@@ -32,7 +32,11 @@
   gap: 10px;
   min-height: 170px;
   background:
-    radial-gradient(420px 140px at 0 0, color-mix(in srgb, var(--section-aplicaciones) 12%, transparent), transparent),
+    radial-gradient(
+      420px 140px at 0 0,
+      color-mix(in srgb, var(--section-aplicaciones) 12%, transparent),
+      transparent
+    ),
     var(--color-surface);
 }
 

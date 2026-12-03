@@ -111,8 +111,5 @@ export class ApplicationsPageComponent implements OnInit {
 
 /** Sin mayúsculas ni tildes */
 function normalize(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }

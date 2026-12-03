@@ -96,7 +96,9 @@ export class ApplicationFormComponent implements OnInit {
       envs[n] = a.environments.find((e) => e.env === n) ?? emptyEnvironment(n);
     }
     this.envs.set(envs);
-    this.env.set(a.environments.find((e) => e.env === 'PRO') ? 'PRO' : (a.environments[0]?.env ?? 'DEV'));
+    this.env.set(
+      a.environments.find((e) => e.env === 'PRO') ? 'PRO' : (a.environments[0]?.env ?? 'DEV'),
+    );
     this.form.set(a);
   }
 
@@ -120,7 +122,9 @@ export class ApplicationFormComponent implements OnInit {
 
   toggleProject(id: number): void {
     const f = this.form()!;
-    f.projectIds = this.hasProject(id) ? f.projectIds.filter((p) => p !== id) : [...f.projectIds, id];
+    f.projectIds = this.hasProject(id)
+      ? f.projectIds.filter((p) => p !== id)
+      : [...f.projectIds, id];
     this.form.set({ ...f });
   }
 

@@ -160,14 +160,14 @@ export class ApplicationFormComponent implements OnInit {
     return ENVIRONMENTS.filter((n) => this.hasData(n));
   }
 
-  /** El elegido si sigue teniendo datos; si no, PRO o el último con datos */
+  /** El elegido si sigue teniendo datos; si no, DEV o el primero con datos */
   currentDeployEnv(): EnvName | null {
     const list = this.deployEnvs();
     const chosen = this.deployEnv();
     if (chosen && list.includes(chosen)) {
       return chosen;
     }
-    return list.includes('PRO') ? 'PRO' : (list.at(-1) ?? null);
+    return list[0] ?? null;
   }
 
   setLastDeploy(value: string): void {

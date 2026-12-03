@@ -80,3 +80,14 @@ textarea.input {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Si hay muchas notas, solo se desplaza la lista (la ficha no) */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}

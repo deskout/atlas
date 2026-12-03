@@ -44,6 +44,9 @@
 .items {
   display: flex;
   flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   gap: 2px;
   margin: 0;
   padding: 0;

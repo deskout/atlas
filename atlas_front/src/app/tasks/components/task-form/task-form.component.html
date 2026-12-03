@@ -1,5 +1,5 @@
 <div class="dialog-overlay" (click)="closed.emit()">
-  <form class="dialog-box dialog-wide form" role="dialog" aria-modal="true"
+  <form class="dialog-box form task-dialog" [class.has-extras]="!!task()" role="dialog" aria-modal="true"
     (click)="$event.stopPropagation()" (ngSubmit)="submit()">
     <div class="form-head">
       <h2 class="dialog-title">{{ task() ? taskKey(task()!) : 'Nueva tarea' }}</h2>
@@ -8,6 +8,7 @@
       </button>
     </div>
 
+    <div class="col-main">
     <div class="form-row">
       <div class="field">
         <label for="t-project">Proyecto</label>
@@ -35,7 +36,7 @@
         [ngModel]="title()" (ngModelChange)="title.set($event)" />
     </div>
 
-    <div class="field">
+    <div class="field field-desc">
       <label for="t-desc">Descripción <span class="optional">(opcional)</span></label>
       <textarea id="t-desc" class="input" name="description" rows="3"
         [ngModel]="description()" (ngModelChange)="description.set($event)"></textarea>
@@ -50,7 +51,7 @@
       </div>
     </div>
 
-    <div class="form-row">
+    <div class="form-row form-row-2">
       <div class="field">
         <label for="t-priority">Prioridad</label>
         <select id="t-priority" class="input" name="priority" [ngModel]="priority()" (ngModelChange)="priority.set($event)">
@@ -77,20 +78,20 @@
       La planificación reparte las horas estimadas entre el inicio previsto (u hoy) y la fecha límite.
     </p>
 
-    @if (task(); as t) {
-      <div class="task-extras">
-        <app-task-checklist [taskId]="t.id!" />
-        <app-task-notes [taskId]="t.id!" />
-      </div>
-    } @else {
+    @if (!task()) {
       <p class="form-note">Cuando crees la tarea podrás añadirle una checklist y notas.</p>
     }
+    </div>
 
-    @if (error()) {
-      <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
+    @if (task(); as t) {
+      <app-task-notes class="col-panel" [taskId]="t.id!" />
+      <app-task-checklist class="col-panel" [taskId]="t.id!" />
     }
 
     <div class="dialog-actions">
+      @if (error()) {
+        <p class="form-error"><app-icon name="alert" [size]="15" /> {{ error() }}</p>
+      }
       @if (task(); as t) {
         <button type="button" class="btn btn-ghost danger-text" (click)="deleted.emit(t)">
           <app-icon name="trash" [size]="15" /> Borrar

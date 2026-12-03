@@ -23,12 +23,72 @@ import { TaskNotesComponent } from '../task-notes/task-notes.component';
   imports: [FormsModule, IconComponent, TaskChecklistComponent, TaskNotesComponent],
   templateUrl: './task-form.component.html',
   styles: `
-    .task-extras {
+    /* Ficha pensada para 1920×1080: ancha, en columnas y sin scroll en la propia ficha */
+    .task-dialog {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'head' 'main' 'actions';
+      gap: 16px 28px;
+      max-width: 620px;
+      overflow: hidden;
+    }
+
+    .task-dialog.has-extras {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-areas:
+        'head head'
+        'main notes'
+        'main checklist'
+        'actions actions';
+      max-width: min(1075px, calc(100vw - 32px));
+      height: min(880px, calc(100dvh - 32px));
+    }
+
+    .form-head { grid-area: head; }
+    .dialog-actions { grid-area: actions; align-items: center; }
+    .dialog-actions .form-error { flex: 1; }
+
+    .col-main {
+      grid-area: main;
       display: flex;
       flex-direction: column;
-      gap: 20px;
-      padding-top: 16px;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .form-row-2 { grid-template-columns: 1fr 1fr; }
+
+    .has-extras .field-desc { flex: 1; min-height: 0; }
+    .has-extras .field-desc textarea { flex: 1; min-height: 80px; resize: none; }
+
+    .col-panel {
+      min-height: 0;
+      padding-left: 28px;
+      margin-left: -14px;
+      border-left: 1px solid var(--color-border);
+    }
+
+    app-task-notes { padding-bottom: 16px; }
+    app-task-checklist {
+      grid-area: checklist;
+      margin-top: -16px;
+      padding-top: 20px;
       border-top: 1px solid var(--color-border);
+    }
+    app-task-notes { grid-area: notes; }
+
+    /* Pantallas estrechas: vuelve a una sola columna con scroll */
+    @media (max-width: 900px) {
+      .task-dialog.has-extras {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        grid-template-areas: 'head' 'main' 'notes' 'checklist' 'actions';
+        height: auto;
+        max-width: 680px;
+        overflow-y: auto;
+      }
+      .col-panel { padding: 16px 0 0; margin: 0; border-left: 0; border-top: 1px solid var(--color-border); }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -50,6 +50,31 @@
 
     <div class="layout">
       <div class="main">
+        <!-- Responsables -->
+        <section class="card">
+          <h2><app-icon name="users" [size]="16" /> Responsables</h2>
+          <dl class="owners">
+            @if (a.businessArea) {
+              <div>
+                <dt>Área / cliente</dt>
+                <dd>{{ a.businessArea }}</dd>
+              </div>
+            }
+            <div>
+              <dt>Responsable técnico</dt>
+              <dd>{{ a.techOwnerName || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Responsable funcional</dt>
+              <dd>{{ a.businessOwnerName || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Product Owner</dt>
+              <dd>{{ a.productOwner || '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+
         <!-- Entornos -->
         <section class="card">
           <div class="card-head">
@@ -163,18 +188,8 @@
 
       <aside class="side">
         <section class="card">
-          <h2>Resumen</h2>
+          <h2>Contexto físico y de negocio</h2>
           <dl class="summary">
-            @if (a.businessArea) {
-              <dt>Área / cliente</dt>
-              <dd>{{ a.businessArea }}</dd>
-            }
-            <dt>Responsable técnico</dt>
-            <dd>{{ a.techOwnerName || '—' }}</dd>
-            <dt>Responsable funcional</dt>
-            <dd>{{ a.businessOwnerName || '—' }}</dd>
-            <dt>Product Owner</dt>
-            <dd>{{ a.productOwner || '—' }}</dd>
             @if (a.businessAppName) {
               <dt>Nombre de app de negocio</dt>
               <dd>{{ a.businessAppName }}</dd>

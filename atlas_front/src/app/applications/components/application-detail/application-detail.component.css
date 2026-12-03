@@ -323,3 +323,16 @@ dd:hover .copy,
 .techs .none {
   margin: 0;
 }
+
+/* Responsables: en fila, cada dato con su etiqueta encima */
+.owners {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px 24px;
+}
+
+.owners > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}

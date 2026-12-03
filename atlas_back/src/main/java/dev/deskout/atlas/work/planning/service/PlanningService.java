@@ -54,7 +54,8 @@ public class PlanningService {
         LocalDate rangeStart = firstMonday.isBefore(today) ? firstMonday : today;
         LocalDate rangeEnd = (lastMonday.plusDays(6).isAfter(today) ? lastMonday.plusDays(6) : today).plusDays(366);
 
-        List<Person> people = personMapper.findRefs(false);
+        // Los superiores no son parte del equipo: no tienen fila en la planificación
+        List<Person> people = personMapper.findRefs(false).stream().filter(p -> !p.isSuperior()).toList();
         HolidayCalendar holidays = calendarService.holidays(rangeStart, rangeEnd);
         Map<Long, List<Absence>> absences = calendarService.absencesByPerson(rangeStart, rangeEnd);
         Map<Long, Set<LocalDate>> offDays = new HashMap<>();
@@ -83,7 +84,7 @@ public class PlanningService {
         for (Task t : tasksService.getAll(filter)) {
             Long pid = t.getAssigneeId();
             if (pid != null && !grid.containsKey(pid)) {
-                continue; // asignada a alguien inactivo
+                continue; // asignada a alguien inactivo o a un superior
             }
             if (t.getEstimateHours() == null || t.getEstimateHours() <= 0) {
                 unestimated++;

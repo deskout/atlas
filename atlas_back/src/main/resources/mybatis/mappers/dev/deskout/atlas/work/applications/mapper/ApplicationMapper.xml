@@ -23,6 +23,7 @@
                a.business_area, a.tech_owner_id, a.business_owner_id, a.single_repo, a.repo_url,
                a.main_branch, a.pipeline_url, a.front_repo_url, a.front_main_branch, a.front_pipeline_url,
                a.credentials_location, a.notes, a.created_at, a.updated_at,
+               a.documentation &lt;&gt; '' AS has_documentation,
                tech.name AS tech_owner_name, biz.name AS business_owner_name
         FROM work.applications a
         LEFT JOIN team.people tech ON tech.person_id = a.tech_owner_id
@@ -39,6 +40,16 @@
         <include refid="selectApplication" />
         WHERE a.application_id = #{id}
     </select>
+
+    <select id="findDocumentation" resultType="dev.deskout.atlas.work.applications.model.AppDocumentation">
+        SELECT documentation AS content, documentation_updated_at AS updated_at
+        FROM work.applications WHERE application_id = #{id}
+    </select>
+
+    <update id="updateDocumentation">
+        UPDATE work.applications SET documentation = #{content}, documentation_updated_at = now()
+        WHERE application_id = #{id}
+    </update>
 
     <select id="findIdByCode" resultType="java.lang.Long">
         SELECT application_id FROM work.applications WHERE code = #{code}

@@ -1,0 +1,143 @@
+@if (loading()) {
+  <div class="loading" aria-busy="true">
+    <span class="sk title"></span>
+    <span class="sk"></span>
+    <span class="sk short"></span>
+  </div>
+} @else if (loadError()) {
+  <section class="card">
+    <p class="none">No se ha podido cargar la documentación: {{ loadError() }}</p>
+  </section>
+} @else {
+  <div class="docs" [class.with-toc]="effectiveMode() === 'read' && toc().length > 1">
+    @if (effectiveMode() === 'read' && toc().length > 1) {
+      <nav class="toc" aria-label="Índice">
+        <h3>Índice</h3>
+        <ul>
+          @for (item of toc(); track $index) {
+            <li [class]="'l' + item.level">
+              <button type="button" [title]="item.text" (click)="goTo(item)">
+                {{ item.text }}
+              </button>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+
+    <section class="card doc">
+      <header class="topbar">
+        <span [class]="'save-state ' + saveState()">
+          <span class="dot"></span>
+          @switch (saveState()) {
+            @case ('saved') {
+              @if (updatedAt()) {
+                Guardado<span class="ago"> · {{ editedAgo() }}</span>
+              } @else {
+                Sin documentación todavía
+              }
+            }
+            @case ('pending') {
+              Sin guardar…
+            }
+            @case ('saving') {
+              Guardando…
+            }
+            @case ('error') {
+              No se ha podido guardar, reintentando…
+            }
+          }
+        </span>
+
+        <button
+          class="btn btn-ghost btn-sm"
+          type="button"
+          title="Exportar a PDF (en el diálogo, elige «Guardar como PDF»)"
+          [disabled]="!content().trim()"
+          (click)="exportPdf()"
+        >
+          <app-icon name="download" [size]="15" /> PDF
+        </button>
+
+        <div class="segmented modes" role="group" aria-label="Modo">
+          <button
+            type="button"
+            title="Editar"
+            [class.active]="effectiveMode() === 'edit'"
+            (click)="setMode('edit')"
+          >
+            <app-icon name="pencil" [size]="15" />
+          </button>
+          <button
+            type="button"
+            title="Leer"
+            [class.active]="effectiveMode() === 'read'"
+            (click)="setMode('read')"
+          >
+            <app-icon name="bookOpen" [size]="15" />
+          </button>
+          @if (isWide()) {
+            <button
+              type="button"
+              title="Editar y leer a la vez"
+              [class.active]="effectiveMode() === 'split'"
+              (click)="setMode('split')"
+            >
+              <app-icon name="columns" [size]="15" />
+            </button>
+          }
+        </div>
+      </header>
+
+      @if (effectiveMode() !== 'read') {
+        <div class="format-bar" role="toolbar" aria-label="Formato">
+          <button type="button" title="Negrita (Ctrl/Cmd+B)" (click)="insert('bold')">
+            <app-icon name="bold" [size]="16" />
+          </button>
+          <button type="button" title="Cursiva (Ctrl/Cmd+I)" (click)="insert('italic')">
+            <app-icon name="italic" [size]="16" />
+          </button>
+          <button type="button" title="Título" (click)="insert('heading')">
+            <app-icon name="heading" [size]="16" />
+          </button>
+          <span class="sep"></span>
+          <button type="button" title="Lista" (click)="insert('list')">
+            <app-icon name="list" [size]="16" />
+          </button>
+          <button type="button" title="Checklist" (click)="insert('check')">
+            <app-icon name="listChecks" [size]="16" />
+          </button>
+          <button type="button" title="Código" (click)="insert('code')">
+            <app-icon name="hash" [size]="16" />
+          </button>
+          <button type="button" title="Tabla (Tab salta de celda)" (click)="insert('table')">
+            <app-icon name="table" [size]="16" />
+          </button>
+          <span class="hint">Los títulos (#, ##, ###) forman el índice</span>
+        </div>
+      }
+
+      <div class="body" [class.split]="effectiveMode() === 'split'">
+        @if (effectiveMode() !== 'read') {
+          <app-markdown-editor
+            #editor
+            class="pane"
+            [initialContent]="content()"
+            placeholderText="Documenta la aplicación: arquitectura, cómo arrancarla, despliegue, decisiones, problemas conocidos…"
+            (contentChange)="onContentChange($event)"
+          />
+        }
+        @if (effectiveMode() !== 'edit') {
+          <app-markdown-view
+            #view
+            class="pane preview"
+            [content]="content()"
+            [resolve]="noLinks"
+            emptyText="Sin documentación. Pulsa el lápiz para escribirla."
+            (taskToggle)="onTaskToggle($event)"
+          />
+        }
+      </div>
+    </section>
+  </div>
+}

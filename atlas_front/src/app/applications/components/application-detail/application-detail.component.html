@@ -4,11 +4,27 @@
   <header class="head">
     <span class="code">{{ a.code }}</span>
     <div class="title">
-      <h1>{{ a.name }}</h1>
+      <div class="title-row">
+        <h1>{{ a.name }}</h1>
+        <a
+          class="docs-toggle"
+          [class.active]="showDocs()"
+          [class.has-docs]="a.hasDocumentation"
+          [routerLink]="[]"
+          [queryParams]="{ vista: showDocs() ? null : 'documentacion' }"
+          [title]="showDocs() ? 'Volver a la ficha' : 'Ver la documentación'"
+        >
+          <app-icon [name]="showDocs() ? 'layers' : 'book'" [size]="14" />
+          {{ showDocs() ? 'Ficha' : 'Documentación' }}
+        </a>
+      </div>
       <div class="meta">
         <span class="badge {{ statusBadge[a.status] }}">{{ statusLabels[a.status] }}</span>
         <span class="badge">{{ kindLabels[a.kind] }}</span>
-        <span class="crit {{ a.criticality.toLowerCase() }}"><app-icon name="flame" [size]="13" /> Criticidad {{ criticalityLabels[a.criticality].toLowerCase() }}</span>
+        <span class="crit {{ a.criticality.toLowerCase() }}"
+          ><app-icon name="flame" [size]="13" /> Criticidad
+          {{ criticalityLabels[a.criticality].toLowerCase() }}</span
+        >
       </div>
     </div>
     <div class="actions">
@@ -21,214 +37,269 @@
     </div>
   </header>
 
-  @if (a.description) {
-    <p class="description">{{ a.description }}</p>
-  }
+  @if (showDocs()) {
+    <app-application-docs
+      [appCode]="a.code"
+      [appName]="a.name"
+      [appId]="a.id!"
+      (saved)="app.set({ ...a, hasDocumentation: $event })"
+    />
+  } @else {
+    @if (a.description) {
+      <p class="description">{{ a.description }}</p>
+    }
 
-  <div class="layout">
-    <div class="main">
-      <!-- Entornos -->
-      <section class="card">
-        <div class="card-head">
-          <h2><app-icon name="layers" [size]="16" /> Entornos</h2>
-          <div class="segmented">
-            @for (n of environments; track n) {
-              <button type="button" [class.active]="env() === n" [class.empty]="!hasEnv(n)" (click)="env.set(n)">{{ n }}</button>
-            }
+    <div class="layout">
+      <div class="main">
+        <!-- Entornos -->
+        <section class="card">
+          <div class="card-head">
+            <h2><app-icon name="layers" [size]="16" /> Entornos</h2>
+            <div class="segmented">
+              @for (n of environments; track n) {
+                <button
+                  type="button"
+                  [class.active]="env() === n"
+                  [class.empty]="!hasEnv(n)"
+                  (click)="env.set(n)"
+                >
+                  {{ n }}
+                </button>
+              }
+            </div>
           </div>
-        </div>
-        @if (current(); as e) {
-          <div class="env-grid">
-            @for (b of envBlocks(); track b.title) {
-              <div class="env-block">
-                <h3>{{ b.title }}</h3>
-                <dl>
-                  @for (r of b.rows; track r.label) {
-                    <dt>{{ r.label }}</dt>
-                    <dd>
-                      @if (isUrl(r.value)) {
-                        <a [href]="r.value" target="_blank" rel="noopener noreferrer">{{ r.value }}</a>
-                      } @else {
-                        <span class="mono">{{ r.value }}</span>
-                      }
-                      @if (r.copy || isUrl(r.value)) {
-                        <button class="copy" type="button" title="Copiar" (click)="copy(r.value)">
-                          <app-icon name="copy" [size]="13" />
-                        </button>
-                      }
-                    </dd>
-                  }
-                </dl>
+          @if (current(); as e) {
+            <div class="env-grid">
+              @for (b of envBlocks(); track b.title) {
+                <div class="env-block">
+                  <h3>{{ b.title }}</h3>
+                  <dl>
+                    @for (r of b.rows; track r.label) {
+                      <dt>{{ r.label }}</dt>
+                      <dd>
+                        @if (isUrl(r.value)) {
+                          <a [href]="r.value" target="_blank" rel="noopener noreferrer">{{
+                            r.value
+                          }}</a>
+                        } @else {
+                          <span class="mono">{{ r.value }}</span>
+                        }
+                        @if (r.copy || isUrl(r.value)) {
+                          <button class="copy" type="button" title="Copiar" (click)="copy(r.value)">
+                            <app-icon name="copy" [size]="13" />
+                          </button>
+                        }
+                      </dd>
+                    }
+                  </dl>
+                </div>
+              }
+            </div>
+            @if (e.notes) {
+              <div class="env-notes">
+                <app-markdown-view [content]="e.notes" [resolve]="noLinks" />
               </div>
             }
-          </div>
-          @if (e.notes) {
-            <div class="env-notes">
-              <app-markdown-view [content]="e.notes" [resolve]="noLinks" />
-            </div>
-          }
-        } @else {
-          <p class="none">Sin datos de {{ env() }}.</p>
-        }
-      </section>
-
-      <!-- Integraciones -->
-      <section class="card">
-        <h2><app-icon name="workflow" [size]="16" /> Integraciones</h2>
-        @if (!a.outgoing.length && !a.incoming?.length) {
-          <p class="none">No habla con otras aplicaciones de Atlas.</p>
-        }
-        @if (a.outgoing.length) {
-          <h3>Llama a</h3>
-          <ul class="integrations">
-            @for (g of a.outgoing; track $index) {
-              <li>
-                <a class="app-link" [routerLink]="['/aplicaciones', g.otherId]">{{ g.otherCode }}</a>
-                <span class="other-name">{{ g.otherName }}</span>
-                <span class="chip">{{ integrationLabels[g.kind] }}</span>
-                @if (g.description) {
-                  <span class="muted">{{ g.description }}</span>
-                }
-              </li>
-            }
-          </ul>
-        }
-        @if (a.incoming?.length) {
-          <h3>La llaman</h3>
-          <ul class="integrations">
-            @for (g of a.incoming; track $index) {
-              <li>
-                <a class="app-link" [routerLink]="['/aplicaciones', g.otherId]">{{ g.otherCode }}</a>
-                <span class="other-name">{{ g.otherName }}</span>
-                <span class="chip">{{ integrationLabels[g.kind] }}</span>
-                @if (g.description) {
-                  <span class="muted">{{ g.description }}</span>
-                }
-              </li>
-            }
-          </ul>
-        }
-      </section>
-
-      <!-- Notas -->
-      <section class="card">
-        <h2><app-icon name="note" [size]="16" /> Notas</h2>
-        <app-markdown-view [content]="a.notes" [resolve]="noLinks" emptyText="Sin notas: runbook, cómo desplegar, problemas conocidos…" />
-      </section>
-    </div>
-
-    <aside class="side">
-      <section class="card">
-        <h2>Resumen</h2>
-        <dl class="summary">
-          @if (a.businessArea) {
-            <dt>Área / cliente</dt>
-            <dd>{{ a.businessArea }}</dd>
-          }
-          <dt>Responsable técnico</dt>
-          <dd>{{ a.techOwnerName || '—' }}</dd>
-          <dt>Responsable funcional</dt>
-          <dd>{{ a.businessOwnerName || '—' }}</dd>
-          <dt>Proyectos</dt>
-          <dd class="projects">
-            @for (p of appProjects(); track p.id) {
-              <a class="chip" [routerLink]="['/tareas']" [queryParams]="{ proyecto: p.id }" [title]="p.name">{{ p.code }}</a>
-            } @empty {
-              —
-            }
-          </dd>
-        </dl>
-      </section>
-
-      <section class="card">
-        <h2><app-icon name="wrench" [size]="16" /> Tecnologías</h2>
-        @if (a.technologies.length) {
-          @for (l of techLayers; track l.value) {
-            <h3>{{ l.label }}</h3>
-            <div class="techs">
-              @for (t of a.technologies; track $index) {
-                @if (t.layer === l.value) {
-                  <span class="chip">{{ techLabel(t) }}</span>
-                }
-              }
-              @if (!hasLayer(a, l.value)) {
-                <span class="none">—</span>
-              }
-            </div>
-          }
-        } @else {
-          <p class="none">Sin tecnologías.</p>
-        }
-      </section>
-
-      <section class="card">
-        <h2><app-icon name="hash" [size]="16" /> CI/CD y Calidad</h2>
-        @if (a.singleRepo) {
-          <ng-container *ngTemplateOutlet="repo; context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }" />
-        } @else {
-          <h3>Back</h3>
-          <ng-container *ngTemplateOutlet="repo; context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }" />
-          <h3>Front</h3>
-          <ng-container *ngTemplateOutlet="repo; context: { url: a.frontRepoUrl, branch: a.frontMainBranch, sonar: a.frontPipelineUrl }" />
-        }
-        <ng-template #repo let-url="url" let-branch="branch" let-sonar="sonar">
-          @if (url || branch || sonar) {
-            <dl class="summary">
-              @if (url) {
-                <dt>Repositorio</dt>
-                <dd>
-                  @if (isUrl(url)) {
-                    <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
-                  } @else {
-                    <span class="mono">{{ url }}</span>
-                  }
-                  <button class="copy" type="button" title="Copiar" (click)="copy(url)"><app-icon name="copy" [size]="13" /></button>
-                </dd>
-              }
-              @if (branch) {
-                <dt>Rama principal</dt>
-                <dd class="mono">{{ branch }}</dd>
-              }
-              @if (sonar) {
-                <dt>Sonar</dt>
-                <dd>
-                  @if (isUrl(sonar)) {
-                    <a [href]="sonar" target="_blank" rel="noopener noreferrer">{{ sonar }}</a>
-                  } @else {
-                    {{ sonar }}
-                  }
-                </dd>
-              }
-            </dl>
           } @else {
-            <p class="none">Sin datos.</p>
+            <p class="none">Sin datos de {{ env() }}.</p>
           }
-        </ng-template>
-      </section>
+        </section>
 
-      <section class="card">
-        <h2><app-icon name="link" [size]="16" /> Enlaces</h2>
-        @if (a.links.length) {
-          <ul class="links">
-            @for (l of a.links; track $index) {
-              <li>
-                @if (isUrl(l.url)) {
-                  <a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>
-                } @else {
-                  {{ l.label }}: <span class="mono">{{ l.url }}</span>
-                }
-              </li>
+        <!-- Integraciones -->
+        <section class="card">
+          <h2><app-icon name="workflow" [size]="16" /> Integraciones</h2>
+          @if (!a.outgoing.length && !a.incoming?.length) {
+            <p class="none">No habla con otras aplicaciones de Atlas.</p>
+          }
+          @if (a.outgoing.length) {
+            <h3>Llama a</h3>
+            <ul class="integrations">
+              @for (g of a.outgoing; track $index) {
+                <li>
+                  <a class="app-link" [routerLink]="['/aplicaciones', g.otherId]">{{
+                    g.otherCode
+                  }}</a>
+                  <span class="other-name">{{ g.otherName }}</span>
+                  <span class="chip">{{ integrationLabels[g.kind] }}</span>
+                  @if (g.description) {
+                    <span class="muted">{{ g.description }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (a.incoming?.length) {
+            <h3>La llaman</h3>
+            <ul class="integrations">
+              @for (g of a.incoming; track $index) {
+                <li>
+                  <a class="app-link" [routerLink]="['/aplicaciones', g.otherId]">{{
+                    g.otherCode
+                  }}</a>
+                  <span class="other-name">{{ g.otherName }}</span>
+                  <span class="chip">{{ integrationLabels[g.kind] }}</span>
+                  @if (g.description) {
+                    <span class="muted">{{ g.description }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <!-- Notas -->
+        <section class="card">
+          <h2><app-icon name="note" [size]="16" /> Notas</h2>
+          <app-markdown-view
+            [content]="a.notes"
+            [resolve]="noLinks"
+            emptyText="Sin notas: runbook, cómo desplegar, problemas conocidos…"
+          />
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="card">
+          <h2>Resumen</h2>
+          <dl class="summary">
+            @if (a.businessArea) {
+              <dt>Área / cliente</dt>
+              <dd>{{ a.businessArea }}</dd>
             }
-          </ul>
-        } @else {
-          <p class="none">Sin enlaces.</p>
-        }
-      </section>
+            <dt>Responsable técnico</dt>
+            <dd>{{ a.techOwnerName || '—' }}</dd>
+            <dt>Responsable funcional</dt>
+            <dd>{{ a.businessOwnerName || '—' }}</dd>
+            <dt>Proyectos</dt>
+            <dd class="projects">
+              @for (p of appProjects(); track p.id) {
+                <a
+                  class="chip"
+                  [routerLink]="['/tareas']"
+                  [queryParams]="{ proyecto: p.id }"
+                  [title]="p.name"
+                  >{{ p.code }}</a
+                >
+              } @empty {
+                —
+              }
+            </dd>
+          </dl>
+        </section>
 
-      <section class="card">
-        <h2><app-icon name="key" [size]="16" /> Accesos</h2>
-        <p class="access">{{ a.credentialsLocation || 'No se ha indicado dónde están las credenciales.' }}</p>
-      </section>
-    </aside>
-  </div>
+        <section class="card">
+          <h2><app-icon name="wrench" [size]="16" /> Tecnologías</h2>
+          @if (a.technologies.length) {
+            @for (l of techLayers; track l.value) {
+              <h3>{{ l.label }}</h3>
+              <div class="techs">
+                @for (t of a.technologies; track $index) {
+                  @if (t.layer === l.value) {
+                    <span class="chip">{{ techLabel(t) }}</span>
+                  }
+                }
+                @if (!hasLayer(a, l.value)) {
+                  <span class="none">—</span>
+                }
+              </div>
+            }
+          } @else {
+            <p class="none">Sin tecnologías.</p>
+          }
+        </section>
+
+        <section class="card">
+          <h2><app-icon name="hash" [size]="16" /> CI/CD y Calidad</h2>
+          @if (a.singleRepo) {
+            <ng-container
+              *ngTemplateOutlet="
+                repo;
+                context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }
+              "
+            />
+          } @else {
+            <h3>Back</h3>
+            <ng-container
+              *ngTemplateOutlet="
+                repo;
+                context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }
+              "
+            />
+            <h3>Front</h3>
+            <ng-container
+              *ngTemplateOutlet="
+                repo;
+                context: {
+                  url: a.frontRepoUrl,
+                  branch: a.frontMainBranch,
+                  sonar: a.frontPipelineUrl,
+                }
+              "
+            />
+          }
+          <ng-template #repo let-url="url" let-branch="branch" let-sonar="sonar">
+            @if (url || branch || sonar) {
+              <dl class="summary">
+                @if (url) {
+                  <dt>Repositorio</dt>
+                  <dd>
+                    @if (isUrl(url)) {
+                      <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+                    } @else {
+                      <span class="mono">{{ url }}</span>
+                    }
+                    <button class="copy" type="button" title="Copiar" (click)="copy(url)">
+                      <app-icon name="copy" [size]="13" />
+                    </button>
+                  </dd>
+                }
+                @if (branch) {
+                  <dt>Rama principal</dt>
+                  <dd class="mono">{{ branch }}</dd>
+                }
+                @if (sonar) {
+                  <dt>Sonar</dt>
+                  <dd>
+                    @if (isUrl(sonar)) {
+                      <a [href]="sonar" target="_blank" rel="noopener noreferrer">{{ sonar }}</a>
+                    } @else {
+                      {{ sonar }}
+                    }
+                  </dd>
+                }
+              </dl>
+            } @else {
+              <p class="none">Sin datos.</p>
+            }
+          </ng-template>
+        </section>
+
+        <section class="card">
+          <h2><app-icon name="link" [size]="16" /> Enlaces</h2>
+          @if (a.links.length) {
+            <ul class="links">
+              @for (l of a.links; track $index) {
+                <li>
+                  @if (isUrl(l.url)) {
+                    <a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>
+                  } @else {
+                    {{ l.label }}: <span class="mono">{{ l.url }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="none">Sin enlaces.</p>
+          }
+        </section>
+
+        <section class="card">
+          <h2><app-icon name="key" [size]="16" /> Accesos</h2>
+          <p class="access">
+            {{ a.credentialsLocation || 'No se ha indicado dónde están las credenciales.' }}
+          </p>
+        </section>
+      </aside>
+    </div>
+  }
 }

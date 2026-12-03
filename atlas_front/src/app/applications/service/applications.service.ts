@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Application } from '../model/application';
+import { AppDocumentation, Application } from '../model/application';
 
 @Injectable({ providedIn: 'root' })
 export class ApplicationsService {
@@ -24,6 +24,14 @@ export class ApplicationsService {
 
   update(id: number, app: Application): Observable<Application> {
     return this.http.put<Application>(`${this.url}/${id}`, app);
+  }
+
+  getDocumentation(id: number): Observable<AppDocumentation> {
+    return this.http.get<AppDocumentation>(`${this.url}/${id}/documentation`);
+  }
+
+  saveDocumentation(id: number, content: string): Observable<AppDocumentation> {
+    return this.http.put<AppDocumentation>(`${this.url}/${id}/documentation`, { content });
   }
 
   delete(id: number): Observable<void> {

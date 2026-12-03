@@ -87,7 +87,16 @@ export interface Application {
   incoming?: Integration[];
   techOwnerName?: string | null;
   businessOwnerName?: string | null;
+  /** Solo lectura: si tiene documentación (el texto se carga aparte) */
+  hasDocumentation?: boolean;
   updatedAt?: string;
+}
+
+/** Documentación larga de una aplicación (Markdown) */
+export interface AppDocumentation {
+  content: string;
+  /** null si nunca se ha escrito */
+  updatedAt: string | null;
 }
 
 export const ENVIRONMENTS: EnvName[] = ['DEV', 'INT', 'PRE', 'PRO'];

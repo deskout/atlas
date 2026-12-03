@@ -4,6 +4,7 @@ import dev.deskout.atlas.core.common.exceptions.BadRequestException;
 import dev.deskout.atlas.core.common.exceptions.ConflictException;
 import dev.deskout.atlas.core.common.exceptions.NotFoundException;
 import dev.deskout.atlas.work.applications.mapper.ApplicationMapper;
+import dev.deskout.atlas.work.applications.model.AppDocumentation;
 import dev.deskout.atlas.work.applications.model.AppEnvironment;
 import dev.deskout.atlas.work.applications.model.AppLink;
 import dev.deskout.atlas.work.applications.model.Application;
@@ -42,6 +43,21 @@ public class ApplicationsService {
             throw new NotFoundException("La aplicación no existe.");
         }
         return app;
+    }
+
+    public AppDocumentation getDocumentation(Long id) {
+        AppDocumentation doc = mapper.findDocumentation(id);
+        if (doc == null) {
+            throw new NotFoundException("La aplicación no existe.");
+        }
+        return doc;
+    }
+
+    @Transactional
+    public AppDocumentation saveDocumentation(Long id, String content) {
+        getById(id);
+        mapper.updateDocumentation(id, content.isBlank() ? "" : content);
+        return getDocumentation(id);
     }
 
     @Transactional

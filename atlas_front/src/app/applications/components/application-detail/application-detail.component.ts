@@ -26,6 +26,7 @@ import {
   techLabel,
 } from '../../model/application';
 import { ApplicationsService } from '../../service/applications.service';
+import { ApplicationDocsComponent } from '../application-docs/application-docs.component';
 
 interface EnvRow {
   label: string;
@@ -36,7 +37,13 @@ interface EnvRow {
 
 @Component({
   selector: 'app-application-detail',
-  imports: [NgTemplateOutlet, RouterLink, IconComponent, MarkdownViewComponent],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    IconComponent,
+    MarkdownViewComponent,
+    ApplicationDocsComponent,
+  ],
   templateUrl: './application-detail.component.html',
   styleUrl: './application-detail.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +52,8 @@ export class ApplicationDetailComponent {
   app = signal<Application | null>(null);
   projects = signal<Project[]>([]);
   env = signal<EnvName>('PRO');
+  /** ?vista=documentacion: se ve la documentación en lugar de la ficha */
+  showDocs = signal(false);
 
   environments = ENVIRONMENTS;
   statusLabels = APP_STATUS_LABELS;
@@ -130,6 +139,9 @@ export class ApplicationDetailComponent {
     // Saltar de una aplicación a otra (integraciones) reutiliza el componente
     route.paramMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((params) => {
       this.load(Number(params.get('id')));
+    });
+    route.queryParamMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((params) => {
+      this.showDocs.set(params.get('vista') === 'documentacion');
     });
   }
 

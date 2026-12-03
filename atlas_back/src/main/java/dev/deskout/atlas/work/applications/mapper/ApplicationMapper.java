@@ -1,5 +1,6 @@
 package dev.deskout.atlas.work.applications.mapper;
 
+import dev.deskout.atlas.work.applications.model.AppDocumentation;
 import dev.deskout.atlas.work.applications.model.AppEnvironment;
 import dev.deskout.atlas.work.applications.model.AppLink;
 import dev.deskout.atlas.work.applications.model.Application;
@@ -17,6 +18,10 @@ public interface ApplicationMapper {
     List<Application> findAll();
 
     Application findById(@Param("id") Long id);
+
+    AppDocumentation findDocumentation(@Param("id") Long id);
+
+    void updateDocumentation(@Param("id") Long id, @Param("content") String content);
 
     Long findIdByCode(@Param("code") String code);
 

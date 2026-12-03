@@ -1,5 +1,6 @@
 package dev.deskout.atlas.work.applications.web;
 
+import dev.deskout.atlas.work.applications.model.AppDocumentation;
 import dev.deskout.atlas.work.applications.model.Application;
 import dev.deskout.atlas.work.applications.service.ApplicationsService;
 import jakarta.validation.Valid;
@@ -43,6 +44,16 @@ public class ApplicationsController {
     @PutMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public Application update(@PathVariable Long id, @Valid @RequestBody Application application) {
         return applicationsService.update(id, application);
+    }
+
+    @GetMapping(value = "/{id}/documentation", produces = MediaType.APPLICATION_JSON_VALUE)
+    public AppDocumentation getDocumentation(@PathVariable Long id) {
+        return applicationsService.getDocumentation(id);
+    }
+
+    @PutMapping(value = "/{id}/documentation", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public AppDocumentation saveDocumentation(@PathVariable Long id, @Valid @RequestBody AppDocumentation documentation) {
+        return applicationsService.saveDocumentation(id, documentation.getContent());
     }
 
     @DeleteMapping("/{id}")

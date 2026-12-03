@@ -93,6 +93,8 @@ public class Application extends Core<Long> {
     private List<Integration> incoming = new ArrayList<>();
     private String techOwnerName;
     private String businessOwnerName;
+    /** Solo lectura: si tiene documentación escrita (el texto va aparte) */
+    private boolean hasDocumentation;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 }

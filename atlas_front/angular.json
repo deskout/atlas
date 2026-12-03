@@ -25,7 +25,12 @@
                 "input": "public"
               }
             ],
-            "styles": ["@fontsource-variable/inter/index.css", "src/styles.css", "src/markdown.css"]
+            "styles": [
+              "@fontsource-variable/inter/index.css",
+              "@fontsource-variable/space-grotesk/index.css",
+              "src/styles.css",
+              "src/markdown.css"
+            ]
           },
           "configurations": {
             "production": {

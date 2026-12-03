@@ -52,6 +52,7 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk Variable', var(--font-sans);
 
   --sidebar-width: 248px;
   --sidebar-collapsed-width: 72px;

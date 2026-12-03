@@ -3,32 +3,28 @@
 
   <header class="head">
     <span class="code">{{ a.code }}</span>
-    <div class="title">
-      <div class="title-row">
-        <h1>{{ a.name }}</h1>
-      </div>
-      <div class="meta">
-        <span class="badge {{ statusBadge[a.status] }}">{{ statusLabels[a.status] }}</span>
-        <span class="badge">{{ kindLabels[a.kind] }}</span>
-        @if (a.cloud) {
-          <span class="badge info">Cloud</span>
-        }
-        <span class="crit {{ a.criticality.toLowerCase() }}"
-          ><app-icon name="flame" [size]="13" /> Criticidad
-          {{ criticalityLabels[a.criticality].toLowerCase() }}</span
-        >
-        <a
-          class="docs-toggle"
-          [class.active]="showDocs()"
-          [class.has-docs]="a.hasDocumentation"
-          [routerLink]="[]"
-          [queryParams]="{ vista: showDocs() ? null : 'documentacion' }"
-          [title]="showDocs() ? 'Volver a la ficha' : 'Ver la documentación'"
-        >
-          <app-icon [name]="showDocs() ? 'layers' : 'book'" [size]="14" />
-          {{ showDocs() ? 'Ficha' : 'Documentación' }}
-        </a>
-      </div>
+    <h1>{{ a.name }}</h1>
+    <div class="meta">
+      <span class="badge {{ statusBadge[a.status] }}">{{ statusLabels[a.status] }}</span>
+      <span class="badge">{{ kindLabels[a.kind] }}</span>
+      @if (a.cloud) {
+        <span class="badge info">Cloud</span>
+      }
+      <span class="crit {{ a.criticality.toLowerCase() }}"
+        ><app-icon name="flame" [size]="13" /> Criticidad
+        {{ criticalityLabels[a.criticality].toLowerCase() }}</span
+      >
+      <a
+        class="docs-toggle"
+        [class.active]="showDocs()"
+        [class.has-docs]="a.hasDocumentation"
+        [routerLink]="[]"
+        [queryParams]="{ vista: showDocs() ? null : 'documentacion' }"
+        [title]="showDocs() ? 'Volver a la ficha' : 'Ver la documentación'"
+      >
+        <app-icon [name]="showDocs() ? 'layers' : 'book'" [size]="14" />
+        {{ showDocs() ? 'Ficha' : 'Documentación' }}
+      </a>
     </div>
     <div class="actions">
       <button class="btn btn-ghost danger-text" type="button" (click)="remove()">

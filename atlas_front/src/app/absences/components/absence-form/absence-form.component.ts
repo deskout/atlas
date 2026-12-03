@@ -49,6 +49,9 @@ export class AbsenceFormComponent implements OnInit {
   /** Lo gastado ese año sin contar esta ausencia */
   balance = signal<{ year: number; total: number; used: number } | null>(null);
 
+  /** Los responsables no llevan cupo de vacaciones: se les pueden poner, pero sin contador */
+  isBoss = computed(() => this.people().find((p) => p.id === this.person())?.superior ?? false);
+
   /** Las vacaciones pueden ser del año en que empiezan o días sobrantes del anterior */
   vacationYears = computed(() => {
     const y = Number(this.startDate().slice(0, 4));
@@ -57,7 +60,7 @@ export class AbsenceFormComponent implements OnInit {
 
   balanceInfo = computed(() => {
     const b = this.balance();
-    if (this.kind() !== 'VACATION' || !b || b.year !== this.vacationYear()) {
+    if (this.kind() !== 'VACATION' || this.isBoss() || !b || b.year !== this.vacationYear()) {
       return null;
     }
     const used = b.used + this.workingDays();

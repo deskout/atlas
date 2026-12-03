@@ -52,7 +52,7 @@
       <p class="form-note">{{ daysInfo() }}</p>
     }
 
-    @if (kind() === 'VACATION' && vacationYears().length) {
+    @if (kind() === 'VACATION' && !isBoss() && vacationYears().length) {
       <div class="field">
         <label>Vacaciones del año</label>
         <div class="segmented">

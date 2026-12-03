@@ -161,10 +161,21 @@
   opacity: 0.6;
 }
 
+/* URLs a todo el ancho; debajo, Despliegue y Base de datos en dos columnas */
 .env-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 24px;
+}
+
+.env-block.wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .env-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .env-notes {

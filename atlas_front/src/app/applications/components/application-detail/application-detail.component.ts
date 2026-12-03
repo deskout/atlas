@@ -122,15 +122,6 @@ export class ApplicationDetailComponent {
         ],
       },
       {
-        title: 'Base de datos',
-        rows: [
-          { label: 'Motor', value: e.dbEngine },
-          { label: 'Servidor', value: e.dbHost, copy: true },
-          { label: 'BD', value: e.dbName, copy: true },
-          { label: 'Esquema', value: e.dbSchema, copy: true },
-        ],
-      },
-      {
         title: 'Despliegue',
         rows: [
           { label: 'Versión', value: e.version },
@@ -141,6 +132,15 @@ export class ApplicationDetailComponent {
             text: a.cloud ? 'Despliegue en ITNow' : undefined,
           },
           { label: 'Último despliegue', value: fmtDate(e.lastDeploy) },
+        ],
+      },
+      {
+        title: 'Base de datos',
+        rows: [
+          { label: 'Motor', value: e.dbEngine },
+          { label: 'Servidor', value: e.dbHost, copy: true },
+          { label: 'BD', value: e.dbName, copy: true },
+          { label: 'Esquema', value: e.dbSchema, copy: true },
         ],
       },
     ];

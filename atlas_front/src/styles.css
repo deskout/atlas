@@ -1096,3 +1096,12 @@ pre.cmd {
 .skill-drag-preview button {
   cursor: grabbing;
 }
+
+/* Personas: títulos de las tablas Equipo y Responsables */
+.people-section {
+  margin: 0 0 10px;
+}
+
+.table-wrap + .people-section {
+  margin-top: 28px;
+}

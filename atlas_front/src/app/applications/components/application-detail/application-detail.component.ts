@@ -118,12 +118,6 @@ export class ApplicationDetailComponent {
           { label: 'Front', value: e.frontUrl },
           { label: 'API', value: e.apiUrl },
           { label: 'Swagger / docs', value: e.docsUrl },
-          {
-            label: 'Ruta de despliegue',
-            value: e.deployPath,
-            copy: true,
-            text: a.cloud ? 'Despliegue en ITNow' : undefined,
-          },
           { label: 'Logs', value: e.logsPath, copy: true, text: `${a.code} en Kibana` },
         ],
       },
@@ -140,6 +134,12 @@ export class ApplicationDetailComponent {
         title: 'Despliegue',
         rows: [
           { label: 'Versión', value: e.version },
+          {
+            label: 'Ruta de despliegue',
+            value: e.deployPath,
+            copy: true,
+            text: a.cloud ? 'Despliegue en ITNow' : undefined,
+          },
           { label: 'Último despliegue', value: fmtDate(e.lastDeploy) },
         ],
       },

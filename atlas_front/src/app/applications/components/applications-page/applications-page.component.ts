@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../@core/components/page-header/page-header.component';
 import { SpotlightDirective } from '../../../@core/directives/spotlight.directive';
+import { fmtDate } from '../../../@core/utils/format';
 import { Project } from '../../../projects/model/project';
 import { ProjectsService } from '../../../projects/service/projects.service';
 import {
@@ -101,6 +102,25 @@ export class ApplicationsPageComponent implements OnInit {
       ...a.technologies.map(techLabel),
       ...a.environments.flatMap((e) => [e.host, e.ip, e.frontUrl, e.apiUrl, e.dbHost, e.dbName]),
     ].join(' ');
+  }
+
+  fmtDate = fmtDate;
+
+  /** Fecha del último despliegue en PRO (yyyy-MM-dd), o null si no la tiene */
+  proDeploy(a: Application): string | null {
+    return a.environments.find((e) => e.env === 'PRO')?.lastDeploy ?? null;
+  }
+
+  /** "Último despliegue en PRE: 01/12/2026": el más reciente de cualquier entorno */
+  lastDeployTitle(a: Application): string {
+    let last: { env: string; date: string } | null = null;
+    for (const e of a.environments) {
+      // yyyy-MM-dd: se comparan bien como texto
+      if (e.lastDeploy && (!last || e.lastDeploy > last.date)) {
+        last = { env: e.env, date: e.lastDeploy };
+      }
+    }
+    return last ? `Último despliegue en ${last.env}: ${fmtDate(last.date)}` : '';
   }
 
   proUrl(a: Application): string | null {

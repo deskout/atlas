@@ -55,6 +55,11 @@
       <header>
         <span class="code">{{ a.code }}</span>
         <span class="badge {{ statusBadge[a.status] }}">{{ statusLabels[a.status] }}</span>
+        @if (lastDeployTitle(a); as title) {
+          <span class="deploy" [title]="title"
+            ><app-icon name="upload" [size]="12" /> {{ fmtDate(proDeploy(a)) || '—' }}</span
+          >
+        }
         <span class="kind">{{ kindLabels[a.kind] }}</span>
       </header>
       <h2>{{ a.name }}</h2>

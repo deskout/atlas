@@ -14,7 +14,7 @@
         <select id="g-person" class="input" name="person" required
           [ngModel]="person()" (ngModelChange)="person.set($event); loadMentors()">
           <option [ngValue]="null" disabled>Elige…</option>
-          @for (p of people(); track p.id) {
+          @for (p of selectablePeople(); track p.id) {
             <option [ngValue]="p.id">{{ p.name }}</option>
           }
         </select>

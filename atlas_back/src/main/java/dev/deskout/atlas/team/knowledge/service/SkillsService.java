@@ -7,6 +7,7 @@ import dev.deskout.atlas.team.knowledge.model.Skill;
 import dev.deskout.atlas.team.knowledge.model.SkillLevel;
 import dev.deskout.atlas.team.knowledge.model.SkillMatrix;
 import dev.deskout.atlas.team.people.mapper.PersonMapper;
+import dev.deskout.atlas.team.people.model.Person;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,7 +45,7 @@ public class SkillsService {
     }
 
     public SkillMatrix matrix() {
-        List<SkillMatrix.PersonRef> people = personMapper.findRefs(false).stream()
+        List<SkillMatrix.PersonRef> people = teamRefs().stream()
                 .map(p -> new SkillMatrix.PersonRef(p.getId(), p.getName()))
                 .toList();
         List<SkillMatrix.GoalRef> goals = learningGoalMapper.findAll("ACTIVE").stream()
@@ -117,7 +118,7 @@ public class SkillsService {
 
     Map<Long, List<String>> expertsBySkill() {
         Map<Long, String> names = new HashMap<>();
-        personMapper.findRefs(false).forEach(p -> names.put(p.getId(), p.getName()));
+        teamRefs().forEach(p -> names.put(p.getId(), p.getName()));
         Map<Long, List<String>> experts = new HashMap<>();
         for (SkillLevel l : skillMapper.findLevels()) {
             if (l.getLevel() >= EXPERT_LEVEL && names.containsKey(l.getPersonId())) {
@@ -126,6 +127,11 @@ public class SkillsService {
         }
         experts.values().forEach(list -> list.sort(String::compareTo));
         return experts;
+    }
+
+    /** Personas activas del equipo: los superiores no salen en Conocimiento */
+    List<Person> teamRefs() {
+        return personMapper.findRefs(false).stream().filter(p -> !p.isSuperior()).toList();
     }
 
     private void normalize(Skill skill) {

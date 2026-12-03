@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { errorMessage } from '../../../@core/utils/http-error';
@@ -39,6 +39,8 @@ export class GoalFormComponent implements OnInit {
   levelLabels = LEVEL_LABELS;
 
   people = signal<Person[]>([]);
+  /** Los superiores no salen en Conocimiento (salvo que el objetivo ya fuera suyo) */
+  selectablePeople = computed(() => this.people().filter((p) => !p.superior || p.id === this.person()));
   skills = signal<Skill[]>([]);
   mentors = signal<MentorCandidate[]>([]);
   currentLevel = signal(0);

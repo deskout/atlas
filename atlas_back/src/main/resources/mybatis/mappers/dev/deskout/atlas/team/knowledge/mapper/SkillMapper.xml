@@ -60,6 +60,6 @@
                    AND g.status IN ('INTERESTED', 'IN_PROGRESS')) AS active_mentorships
         FROM team.person_skills ps
         JOIN team.people p ON p.person_id = ps.person_id
-        WHERE ps.skill_id = #{skillId} AND ps.level &gt;= #{minLevel} AND p.active
+        WHERE ps.skill_id = #{skillId} AND ps.level &gt;= #{minLevel} AND p.active AND NOT p.superior
     </select>
 </mapper>

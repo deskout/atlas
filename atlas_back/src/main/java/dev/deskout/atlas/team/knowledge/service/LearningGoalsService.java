@@ -10,7 +10,6 @@ import dev.deskout.atlas.team.knowledge.model.MentorCandidate;
 import dev.deskout.atlas.team.knowledge.model.Skill;
 import dev.deskout.atlas.team.knowledge.model.SkillLevel;
 import dev.deskout.atlas.team.knowledge.model.TrainingSuggestion;
-import dev.deskout.atlas.team.people.mapper.PersonMapper;
 import dev.deskout.atlas.team.people.model.Person;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,7 +29,6 @@ public class LearningGoalsService {
 
     private final LearningGoalMapper learningGoalMapper;
     private final SkillMapper skillMapper;
-    private final PersonMapper personMapper;
     private final SkillsService skillsService;
 
     /** status: null = todos, "ACTIVE" = interesado o en curso, o un GoalStatus */
@@ -96,7 +94,7 @@ public class LearningGoalsService {
 
     /** Para cada skill con bus factor <= 1, quién podría aprenderla (primero quien ya tiene base) y con quién */
     public List<TrainingSuggestion> suggestions(int perSkill) {
-        List<Person> people = personMapper.findRefs(false);
+        List<Person> people = skillsService.teamRefs();
         Map<String, Integer> levels = new HashMap<>();
         for (SkillLevel l : skillMapper.findLevels()) {
             levels.put(l.getPersonId() + ":" + l.getSkillId(), l.getLevel());

@@ -196,6 +196,43 @@
   gap: 8px;
 }
 
+/* Identidad: código, nombre, último despliegue y su entorno */
+.row-main {
+  grid-template-columns: 150px minmax(0, 1fr) 170px 120px;
+}
+
+.row-main .field.wide {
+  grid-column: auto;
+}
+
+/* Identidad: criticidad, proyectos y marcas en una línea */
+.row-last {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px 24px;
+}
+
+.row-last .flags {
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .row-main {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .row-last {
+    grid-template-columns: 1fr;
+  }
+
+  .row-last .flags {
+    padding-top: 0;
+  }
+}
+
 @media (max-width: 700px) {
   .field.wide {
     grid-column: auto;

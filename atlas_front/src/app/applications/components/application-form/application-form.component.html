@@ -39,7 +39,8 @@
         <!-- 1. Identidad -->
         <section class="card form">
           <h2>Identidad</h2>
-          <div class="form-row">
+          @let d = currentDeployEnv();
+          <div class="form-row row-main">
             <div class="field narrow">
               <label for="ap-code">Código</label>
               <input
@@ -65,6 +66,35 @@
                 autocomplete="off"
                 [(ngModel)]="f.name"
               />
+            </div>
+            <div class="field">
+              <label for="ap-last-deploy">Último despliegue</label>
+              <input
+                id="ap-last-deploy"
+                class="input"
+                type="date"
+                name="last-deploy"
+                [disabled]="!d"
+                [ngModel]="d ? (envs()?.[d]?.lastDeploy ?? '') : ''"
+                (ngModelChange)="setLastDeploy($event)"
+              />
+            </div>
+            <div class="field">
+              <label for="ap-deploy-env">Entorno</label>
+              <select
+                id="ap-deploy-env"
+                class="input"
+                name="deploy-env"
+                [disabled]="!d"
+                [ngModel]="d"
+                (ngModelChange)="deployEnv.set($event)"
+              >
+                @for (n of deployEnvs(); track n) {
+                  <option [ngValue]="n">{{ n }}</option>
+                } @empty {
+                  <option [ngValue]="null">Sin entornos</option>
+                }
+              </select>
             </div>
           </div>
           <div class="field">
@@ -95,22 +125,6 @@
               </select>
             </div>
             <div class="field">
-              <label>Criticidad</label>
-              <div class="segmented">
-                @for (c of criticalities; track c[0]) {
-                  <button
-                    type="button"
-                    [class.active]="f.criticality === c[0]"
-                    (click)="f.criticality = c[0]"
-                  >
-                    {{ c[1] }}
-                  </button>
-                }
-              </div>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="field">
               <label for="ap-area"
                 >Área de negocio / cliente <span class="optional">(opcional)</span></label
               >
@@ -122,6 +136,8 @@
                 [(ngModel)]="f.businessArea"
               />
             </div>
+          </div>
+          <div class="form-row">
             <div class="field">
               <label>Responsable técnico</label>
               <select class="input" name="techOwner" [(ngModel)]="f.techOwnerId">
@@ -196,36 +212,52 @@
               />
             </div>
           </div>
-          <div class="field">
-            <label>Proyectos</label>
-            <div class="toggles">
-              @for (p of projects(); track p.id) {
-                <button
-                  type="button"
-                  class="toggle"
-                  [class.on]="hasProject(p.id!)"
-                  [title]="p.name"
-                  (click)="toggleProject(p.id!)"
-                >
-                  @if (hasProject(p.id!)) {
-                    <app-icon name="check" [size]="13" [strokeWidth]="2.5" />
-                  }
-                  {{ p.code }}
-                </button>
-              } @empty {
-                <span class="form-note">Todavía no hay proyectos.</span>
-              }
+          <div class="row-last">
+            <div class="field">
+              <label>Criticidad</label>
+              <div class="segmented">
+                @for (c of criticalities; track c[0]) {
+                  <button
+                    type="button"
+                    [class.active]="f.criticality === c[0]"
+                    (click)="f.criticality = c[0]"
+                  >
+                    {{ c[1] }}
+                  </button>
+                }
+              </div>
             </div>
-          </div>
-          <div class="flags">
-            <label class="checkbox">
-              <input type="checkbox" name="cloud" [(ngModel)]="f.cloud" />
-              En cloud (sin servidor propio)
-            </label>
-            <label class="checkbox">
-              <input type="checkbox" name="singleRepo" [(ngModel)]="f.singleRepo" />
-              Un solo proyecto (back y front juntos)
-            </label>
+            <div class="field projects">
+              <label>Proyectos</label>
+              <div class="toggles">
+                @for (p of projects(); track p.id) {
+                  <button
+                    type="button"
+                    class="toggle"
+                    [class.on]="hasProject(p.id!)"
+                    [title]="p.name"
+                    (click)="toggleProject(p.id!)"
+                  >
+                    @if (hasProject(p.id!)) {
+                      <app-icon name="check" [size]="13" [strokeWidth]="2.5" />
+                    }
+                    {{ p.code }}
+                  </button>
+                } @empty {
+                  <span class="form-note">Todavía no hay proyectos.</span>
+                }
+              </div>
+            </div>
+            <div class="flags">
+              <label class="checkbox">
+                <input type="checkbox" name="cloud" [(ngModel)]="f.cloud" />
+                En cloud (sin servidor propio)
+              </label>
+              <label class="checkbox">
+                <input type="checkbox" name="singleRepo" [(ngModel)]="f.singleRepo" />
+                Un solo proyecto (back y front juntos)
+              </label>
+            </div>
           </div>
         </section>
       }

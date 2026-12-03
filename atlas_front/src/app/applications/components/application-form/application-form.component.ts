@@ -152,6 +152,31 @@ export class ApplicationFormComponent implements OnInit {
     return hidden;
   }
 
+  /** Entorno cuyo «último despliegue» se edita desde Identidad */
+  deployEnv = signal<EnvName | null>(null);
+
+  /** Solo los entornos con información */
+  deployEnvs(): EnvName[] {
+    return ENVIRONMENTS.filter((n) => this.hasData(n));
+  }
+
+  /** El elegido si sigue teniendo datos; si no, PRO o el último con datos */
+  currentDeployEnv(): EnvName | null {
+    const list = this.deployEnvs();
+    const chosen = this.deployEnv();
+    if (chosen && list.includes(chosen)) {
+      return chosen;
+    }
+    return list.includes('PRO') ? 'PRO' : (list.at(-1) ?? null);
+  }
+
+  setLastDeploy(value: string): void {
+    const n = this.currentDeployEnv();
+    if (n) {
+      this.envs()![n].lastDeploy = value || null;
+    }
+  }
+
   /** Copia los datos de otro entorno al actual (para no teclearlo todo dos veces) */
   copyFrom(from: EnvName): void {
     const envs = this.envs()!;

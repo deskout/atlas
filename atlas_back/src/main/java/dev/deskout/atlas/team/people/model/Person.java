@@ -76,7 +76,8 @@ public class Person extends Core<Long> {
     private String city;
 
     @NotNull(message = "La frecuencia de 1:1 es obligatoria.")
-    @Min(value = 1, message = "La frecuencia de 1:1 debe ser de al menos 1 día.")
+    /** 0 = sin seguimiento de 1:1 */
+    @Min(value = 0, message = "La frecuencia de 1:1 no puede ser negativa.")
     @Max(value = 180, message = "La frecuencia de 1:1 no puede pasar de 180 días.")
     private Integer oneOnOneDays;
 

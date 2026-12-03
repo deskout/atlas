@@ -42,9 +42,9 @@ const SORT_VALUE: Record<SortKey, (p: Person) => string | number | null> = {
     const i = SENIORITIES.indexOf(p.seniority);
     return i < 0 ? SENIORITIES.length : SENIORITIES.length - 1 - i;
   },
-  // Primero a quien menos le queda (o más retraso lleva); los responsables no tienen 1:1
-  oneOnOne: (p) => (p.superior || !p.oneOnOne ? null : -p.oneOnOne.daysOverdue),
-  location: (p) => join([p.city, p.region], ', ') || null,
+  // Primero a quien menos le queda (o más retraso lleva); los responsables y quien va sin 1:1, al final
+  oneOnOne: (p) => (p.superior || !p.oneOnOne || p.oneOnOneDays === 0 ? null : -p.oneOnOne.daysOverdue),
+  location: (p) => p.city || null,
 };
 
 /** Columnas cuyo orden directo es de mayor a menor */

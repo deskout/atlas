@@ -28,4 +28,14 @@ class OneOnOneStatusTest {
         assertFalse(soon.isPending());
         assertEquals("Al día", OneOnOneStatus.of(TODAY.minusDays(2), 14, TODAY).getLabel());
     }
+
+    @Test
+    void zeroFrequencyMeansNoOneOnOnes() {
+        for (LocalDate last : new LocalDate[] {null, TODAY.minusDays(400)}) {
+            OneOnOneStatus s = OneOnOneStatus.of(last, 0, TODAY);
+            assertEquals("Sin 1:1", s.getLabel());
+            assertFalse(s.isPending());
+            assertEquals(null, s.getNextDue());
+        }
+    }
 }

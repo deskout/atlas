@@ -44,6 +44,7 @@ export interface Person {
   region: string | null;
   /** Municipio (festivos locales) */
   city: string | null;
+  /** 0 = sin seguimiento de 1:1 */
   oneOnOneDays: number;
   active: boolean;
   /** Superior (jefe, responsable): sale en Personas y Ausencias, pero no en el equipo del Panel */

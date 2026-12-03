@@ -96,10 +96,10 @@
             <td class="muted">{{ join([p.role, p.seniority], ' · ') }}</td>
             @if (hasOneOnOne) {
               <td>
-                <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending">{{ p.oneOnOne?.label }}</span>
+                <span class="badge" [class.danger]="p.oneOnOne?.pending" [class.ok]="!p.oneOnOne?.pending && p.oneOnOneDays !== 0">{{ p.oneOnOne?.label }}</span>
               </td>
             }
-            <td class="muted">{{ join([p.city, p.region], ', ') }}</td>
+            <td class="muted">{{ p.city }}</td>
             <td class="actions">
               <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="$event.stopPropagation(); editing.set(p)">
                 <app-icon name="pencil" [size]="15" />

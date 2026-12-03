@@ -131,14 +131,9 @@
               <option [value]="name">{{ name }}</option>
             }
           </select>
-          @if (clients() === null) {
+          @if (clients() !== undefined && !clients()?.length) {
             <span class="form-note warn"
-              ><app-icon name="alert" [size]="13" /> No existe el grupo de personas «Clientes».
-              <a routerLink="/personas">Créalo en Personas</a> para poder elegir.</span
-            >
-          } @else if (!clients()!.length) {
-            <span class="form-note warn"
-              ><app-icon name="alert" [size]="13" /> El grupo «Clientes» no tiene personas.</span
+              ><app-icon name="alert" [size]="13" /> No existe grupo Clientes o está vacío</span
             >
           }
         </div>

@@ -191,8 +191,3 @@
   gap: 5px;
   color: var(--color-warning);
 }
-
-.form-note.warn a {
-  color: inherit;
-  text-decoration: underline;
-}

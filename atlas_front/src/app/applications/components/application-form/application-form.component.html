@@ -174,7 +174,8 @@
           <div class="form-row">
             <div class="field">
               <label for="ap-physical"
-                >Aplicación física <span class="optional">(opcional)</span></label
+                >Aplicación física{{ f.singleRepo ? '' : ' (back)' }}
+                <span class="optional">(opcional)</span></label
               >
               <input
                 id="ap-physical"
@@ -185,6 +186,21 @@
                 [(ngModel)]="f.physicalApp"
               />
             </div>
+            @if (!f.singleRepo) {
+              <div class="field">
+                <label for="ap-physical-front"
+                  >Aplicación física (front) <span class="optional">(opcional)</span></label
+                >
+                <input
+                  id="ap-physical-front"
+                  class="input"
+                  name="frontPhysicalApp"
+                  maxlength="160"
+                  autocomplete="off"
+                  [(ngModel)]="f.frontPhysicalApp"
+                />
+              </div>
+            }
             <div class="field">
               <label for="ap-business-app"
                 >Aplicación de negocio <span class="optional">(opcional)</span></label

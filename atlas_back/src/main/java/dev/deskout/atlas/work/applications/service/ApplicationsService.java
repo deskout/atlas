@@ -123,6 +123,7 @@ public class ApplicationsService {
         a.setMainBranch(clean(a.getMainBranch()));
         a.setPipelineUrl(clean(a.getPipelineUrl()));
         // Con un solo proyecto no hay front aparte
+        a.setFrontPhysicalApp(a.isSingleRepo() ? "" : clean(a.getFrontPhysicalApp()));
         a.setFrontRepoUrl(a.isSingleRepo() ? "" : clean(a.getFrontRepoUrl()));
         a.setFrontMainBranch(a.isSingleRepo() ? "" : clean(a.getFrontMainBranch()));
         a.setFrontPipelineUrl(a.isSingleRepo() ? "" : clean(a.getFrontPipelineUrl()));

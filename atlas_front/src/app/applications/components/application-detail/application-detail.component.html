@@ -176,8 +176,12 @@
             <dt>Product Owner</dt>
             <dd>{{ a.productOwner || '—' }}</dd>
             @if (a.physicalApp) {
-              <dt>Aplicación física</dt>
+              <dt>Aplicación física{{ a.singleRepo ? '' : ' (back)' }}</dt>
               <dd>{{ a.physicalApp }}</dd>
+            }
+            @if (!a.singleRepo && a.frontPhysicalApp) {
+              <dt>Aplicación física (front)</dt>
+              <dd>{{ a.frontPhysicalApp }}</dd>
             }
             @if (a.businessApp) {
               <dt>Aplicación de negocio</dt>

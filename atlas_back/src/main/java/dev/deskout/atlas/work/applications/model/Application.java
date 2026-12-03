@@ -47,8 +47,13 @@ public class Application extends Core<Long> {
     @Size(max = 160, message = "El área de negocio no puede pasar de 160 caracteres.")
     private String businessArea;
 
+    /** Con back y front separados, la del back */
     @Size(max = 160, message = "La aplicación física no puede pasar de 160 caracteres.")
     private String physicalApp;
+
+    /** Aplicación física del front; vacía con un solo proyecto */
+    @Size(max = 160, message = "La aplicación física del front no puede pasar de 160 caracteres.")
+    private String frontPhysicalApp;
 
     @Size(max = 160, message = "La aplicación de negocio no puede pasar de 160 caracteres.")
     private String businessApp;

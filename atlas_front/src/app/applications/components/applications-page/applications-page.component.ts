@@ -96,6 +96,7 @@ export class ApplicationsPageComponent implements OnInit {
       a.description,
       a.businessArea,
       a.physicalApp,
+      a.frontPhysicalApp,
       a.businessApp,
       a.businessAppName,
       a.productOwner,

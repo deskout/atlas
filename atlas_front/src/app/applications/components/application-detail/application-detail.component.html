@@ -120,7 +120,7 @@
             <div class="env-grid">
               @for (b of envBlocks(); track b.title) {
                 <div class="env-block" [class.wide]="b.title === 'URLs'">
-                  <h3>{{ b.title }}</h3>
+                  <h3 class="sub-title">{{ b.title }}</h3>
                   <dl>
                     @for (r of b.rows; track r.label) {
                       <dt>{{ r.label }}</dt>
@@ -168,14 +168,14 @@
               "
             />
           } @else {
-            <h3 class="repo-title">Back</h3>
+            <h3 class="sub-title">Back</h3>
             <ng-container
               *ngTemplateOutlet="
                 repo;
                 context: { url: a.repoUrl, branch: a.mainBranch, sonar: a.pipelineUrl }
               "
             />
-            <h3 class="repo-title">Front</h3>
+            <h3 class="sub-title">Front</h3>
             <ng-container
               *ngTemplateOutlet="
                 repo;

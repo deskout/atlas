@@ -363,8 +363,8 @@ dd:hover .copy,
   text-decoration: underline;
 }
 
-/* CI/CD: Back y Front como subtítulos (entre el h2 de la tarjeta y los h3 en versalitas) */
-.card h3.repo-title {
+/* Subtítulos dentro de una tarjeta (Back y Front de CI/CD, bloques de Entornos): entre el h2 y los h3 en versalitas */
+.card h3.sub-title {
   margin: 16px 0 8px;
   font-size: 14px;
   text-transform: none;
@@ -372,7 +372,7 @@ dd:hover .copy,
   color: var(--color-text);
 }
 
-.card h3.repo-title:first-of-type {
+.card > h3.sub-title:first-of-type {
   margin-top: 4px;
 }
 

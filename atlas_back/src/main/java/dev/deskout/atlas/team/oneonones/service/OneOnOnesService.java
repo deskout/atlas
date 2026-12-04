@@ -75,6 +75,11 @@ public class OneOnOnesService {
     private void normalize(OneOnOne o) {
         o.setTopics(trim(o.getTopics()));
         o.setAgreements(trim(o.getAgreements()));
+        o.setQuality(trim(o.getQuality()));
+        o.setEfficiency(trim(o.getEfficiency()));
+        o.setDeadlines(trim(o.getDeadlines()));
+        o.setImprovements(trim(o.getImprovements()));
+        o.setStrengths(trim(o.getStrengths()));
         o.setPrivateNotes(trim(o.getPrivateNotes()));
     }
 

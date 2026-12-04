@@ -5,7 +5,7 @@ import { DialogService } from '../../../@core/services/dialog.service';
 import { ToastService } from '../../../@core/services/toast.service';
 import { fmtDate } from '../../../@core/utils/format';
 import { errorMessage } from '../../../@core/utils/http-error';
-import { MOODS, OneOnOne, PersonOneOnOnes } from '../../model/one-on-one';
+import { ASSESSMENT, MOODS, OneOnOne, PersonOneOnOnes } from '../../model/one-on-one';
 import { OneOnOnesService } from '../../service/one-on-ones.service';
 import { OneOnOneFormComponent } from '../one-on-one-form/one-on-one-form.component';
 
@@ -26,6 +26,7 @@ export class OneOnOnesPageComponent implements OnInit {
   selectedItem = signal<number | null>(null);
   editing = signal<OneOnOne | null | undefined>(undefined);
 
+  assessmentFields = ASSESSMENT;
   moods = MOODS;
   fmtDate = fmtDate;
 

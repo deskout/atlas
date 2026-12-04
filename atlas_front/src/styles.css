@@ -996,6 +996,56 @@ select.input option {
   max-width: 680px;
 }
 
+.dialog-xwide {
+  max-width: 1000px;
+}
+
+/* Formulario a dos columnas; en pantallas estrechas, una debajo de otra */
+.form-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 759px) {
+  .form-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Valoración del 1:1: bloque con varios campos cortos */
+.assessment {
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.assessment legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--color-text-muted);
+}
+
+.assessment .field {
+  gap: 4px;
+}
+
+.assessment textarea.input {
+  min-height: 62px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
 /* Tarjetas de cifras (KPIs) */
 .kpis {
   display: grid;

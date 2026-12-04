@@ -6,7 +6,7 @@ import { fmtDate } from '../../../@core/utils/format';
 import { errorMessage } from '../../../@core/utils/http-error';
 import { Person } from '../../../people/model/person';
 import { PeopleService } from '../../../people/service/people.service';
-import { MOODS, OneOnOne } from '../../model/one-on-one';
+import { ASSESSMENT, AssessmentKey, MOODS, OneOnOne } from '../../model/one-on-one';
 import { OneOnOnesService } from '../../service/one-on-ones.service';
 
 /** Diálogo de un 1:1. Enseña los acuerdos del anterior para repasarlos. */
@@ -23,6 +23,7 @@ export class OneOnOneFormComponent implements OnInit {
   saved = output<OneOnOne>();
   closed = output<void>();
 
+  assessmentFields = ASSESSMENT;
   moods = Object.entries(MOODS).map(([k, v]) => ({ value: Number(k), ...v }));
   people = signal<Person[]>([]);
 
@@ -31,6 +32,7 @@ export class OneOnOneFormComponent implements OnInit {
   mood = signal<number | null>(null);
   topics = signal('');
   agreements = signal('');
+  assessment = signal<Record<AssessmentKey, string>>(emptyAssessment());
   privateNotes = signal('');
   previous = signal<OneOnOne | null | undefined>(undefined);
 
@@ -53,11 +55,22 @@ export class OneOnOneFormComponent implements OnInit {
       this.mood.set(o.mood);
       this.topics.set(o.topics);
       this.agreements.set(o.agreements);
+      this.assessment.set({
+        quality: o.quality ?? '',
+        efficiency: o.efficiency ?? '',
+        deadlines: o.deadlines ?? '',
+        improvements: o.improvements ?? '',
+        strengths: o.strengths ?? '',
+      });
       this.privateNotes.set(o.privateNotes);
     } else {
       this.person.set(this.personId());
     }
     this.loadPrevious();
+  }
+
+  setAssessment(key: AssessmentKey, value: string): void {
+    this.assessment.update((a) => ({ ...a, [key]: value }));
   }
 
   loadPrevious(): void {
@@ -80,6 +93,7 @@ export class OneOnOneFormComponent implements OnInit {
       mood: this.mood(),
       topics: this.topics(),
       agreements: this.agreements(),
+      ...this.assessment(),
       privateNotes: this.privateNotes(),
     };
     const existing = this.item();
@@ -93,4 +107,8 @@ export class OneOnOneFormComponent implements OnInit {
       },
     });
   }
+}
+
+function emptyAssessment(): Record<AssessmentKey, string> {
+  return { quality: '', efficiency: '', deadlines: '', improvements: '', strengths: '' };
 }

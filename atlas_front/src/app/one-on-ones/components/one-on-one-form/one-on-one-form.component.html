@@ -1,5 +1,5 @@
 <div class="dialog-overlay" (click)="closed.emit()">
-  <form class="dialog-box dialog-wide form" role="dialog" aria-modal="true"
+  <form class="dialog-box dialog-xwide form" role="dialog" aria-modal="true"
     (click)="$event.stopPropagation()" (ngSubmit)="submit()">
     <div class="form-head">
       <h2 class="dialog-title">{{ item() ? 'Editar 1:1' : 'Nuevo 1:1' }}</h2>
@@ -49,22 +49,39 @@
       </div>
     }
 
-    <div class="field">
-      <label for="o-topics">Temas</label>
-      <textarea id="o-topics" class="input" name="topics" rows="4"
-        placeholder="Proyectos, bloqueos, carrera, feedback…"
-        [ngModel]="topics()" (ngModelChange)="topics.set($event)"></textarea>
-    </div>
-    <div class="field">
-      <label for="o-agreements">Acuerdos</label>
-      <textarea id="o-agreements" class="input" name="agreements" rows="3"
-        placeholder="Próximos pasos, uno por línea"
-        [ngModel]="agreements()" (ngModelChange)="agreements.set($event)"></textarea>
-    </div>
-    <div class="field">
-      <label for="o-private">Notas privadas <span class="optional">(solo para ti)</span></label>
-      <textarea id="o-private" class="input" name="privateNotes" rows="2"
-        [ngModel]="privateNotes()" (ngModelChange)="privateNotes.set($event)"></textarea>
+    <div class="form-cols">
+      <div class="form-col">
+        <div class="field">
+          <label for="o-topics">Temas</label>
+          <textarea id="o-topics" class="input" name="topics" rows="6"
+            placeholder="Proyectos, bloqueos, carrera, feedback…"
+            [ngModel]="topics()" (ngModelChange)="topics.set($event)"></textarea>
+        </div>
+        <div class="field">
+          <label for="o-agreements">Acuerdos</label>
+          <textarea id="o-agreements" class="input" name="agreements" rows="5"
+            placeholder="Próximos pasos, uno por línea"
+            [ngModel]="agreements()" (ngModelChange)="agreements.set($event)"></textarea>
+        </div>
+        <div class="field">
+          <label for="o-private">Notas privadas <span class="optional">(solo para ti)</span></label>
+          <textarea id="o-private" class="input" name="privateNotes" rows="3"
+            [ngModel]="privateNotes()" (ngModelChange)="privateNotes.set($event)"></textarea>
+        </div>
+      </div>
+
+      <div class="form-col">
+        <fieldset class="field assessment">
+          <legend>Valoración <span class="optional">(un par de frases)</span></legend>
+          @for (f of assessmentFields; track f.key) {
+            <div class="field">
+              <label [for]="'o-' + f.key">{{ f.label }}</label>
+              <textarea class="input" rows="2" [id]="'o-' + f.key" [name]="f.key"
+                [ngModel]="assessment()[f.key]" (ngModelChange)="setAssessment(f.key, $event)"></textarea>
+            </div>
+          }
+        </fieldset>
+      </div>
     </div>
 
     @if (error()) {

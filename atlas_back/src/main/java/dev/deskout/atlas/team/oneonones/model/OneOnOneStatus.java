@@ -19,7 +19,7 @@ public class OneOnOneStatus {
     private final boolean pending;
 
     public static OneOnOneStatus of(LocalDate last, Integer frequencyDays, LocalDate today) {
-        int freq = frequencyDays == null ? 14 : frequencyDays;
+        int freq = frequencyDays == null ? 30 : frequencyDays;
         if (freq == 0) {
             // Sin seguimiento de 1:1: nunca toca ni está pendiente
             return new OneOnOneStatus(last, null, 0, "Sin 1:1", false);

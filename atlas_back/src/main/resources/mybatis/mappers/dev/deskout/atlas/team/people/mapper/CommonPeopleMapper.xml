@@ -50,7 +50,7 @@
     <sql id="selectPerson">
         SELECT p.person_id, p.group_id, g.name AS group_name, true AS common, p.name, p.file_number,
                p.email, p.role, p.seniority, p.region, p.city, p.active, p.notes, p.created_at, p.updated_at,
-               40 AS weekly_hours, 22 AS vacation_days, 14 AS one_on_one_days
+               40 AS weekly_hours, 22 AS vacation_days, 30 AS one_on_one_days
         FROM common.people p
         JOIN common.person_groups g ON g.group_id = p.group_id
     </sql>

@@ -8,6 +8,11 @@ export interface OneOnOne {
   mood: number | null;
   topics: string;
   agreements: string;
+  quality: string;
+  efficiency: string;
+  deadlines: string;
+  improvements: string;
+  strengths: string;
   privateNotes: string;
   personName?: string;
 }
@@ -18,6 +23,17 @@ export interface PersonOneOnOnes {
   frequencyDays: number;
   status: OneOnOneStatus;
 }
+
+/** Apartados de la valoración del 1:1, en el orden en que se enseñan */
+export const ASSESSMENT = [
+  { key: 'quality', label: 'Calidad' },
+  { key: 'efficiency', label: 'Eficiencia' },
+  { key: 'deadlines', label: 'Plazos' },
+  { key: 'improvements', label: 'Mejoras' },
+  { key: 'strengths', label: 'Fortalezas' },
+] as const;
+
+export type AssessmentKey = (typeof ASSESSMENT)[number]['key'];
 
 export const MOODS: Record<number, { emoji: string; label: string }> = {
   1: { emoji: '😟', label: 'Mal' },

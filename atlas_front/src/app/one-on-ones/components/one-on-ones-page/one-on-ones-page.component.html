@@ -72,6 +72,12 @@
             <h3>Acuerdos</h3>
             <p class="pre">{{ o.agreements }}</p>
           }
+          @for (f of assessmentFields; track f.key) {
+            @if (o[f.key]) {
+              <h3>{{ f.label }}</h3>
+              <p class="pre">{{ o[f.key] }}</p>
+            }
+          }
           @if (o.privateNotes) {
             <h3>Notas privadas</h3>
             <p class="pre muted">{{ o.privateNotes }}</p>

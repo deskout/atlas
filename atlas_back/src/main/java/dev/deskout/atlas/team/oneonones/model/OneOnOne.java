@@ -29,6 +29,12 @@ public class OneOnOne extends Core<Long> {
 
     private String topics;
     private String agreements;
+    /** Valoración: un par de frases por apartado */
+    private String quality;
+    private String efficiency;
+    private String deadlines;
+    private String improvements;
+    private String strengths;
     /** Solo para el manager */
     private String privateNotes;
 

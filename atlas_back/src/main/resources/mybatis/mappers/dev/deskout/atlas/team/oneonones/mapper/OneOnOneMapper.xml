@@ -8,7 +8,8 @@
 
     <sql id="selectOneOnOne">
         SELECT o.one_on_one_id, o.person_id, p.name AS person_name, o.day, o.mood, o.topics,
-               o.agreements, o.private_notes, o.created_at, o.updated_at
+               o.agreements, o.quality, o.efficiency, o.deadlines, o.improvements, o.strengths,
+               o.private_notes, o.created_at, o.updated_at
         FROM team.one_on_ones o
         JOIN team.people p ON p.person_id = o.person_id
     </sql>
@@ -33,8 +34,10 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="one_on_one_id">
-        INSERT INTO team.one_on_ones (person_id, day, mood, topics, agreements, private_notes)
-        VALUES (#{personId}, #{day}, #{mood}, #{topics}, #{agreements}, #{privateNotes})
+        INSERT INTO team.one_on_ones (person_id, day, mood, topics, agreements, quality, efficiency, deadlines,
+                                     improvements, strengths, private_notes)
+        VALUES (#{personId}, #{day}, #{mood}, #{topics}, #{agreements}, #{quality}, #{efficiency}, #{deadlines},
+                #{improvements}, #{strengths}, #{privateNotes})
     </insert>
 
     <update id="update">
@@ -44,6 +47,11 @@
             mood = #{mood},
             topics = #{topics},
             agreements = #{agreements},
+            quality = #{quality},
+            efficiency = #{efficiency},
+            deadlines = #{deadlines},
+            improvements = #{improvements},
+            strengths = #{strengths},
             private_notes = #{privateNotes},
             updated_at = now()
         WHERE one_on_one_id = #{id}

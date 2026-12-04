@@ -64,7 +64,7 @@ export class PersonFormComponent implements OnInit {
   vacationDays = signal(22);
   region = signal('');
   city = signal('');
-  oneOnOneDays = signal(14);
+  oneOnOneDays = signal(30);
   active = signal(true);
   superior = signal(false);
   notes = signal('');

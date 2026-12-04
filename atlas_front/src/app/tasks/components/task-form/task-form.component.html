@@ -32,8 +32,17 @@
 
     <div class="field">
       <label for="t-title">Título</label>
-      <input #titleInput id="t-title" class="input" name="title" maxlength="200" required autocomplete="off"
-        [ngModel]="title()" (ngModelChange)="title.set($event)" />
+      <div class="title-row">
+        <input #titleInput id="t-title" class="input" name="title" maxlength="180" required autocomplete="off"
+          [ngModel]="title()" (ngModelChange)="title.set($event)" />
+        <select id="t-app" class="input title-app" name="app" aria-label="Aplicación"
+          [ngModel]="appCode()" (ngModelChange)="appCode.set($event)">
+          <option [ngValue]="null">— Sin aplicación —</option>
+          @for (a of selectableApps(); track a.id) {
+            <option [ngValue]="a.code">{{ a.code }} · {{ a.name }}</option>
+          }
+        </select>
+      </div>
     </div>
 
     <div class="field field-desc">

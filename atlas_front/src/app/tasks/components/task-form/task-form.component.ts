@@ -10,6 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Application } from '../../../applications/model/application';
+import { ApplicationsService } from '../../../applications/service/applications.service';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { errorMessage } from '../../../@core/utils/http-error';
 import { Person } from '../../../people/model/person';
@@ -27,6 +29,9 @@ import {
 import { TasksService } from '../../service/tasks.service';
 import { TaskChecklistComponent } from '../task-checklist/task-checklist.component';
 import { TaskNotesComponent } from '../task-notes/task-notes.component';
+
+/** Separador entre el código de la aplicación y el texto del título */
+const TITLE_SEP = ' - ';
 
 @Component({
   selector: 'app-task-form',
@@ -68,6 +73,10 @@ import { TaskNotesComponent } from '../task-notes/task-notes.component';
     }
 
     .form-row-2 { grid-template-columns: 1fr 1fr; }
+
+    .title-row { display: flex; gap: 8px; }
+    .title-row > input { flex: 1; min-width: 0; }
+    .title-app { flex: 0 0 auto; width: 220px; }
 
     .has-extras .field-desc { flex: 1; min-height: 0; }
     .has-extras .field-desc textarea { flex: 1; min-height: 80px; resize: none; }
@@ -116,10 +125,14 @@ export class TaskFormComponent implements OnInit, AfterViewInit {
   priorities = Object.entries(PRIORITY_LABELS).map(([k, v]) => [Number(k), v] as const);
   projects = signal<Project[]>([]);
   people = signal<Person[]>([]);
+  applications = signal<Application[]>([]);
   taskKey = taskKey;
 
   project = signal<number | null>(null);
+  /** Texto del título, sin el código de la aplicación */
   title = signal('');
+  /** Código de la aplicación que prefija el título */
+  appCode = signal<string | null>(null);
   description = signal('');
   taskStatus = signal<TaskStatus>('BACKLOG');
   priority = signal(2);
@@ -137,9 +150,14 @@ export class TaskFormComponent implements OnInit, AfterViewInit {
     private service: TasksService,
     projectsService: ProjectsService,
     peopleService: PeopleService,
+    applicationsService: ApplicationsService,
   ) {
     projectsService.getAll().subscribe((p) => this.projects.set(p));
     peopleService.getAll().subscribe((p) => this.people.set(p));
+    applicationsService.getAll().subscribe((a) => {
+      this.applications.set(a);
+      this.splitTitle();
+    });
   }
 
   ngOnInit(): void {
@@ -147,6 +165,7 @@ export class TaskFormComponent implements OnInit, AfterViewInit {
     if (t) {
       this.project.set(t.projectId);
       this.title.set(t.title);
+      this.splitTitle();
       this.description.set(t.description);
       this.taskStatus.set(t.status);
       this.priority.set(t.priority);
@@ -172,6 +191,33 @@ export class TaskFormComponent implements OnInit, AfterViewInit {
     return this.projects().filter((p) => p.status !== 'CLOSED' || p.id === this.project());
   }
 
+  /** Solo las aplicaciones activas (y la ya elegida, aunque haya dejado de estarlo) */
+  selectableApps(): Application[] {
+    return this.applications().filter((a) => a.status === 'ACTIVE' || a.code === this.appCode());
+  }
+
+  /** Si el título de la tarea empieza por «CÓDIGO - », separa la aplicación del texto */
+  private splitTitle(): void {
+    const t = this.task();
+    if (!t || this.appCode()) {
+      return;
+    }
+    const app = [...this.applications()]
+      .sort((a, b) => b.code.length - a.code.length)
+      .find((a) => a.code && t.title.startsWith(`${a.code}${TITLE_SEP}`));
+    if (app && this.title() === t.title) {
+      this.appCode.set(app.code);
+      this.title.set(t.title.slice(app.code.length + TITLE_SEP.length));
+    }
+  }
+
+  /** Título completo: código de la aplicación + texto */
+  private fullTitle(): string {
+    const text = this.title().trim();
+    const code = this.appCode();
+    return code ? `${code}${TITLE_SEP}${text}` : text;
+  }
+
   submit(): void {
     const pid = this.project();
     if (!pid || !this.title().trim() || this.submitting()) {
@@ -180,7 +226,7 @@ export class TaskFormComponent implements OnInit, AfterViewInit {
     const est = this.estimate();
     const data: Task = {
       projectId: pid,
-      title: this.title().trim(),
+      title: this.fullTitle(),
       description: this.description(),
       status: this.taskStatus(),
       priority: Number(this.priority()),

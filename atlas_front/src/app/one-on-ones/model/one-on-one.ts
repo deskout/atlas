@@ -5,6 +5,8 @@ export interface OneOnOne {
   personId: number;
   /** yyyy-MM-dd */
   day: string;
+  /** Evaluación sin reunión: no cuenta como 1:1 y el ánimo pasa a ser la valoración */
+  evaluation: boolean;
   mood: number | null;
   topics: string;
   agreements: string;

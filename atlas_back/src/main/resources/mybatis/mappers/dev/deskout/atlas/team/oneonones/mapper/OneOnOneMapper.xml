@@ -7,7 +7,7 @@
     </resultMap>
 
     <sql id="selectOneOnOne">
-        SELECT o.one_on_one_id, o.person_id, p.name AS person_name, o.day, o.mood, o.topics,
+        SELECT o.one_on_one_id, o.person_id, p.name AS person_name, o.day, o.evaluation, o.mood, o.topics,
                o.agreements, o.quality, o.efficiency, o.deadlines, o.improvements, o.strengths,
                o.private_notes, o.created_at, o.updated_at
         FROM team.one_on_ones o
@@ -22,7 +22,7 @@
 
     <select id="findPrevious" resultMap="oneOnOneResultMap">
         <include refid="selectOneOnOne" />
-        WHERE o.person_id = #{personId} AND o.day &lt;= #{before}
+        WHERE o.person_id = #{personId} AND o.day &lt;= #{before} AND NOT o.evaluation
         <if test="excludeId != null">AND o.one_on_one_id &lt;&gt; #{excludeId}</if>
         ORDER BY o.day DESC, o.one_on_one_id DESC
         LIMIT 1
@@ -34,9 +34,9 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="one_on_one_id">
-        INSERT INTO team.one_on_ones (person_id, day, mood, topics, agreements, quality, efficiency, deadlines,
+        INSERT INTO team.one_on_ones (person_id, day, evaluation, mood, topics, agreements, quality, efficiency, deadlines,
                                      improvements, strengths, private_notes)
-        VALUES (#{personId}, #{day}, #{mood}, #{topics}, #{agreements}, #{quality}, #{efficiency}, #{deadlines},
+        VALUES (#{personId}, #{day}, #{evaluation}, #{mood}, #{topics}, #{agreements}, #{quality}, #{efficiency}, #{deadlines},
                 #{improvements}, #{strengths}, #{privateNotes})
     </insert>
 
@@ -44,6 +44,7 @@
         UPDATE team.one_on_ones SET
             person_id = #{personId},
             day = #{day},
+            evaluation = #{evaluation},
             mood = #{mood},
             topics = #{topics},
             agreements = #{agreements},

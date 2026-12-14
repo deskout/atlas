@@ -14,6 +14,7 @@ import { OneOnOnesService } from '../../service/one-on-ones.service';
   selector: 'app-one-on-one-form',
   imports: [FormsModule, IconComponent],
   templateUrl: './one-on-one-form.component.html',
+  styles: '.mood-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
 })
@@ -29,6 +30,7 @@ export class OneOnOneFormComponent implements OnInit {
 
   person = signal<number | null>(null);
   day = signal(todayIso());
+  evaluation = signal(false);
   mood = signal<number | null>(null);
   topics = signal('');
   agreements = signal('');
@@ -52,6 +54,7 @@ export class OneOnOneFormComponent implements OnInit {
     if (o) {
       this.person.set(o.personId);
       this.day.set(o.day);
+      this.evaluation.set(o.evaluation);
       this.mood.set(o.mood);
       this.topics.set(o.topics);
       this.agreements.set(o.agreements);
@@ -90,6 +93,7 @@ export class OneOnOneFormComponent implements OnInit {
     const data: OneOnOne = {
       personId: pid,
       day: this.day(),
+      evaluation: this.evaluation(),
       mood: this.mood(),
       topics: this.topics(),
       agreements: this.agreements(),

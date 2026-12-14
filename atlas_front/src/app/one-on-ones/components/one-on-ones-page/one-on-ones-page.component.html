@@ -36,6 +36,9 @@
         @for (o of history(); track o.id) {
           <button type="button" class="entry" [class.active]="current()?.id === o.id" (click)="selectedItem.set(o.id!)">
             <span class="entry-date">{{ fmtDate(o.day) }}</span>
+            @if (o.evaluation) {
+              <span class="badge">Evaluación</span>
+            }
             @if (o.mood) {
               <span [title]="moods[o.mood].label">{{ moods[o.mood].emoji }}</span>
             }
@@ -53,7 +56,7 @@
       @if (current(); as o) {
         <article class="card detail">
           <header>
-            <h2>1:1 con {{ o.personName }} · {{ fmtDate(o.day) }}</h2>
+            <h2>{{ o.evaluation ? 'Evaluación de' : '1:1 con' }} {{ o.personName }} · {{ fmtDate(o.day) }}</h2>
             <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="editing.set(o)">
               <app-icon name="pencil" [size]="15" />
             </button>
@@ -62,7 +65,7 @@
             </button>
           </header>
           @if (o.mood) {
-            <p>Ánimo: {{ moods[o.mood].emoji }} {{ moods[o.mood].label }}</p>
+            <p>{{ o.evaluation ? 'Valoración' : 'Ánimo' }}: {{ moods[o.mood].emoji }} {{ moods[o.mood].label }}</p>
           }
           @if (o.topics) {
             <h3>Temas</h3>

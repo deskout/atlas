@@ -14,7 +14,7 @@
                  WHERE t.assignee_id = p.person_id AND t.status = 'DOING') AS doing_count,
                (SELECT count(*) FROM work.tasks t
                  WHERE t.assignee_id = p.person_id AND t.status &lt;&gt; 'DONE') AS open_count,
-               (SELECT max(o.day) FROM team.one_on_ones o WHERE o.person_id = p.person_id) AS last_one_on_one
+               (SELECT max(o.day) FROM team.one_on_ones o WHERE o.person_id = p.person_id AND NOT o.evaluation) AS last_one_on_one
         FROM team.people p
         LEFT JOIN team.person_groups g ON g.group_id = p.group_id
     </sql>

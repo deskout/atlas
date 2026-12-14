@@ -22,7 +22,10 @@ public class OneOnOne extends Core<Long> {
     @NotNull(message = "La fecha es obligatoria.")
     private LocalDate day;
 
-    /** 1 (mal) a 5 (muy bien); opcional */
+    /** Evaluación sin reunión: no cuenta como 1:1 y el ánimo pasa a ser la valoración */
+    private boolean evaluation;
+
+    /** 1 (mal) a 5 (muy bien); opcional. En una evaluación, la valoración */
     @Min(value = 1, message = "El ánimo va de 1 a 5.")
     @Max(value = 5, message = "El ánimo va de 1 a 5.")
     private Integer mood;

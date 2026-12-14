@@ -79,7 +79,7 @@ export class PersonPanelComponent {
             .filter((l) => l.personId === id)
             .map((l) => ({ name: names.get(l.skillId) ?? '', level: l.level }))
             .sort((a, b) => b.level - a.level),
-          lastOneOnOne: oneOnOnes[0] ?? null,
+          lastOneOnOne: oneOnOnes.find((o) => !o.evaluation) ?? null,
         });
       });
     });

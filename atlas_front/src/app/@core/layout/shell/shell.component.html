@@ -65,6 +65,22 @@
   </nav>
 
   <div class="footer">
+    <button
+      class="nav-link"
+      type="button"
+      style="--section-color: var(--section-recordatorios)"
+      [class.active]="reminders.panelOpen()"
+      [attr.title]="collapsed() ? bellTitle() : null"
+      (click)="toggleReminders()"
+    >
+      <span class="nav-icon bell">
+        <app-icon name="bell" [size]="18" />
+        @if (reminders.due().length) {
+          <span class="bell-count">{{ reminders.due().length }}</span>
+        }
+      </span>
+      <span class="nav-label">Recordatorios</span>
+    </button>
     @if (canUpdate) {
       <button
         class="nav-link"
@@ -109,11 +125,25 @@
       </a>
     }
   </nav>
+  <button class="top-link bell" type="button" style="--section-color: var(--section-recordatorios)"
+    [class.active]="reminders.panelOpen()" [title]="bellTitle()" (click)="toggleReminders()">
+    <app-icon name="bell" [size]="18" />
+    @if (reminders.due().length) {
+      <span class="bell-count">{{ reminders.due().length }}</span>
+    }
+  </button>
 </header>
 
 <main class="content">
   <router-outlet />
 </main>
+
+@if (reminders.panelOpen()) {
+  <app-reminders-panel />
+}
+@if (reminders.editing(); as r) {
+  <app-reminder-form [item]="r" />
+}
 
 <app-confirm-dialog />
 <app-toasts />

@@ -20,6 +20,10 @@ export class TasksService {
     return this.http.get<Task[]>(this.url, { params });
   }
 
+  getById(id: number): Observable<Task> {
+    return this.http.get<Task>(`${this.url}/${id}`);
+  }
+
   create(task: Task): Observable<Task> {
     return this.http.post<Task>(this.url, task);
   }

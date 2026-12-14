@@ -3,6 +3,11 @@
     (click)="$event.stopPropagation()" (ngSubmit)="submit()">
     <div class="form-head">
       <h2 class="dialog-title">{{ task() ? taskKey(task()!) : 'Nueva tarea' }}</h2>
+      @if (task(); as t) {
+        <button class="btn btn-ghost btn-sm remind" type="button" title="Crear un recordatorio de esta tarea" (click)="remind(t)">
+          <app-icon name="bell" [size]="15" /> Recordar
+        </button>
+      }
       <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="closed.emit()">
         <app-icon name="x" [size]="18" />
       </button>

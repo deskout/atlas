@@ -311,3 +311,38 @@ button.nav-link {
     padding: 20px 16px 40px;
   }
 }
+
+/* ---------- Campana de recordatorios ---------- */
+.bell {
+  position: relative;
+}
+
+.bell-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--section-recordatorios);
+  color: #1a1400;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  animation: bell-pop 0.4s var(--ease-spring) both;
+}
+
+@keyframes bell-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+button.top-link {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  margin-left: auto;
+}

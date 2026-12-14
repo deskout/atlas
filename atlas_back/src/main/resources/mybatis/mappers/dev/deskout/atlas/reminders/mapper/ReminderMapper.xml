@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.deskout.atlas.reminders.mapper.ReminderMapper">
+
+    <resultMap id="reminderResultMap" type="dev.deskout.atlas.reminders.model.Reminder" autoMapping="true">
+        <id property="id" column="reminder_id" />
+    </resultMap>
+
+    <sql id="selectReminder">
+        SELECT r.reminder_id, r.text, r.remind_at, r.repeat_mode, r.task_id, r.person_id, r.one_on_one_id,
+               r.done, r.notified_at, r.created_at, o.person_id AS one_on_one_person_id,
+               CASE
+                   WHEN t.task_id IS NOT NULL THEN pr.code || '-' || t.task_id || ' · ' || t.title
+                   WHEN o.one_on_one_id IS NOT NULL THEN
+                       CASE WHEN o.evaluation THEN 'Evaluación de ' ELSE '1:1 con ' END
+                       || op.name || ' · ' || to_char(o.day, 'DD/MM/YYYY')
+                   WHEN p.person_id IS NOT NULL THEN p.name
+               END AS link_label
+        FROM work.reminders r
+        LEFT JOIN work.tasks t ON t.task_id = r.task_id
+        LEFT JOIN work.projects pr ON pr.project_id = t.project_id
+        LEFT JOIN team.people p ON p.person_id = r.person_id
+        LEFT JOIN team.one_on_ones o ON o.one_on_one_id = r.one_on_one_id
+        LEFT JOIN team.people op ON op.person_id = o.person_id
+    </sql>
+
+    <select id="findAll" resultMap="reminderResultMap">
+        <include refid="selectReminder" />
+        <if test="!includeDone">WHERE NOT r.done</if>
+        ORDER BY r.done, r.remind_at, r.reminder_id
+    </select>
+
+    <select id="findById" resultMap="reminderResultMap">
+        <include refid="selectReminder" />
+        WHERE r.reminder_id = #{id}
+    </select>
+
+    <select id="markDue" resultType="long" flushCache="true">
+        UPDATE work.reminders SET notified_at = now()
+        WHERE NOT done AND notified_at IS NULL AND remind_at &lt;= #{now}
+        RETURNING reminder_id
+    </select>
+
+    <select id="findByIds" resultMap="reminderResultMap">
+        <include refid="selectReminder" />
+        WHERE r.reminder_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY r.remind_at, r.reminder_id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="reminder_id">
+        INSERT INTO work.reminders (text, remind_at, repeat_mode, task_id, person_id, one_on_one_id)
+        VALUES (#{text}, #{remindAt}, #{repeatMode}, #{taskId}, #{personId}, #{oneOnOneId})
+    </insert>
+
+    <update id="update">
+        UPDATE work.reminders SET
+            text = #{text},
+            -- Si cambia la hora, se vuelve a avisar
+            notified_at = CASE WHEN remind_at = #{remindAt} THEN notified_at END,
+            remind_at = #{remindAt},
+            repeat_mode = #{repeatMode},
+            task_id = #{taskId},
+            person_id = #{personId},
+            one_on_one_id = #{oneOnOneId},
+            done = #{done},
+            updated_at = now()
+        WHERE reminder_id = #{id}
+    </update>
+
+    <update id="reschedule">
+        UPDATE work.reminders SET remind_at = #{remindAt}, notified_at = NULL, done = false, updated_at = now()
+        WHERE reminder_id = #{id}
+    </update>
+
+    <update id="markDone">
+        UPDATE work.reminders SET done = true, updated_at = now() WHERE reminder_id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM work.reminders WHERE reminder_id = #{id}
+    </delete>
+</mapper>

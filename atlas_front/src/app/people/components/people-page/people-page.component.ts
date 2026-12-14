@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, input, signal, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -79,6 +79,9 @@ function compareValues(a: string | number, b: string | number): number {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PeoplePageComponent implements OnInit {
+  /** ?persona=ID (desde un recordatorio) abre su panel */
+  persona = input<string>();
+
   people = signal<Person[]>([]);
   loaded = signal(false);
   groups = signal<PersonGroup[]>([]);
@@ -160,7 +163,23 @@ export class PeoplePageComponent implements OnInit {
     private toasts: ToastService,
     private route: ActivatedRoute,
     private router: Router,
-  ) {}
+  ) {
+    effect(() => {
+      const id = Number(this.persona());
+      if (id) {
+        untracked(() => this.openFromUrl(id));
+      }
+    });
+  }
+
+  /** Abre el panel y quita ?persona de la URL, para que el mismo enlace vuelva a abrirlo */
+  private openFromUrl(id: number): void {
+    this.router.navigate([], { queryParams: { persona: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.peopleService.getById(id).subscribe({
+      next: (p) => this.selected.set(p),
+      error: (err) => this.toasts.error(errorMessage(err, 'La persona ya no existe.')),
+    });
+  }
 
   ngOnInit(): void {
     const grupo = this.route.snapshot.queryParamMap.get('grupo');

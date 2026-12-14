@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, input, signal, untracked } from '@angular/core';
+import { RemindersService } from '../../../reminders/service/reminders.service';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../@core/components/page-header/page-header.component';
 import { DialogService } from '../../../@core/services/dialog.service';
@@ -19,6 +20,8 @@ import { OneOnOneFormComponent } from '../one-on-one-form/one-on-one-form.compon
 export class OneOnOnesPageComponent implements OnInit {
   /** ?persona=ID para abrir directamente a alguien */
   persona = input<string>();
+  /** ?uno=ID (desde un recordatorio, junto con ?persona) abre esa entrada */
+  uno = input<string>();
 
   people = signal<PersonOneOnOnes[]>([]);
   selectedPerson = signal<number | null>(null);
@@ -41,11 +44,37 @@ export class OneOnOnesPageComponent implements OnInit {
     private service: OneOnOnesService,
     private dialogs: DialogService,
     private toasts: ToastService,
-  ) {}
+    private reminders: RemindersService,
+  ) {
+    // Con la página ya abierta, un enlace nuevo (recordatorio, ficha de persona) cambia de persona
+    effect(() => {
+      const persona = Number(this.persona());
+      const uno = Number(this.uno());
+      untracked(() => {
+        if (!persona || !this.people().length) {
+          return;
+        }
+        if (uno) {
+          this.selectedItem.set(uno);
+        }
+        this.selectPerson(persona);
+      });
+    });
+  }
 
   ngOnInit(): void {
     const fromUrl = Number(this.persona());
+    const uno = Number(this.uno());
+    if (uno) {
+      this.selectedItem.set(uno);
+    }
     this.loadPeople(fromUrl || null);
+  }
+
+  /** Recordatorio enlazado a esta entrada */
+  remind(o: OneOnOne): void {
+    const kind = o.evaluation ? 'Evaluación de' : '1:1 con';
+    this.reminders.openNew({ oneOnOneId: o.id, linkLabel: `${kind} ${o.personName} · ${fmtDate(o.day)}` });
   }
 
   loadPeople(select: number | null = this.selectedPerson()): void {

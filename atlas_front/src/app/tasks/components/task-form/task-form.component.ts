@@ -27,6 +27,7 @@ import {
   taskKey,
 } from '../../model/task';
 import { TasksService } from '../../service/tasks.service';
+import { RemindersService } from '../../../reminders/service/reminders.service';
 import { TaskChecklistComponent } from '../task-checklist/task-checklist.component';
 import { TaskNotesComponent } from '../task-notes/task-notes.component';
 
@@ -61,6 +62,7 @@ const TITLE_SEP = ' - ';
     }
 
     .form-head { grid-area: head; }
+    .form-head .remind { margin-left: auto; }
     .dialog-actions { grid-area: actions; align-items: center; }
     .dialog-actions .form-error { flex: 1; }
 
@@ -151,6 +153,7 @@ export class TaskFormComponent implements OnInit, AfterViewInit {
     projectsService: ProjectsService,
     peopleService: PeopleService,
     applicationsService: ApplicationsService,
+    private reminders: RemindersService,
   ) {
     projectsService.getAll().subscribe((p) => this.projects.set(p));
     peopleService.getAll().subscribe((p) => this.people.set(p));
@@ -216,6 +219,11 @@ export class TaskFormComponent implements OnInit, AfterViewInit {
     const text = this.title().trim();
     const code = this.appCode();
     return code ? `${code}${TITLE_SEP}${text}` : text;
+  }
+
+  /** Recordatorio enlazado a esta tarea */
+  remind(t: Task): void {
+    this.reminders.openNew({ taskId: t.id, linkLabel: `${taskKey(t)} · ${t.title}` });
   }
 
   submit(): void {

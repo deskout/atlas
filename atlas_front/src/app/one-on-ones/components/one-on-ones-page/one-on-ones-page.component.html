@@ -57,6 +57,9 @@
         <article class="card detail">
           <header>
             <h2>{{ o.evaluation ? 'Evaluación de' : '1:1 con' }} {{ o.personName }} · {{ fmtDate(o.day) }}</h2>
+            <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Crear un recordatorio" (click)="remind(o)">
+              <app-icon name="bell" [size]="15" />
+            </button>
             <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="editing.set(o)">
               <app-icon name="pencil" [size]="15" />
             </button>

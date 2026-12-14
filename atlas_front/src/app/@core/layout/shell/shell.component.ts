@@ -1,10 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { IconComponent } from '../../components/icon/icon.component';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
 import { ToastsComponent } from '../../components/toasts/toasts.component';
 import { WorkspaceSwitcherComponent } from '../../../workspaces/components/workspace-switcher/workspace-switcher.component';
 import { WorkspacesService } from '../../../workspaces/service/workspaces.service';
+import { ReminderFormComponent } from '../../../reminders/components/reminder-form/reminder-form.component';
+import { RemindersPanelComponent } from '../../../reminders/components/reminders-panel/reminders-panel.component';
+import { RemindersService } from '../../../reminders/service/reminders.service';
 import { BRAIN_SECTIONS, Section, TEAM_SECTIONS, WORK_SECTIONS } from '../../navigation/sections';
 
 const COLLAPSED_KEY = 'atlas.sidebar.collapsed';
@@ -32,6 +35,8 @@ function atlasApp(): AtlasAppBridge | undefined {
     ConfirmDialogComponent,
     ToastsComponent,
     WorkspaceSwitcherComponent,
+    RemindersPanelComponent,
+    ReminderFormComponent,
   ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css',
@@ -50,13 +55,24 @@ export class ShellComponent implements OnInit {
   /** Solo dentro de Atlas.app: es la app la que busca, pregunta y se actualiza */
   canUpdate = !!atlasApp();
 
+  bellTitle = computed(() => {
+    const n = this.reminders.due().length;
+    return n ? `Recordatorios (${n} pendiente${n === 1 ? '' : 's'})` : 'Recordatorios';
+  });
+
   constructor(
     private router: Router,
     private workspaces: WorkspacesService,
+    public reminders: RemindersService,
   ) {}
 
   ngOnInit(): void {
     this.workspaces.refresh();
+    this.reminders.start();
+  }
+
+  toggleReminders(): void {
+    this.reminders.panelOpen.update((open) => !open);
   }
 
   toggleCollapsed(): void {

@@ -1,0 +1,83 @@
+<div class="panel-backdrop" (click)="close()"></div>
+<aside class="side-panel" role="dialog" aria-modal="true" aria-label="Recordatorios">
+  <header class="head">
+    <span class="head-icon"><app-icon name="bell" [size]="20" /></span>
+    <h2 class="grow">Recordatorios</h2>
+    <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Cerrar" (click)="close()">
+      <app-icon name="x" [size]="18" />
+    </button>
+  </header>
+
+  <form class="quick" (ngSubmit)="addQuick()">
+    <input class="input" name="quick" placeholder="Recuérdame… (dentro de 1 h)" autocomplete="off"
+      [ngModel]="quickText()" (ngModelChange)="quickText.set($event)" />
+    <button class="btn btn-primary btn-icon" type="submit" title="Dentro de 1 h" [disabled]="!quickText().trim()">
+      <app-icon name="plus" [size]="18" [strokeWidth]="2.5" />
+    </button>
+    <button class="btn btn-icon" type="button" title="Elegir hora y repetición" (click)="addWithOptions()">
+      <app-icon name="clock" [size]="18" />
+    </button>
+  </form>
+
+  <div class="body">
+    @if (due().length) {
+      <h3 class="group">Ahora</h3>
+      @for (r of due(); track r.id) {
+        <ng-container *ngTemplateOutlet="item; context: { $implicit: r, due: true }" />
+      }
+    }
+
+    @if (upcoming().length) {
+      <h3 class="group">Próximos</h3>
+      @for (r of upcoming(); track r.id) {
+        <ng-container *ngTemplateOutlet="item; context: { $implicit: r, due: false }" />
+      }
+    }
+
+    @if (!due().length && !upcoming().length) {
+      <div class="empty-state">
+        <span class="empty-icon"><app-icon name="bell" [size]="24" /></span>
+        <h3>Nada pendiente</h3>
+        <p>Apunta algo arriba o pulsa «Recordar» en una tarea, una persona o un 1:1.</p>
+      </div>
+    }
+  </div>
+</aside>
+
+<ng-template #item let-r let-due="due">
+  <article class="reminder" [class.due]="due">
+    <button class="check" type="button" title="Hecho" (click)="done(r)">
+      <app-icon name="check" [size]="14" [strokeWidth]="3" />
+    </button>
+    <div class="grow">
+      <p class="text">{{ r.text }}</p>
+      <p class="meta">
+        <span [class.overdue]="due">{{ whenLabel(r.remindAt) }}</span>
+        @if (r.repeatMode !== 'NONE') {
+          <span class="repeat"><app-icon name="repeat" [size]="12" /> {{ repeatLabels[r.repeatMode] }}</span>
+        }
+      </p>
+      @if (r.linkLabel && hasLink(r)) {
+        <button class="link" type="button" (click)="service.open(r)">
+          <app-icon name="link" [size]="12" /> {{ r.linkLabel }}
+        </button>
+      }
+      @if (due) {
+        <div class="snooze">
+          <span class="faint">Posponer:</span>
+          @for (s of snoozeOptions; track s.label) {
+            <button class="btn btn-sm" type="button" (click)="snooze(r, s.at())">{{ s.label }}</button>
+          }
+        </div>
+      }
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Editar" (click)="edit(r)">
+        <app-icon name="pencil" [size]="14" />
+      </button>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Borrar" (click)="remove(r)">
+        <app-icon name="trash" [size]="14" />
+      </button>
+    </div>
+  </article>
+</ng-template>

@@ -4,13 +4,18 @@
 // ejecuta mac/abrir.sh --ventana (arranca Docker y Atlas si hace falta) y carga la URL que devuelve.
 // El botón "Actualizar" de la web hace la misma comprobación en cualquier momento (mensaje "actualizar" al
 // manejador window.webkit.messageHandlers.atlas). Pulsar el icono del Dock con la app abierta solo trae al frente la ventana que ya hay.
+// Recordatorios: cada 30 s pregunta al back cuáles tocan (POST /api/reminders/notify) y los enseña como
+// notificaciones de macOS, también con la ventana cerrada (⌘W solo la oculta). Pulsar una trae la ventana y
+// le pasa a la web el id (evento atlas-recordatorio). La web sabe que avisa la app por window.atlasNotifica.
 // Lo compila mac/crear_app.sh; la ruta de abrir.sh va en el Info.plist (clave AtlasAbrir).
 import Cocoa
+import UserNotifications
 import WebKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
-  WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler
+  WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler,
+  UNUserNotificationCenterDelegate
 {
   private var window: NSWindow!
   private var webView: WKWebView!
@@ -19,6 +24,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
   private var titleObservation: NSKeyValueObservation?
   private let zoomKey = "zoom"
   private var checking = false
+  private var reminderTimer: Timer?
+  /** Sin App Nap: si no, macOS retrasa el temporizador de los recordatorios con la ventana oculta */
+  private var reminderActivity: NSObjectProtocol?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     buildMenu()
@@ -93,6 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
       }
       self.baseURL = url
       self.webView.load(URLRequest(url: url))
+      self.startReminders()
     }
   }
 
@@ -113,6 +122,89 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
       try process.run()
     } catch {
       fail("No he podido ejecutar \(script): \(error.localizedDescription)")
+    }
+  }
+
+  // MARK: - Recordatorios
+
+  private struct DueReminder: Decodable {
+    let id: Int
+    let text: String
+    let linkLabel: String?
+  }
+
+  private func startReminders() {
+    guard reminderTimer == nil else { return }
+    let center = UNUserNotificationCenter.current()
+    center.delegate = self
+    center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    reminderActivity = ProcessInfo.processInfo.beginActivity(
+      options: .userInitiatedAllowingIdleSystemSleep, reason: "Avisar de los recordatorios")
+    checkReminders()
+    reminderTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { _ in
+      Task { @MainActor in self.checkReminders() }
+    }
+  }
+
+  /** Pide al back los que tocan (los marca como avisados) y enseña una notificación por cada uno */
+  private func checkReminders() {
+    guard let baseURL, var parts = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { return }
+    let format = DateFormatter()
+    format.locale = Locale(identifier: "en_US_POSIX")
+    format.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+    parts.path = "/api/reminders/notify"
+    parts.query = nil
+    parts.queryItems = [URLQueryItem(name: "now", value: format.string(from: Date()))]
+    guard let url = parts.url else { return }
+    var request = URLRequest(url: url, timeoutInterval: 15)
+    request.httpMethod = "POST"
+    URLSession.shared.dataTask(with: request) { data, response, _ in
+      // Atlas parado o reiniciándose: se vuelve a intentar en la siguiente vuelta
+      guard (response as? HTTPURLResponse)?.statusCode == 200, let data,
+        let due = try? JSONDecoder().decode([DueReminder].self, from: data), !due.isEmpty
+      else { return }
+      Task { @MainActor in self.show(due) }
+    }.resume()
+  }
+
+  private func show(_ due: [DueReminder]) {
+    for r in due {
+      let content = UNMutableNotificationContent()
+      content.title = "Recordatorio"
+      content.body = r.text
+      if let link = r.linkLabel, !link.isEmpty { content.subtitle = link }
+      content.sound = .default
+      content.userInfo = ["id": r.id]
+      UNUserNotificationCenter.current().add(
+        UNNotificationRequest(identifier: "recordatorio-\(r.id)-\(Date().timeIntervalSince1970)", content: content, trigger: nil))
+    }
+    // La campana de la web se pone al día
+    webView.evaluateJavaScript("window.dispatchEvent(new Event('atlas-recordatorios'))", completionHandler: nil)
+  }
+
+  // Con Atlas delante también se enseña el aviso
+  nonisolated func userNotificationCenter(
+    _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    completionHandler([.banner, .list, .sound])
+  }
+
+  // Pulsar el aviso: la ventana al frente y la web abre lo que enlaza el recordatorio
+  nonisolated func userNotificationCenter(
+    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    let id = response.notification.request.content.userInfo["id"] as? Int
+    Task { @MainActor in
+      if self.window.isMiniaturized { self.window.deminiaturize(nil) }
+      self.window.makeKeyAndOrderFront(nil)
+      NSApp.activate(ignoringOtherApps: true)
+      if let id {
+        _ = try? await self.webView.evaluateJavaScript(
+          "window.dispatchEvent(new CustomEvent('atlas-recordatorio', { detail: \(id) }))")
+      }
+      completionHandler()
     }
   }
 
@@ -198,6 +290,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
   private func buildWindow() {
     let config = WKWebViewConfiguration()
     config.userContentController.add(self, name: "atlas")
+    // Los avisos de los recordatorios los da la app: la web no tiene que hacerlo
+    config.userContentController.addUserScript(
+      WKUserScript(source: "window.atlasNotifica = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
     webView = WKWebView(frame: .zero, configuration: config)
     webView.navigationDelegate = self
     webView.uiDelegate = self

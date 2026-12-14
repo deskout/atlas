@@ -9,6 +9,7 @@ import { AbsencesService } from '../../../absences/service/absences.service';
 import { LEVEL_LABELS } from '../../../knowledge/model/knowledge';
 import { KnowledgeService } from '../../../knowledge/service/knowledge.service';
 import { MOODS, OneOnOne } from '../../../one-on-ones/model/one-on-one';
+import { RemindersService } from '../../../reminders/service/reminders.service';
 import { OneOnOnesService } from '../../../one-on-ones/service/one-on-ones.service';
 import { PRIORITY_LABELS, TASK_STATUS_LABELS, Task, taskKey } from '../../../tasks/model/task';
 import { TasksService } from '../../../tasks/service/tasks.service';
@@ -55,6 +56,7 @@ export class PersonPanelComponent {
     absencesService: AbsencesService,
     knowledgeService: KnowledgeService,
     oneOnOnesService: OneOnOnesService,
+    private reminders: RemindersService,
   ) {
     effect(() => {
       const person = this.person();
@@ -83,5 +85,10 @@ export class PersonPanelComponent {
         });
       });
     });
+  }
+
+  /** Recordatorio enlazado a esta persona */
+  remind(p: Person): void {
+    this.reminders.openNew({ personId: p.id, linkLabel: p.name });
   }
 }

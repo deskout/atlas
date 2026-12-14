@@ -7,6 +7,10 @@
       <h2>{{ p.name }}</h2>
       <p class="muted">{{ join([p.role, p.seniority], ' · ') }}</p>
     </div>
+    <button class="btn btn-ghost btn-sm btn-icon" type="button" title="Crear un recordatorio de esta persona"
+      (click)="remind(p)">
+      <app-icon name="bell" [size]="15" />
+    </button>
     <button class="btn btn-sm" type="button" (click)="edit.emit(p)">
       <app-icon name="pencil" [size]="14" /> Editar
     </button>

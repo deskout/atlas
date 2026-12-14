@@ -23,6 +23,10 @@ export class PeopleService {
     return this.http.get<Person[]>(this.url, { params });
   }
 
+  getById(id: number): Observable<Person> {
+    return this.http.get<Person>(`${this.url}/${id}`);
+  }
+
   create(person: Person): Observable<Person> {
     return this.http.post<Person>(this.url, person);
   }

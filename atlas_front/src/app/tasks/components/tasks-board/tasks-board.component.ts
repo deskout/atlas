@@ -1,5 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, OnInit, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, input, signal, untracked } from '@angular/core';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../@core/components/page-header/page-header.component';
@@ -42,6 +43,8 @@ import { TaskFormComponent } from '../task-form/task-form.component';
 export class TasksBoardComponent implements OnInit {
   /** ?proyecto=ID desde la pantalla de proyectos */
   proyecto = input<string>();
+  /** ?tarea=ID (desde un recordatorio) abre su ficha */
+  tarea = input<string>();
 
   tasks = signal<Task[]>([]);
   projects = signal<Project[]>([]);
@@ -77,9 +80,25 @@ export class TasksBoardComponent implements OnInit {
     private toasts: ToastService,
     projectsService: ProjectsService,
     peopleService: PeopleService,
+    private router: Router,
   ) {
     projectsService.getAll().subscribe((p) => this.projects.set(p));
     peopleService.getAll().subscribe((p) => this.people.set(p));
+    effect(() => {
+      const id = Number(this.tarea());
+      if (id) {
+        untracked(() => this.openFromUrl(id));
+      }
+    });
+  }
+
+  /** Abre la ficha y quita ?tarea de la URL, para que el mismo enlace vuelva a abrirla */
+  private openFromUrl(id: number): void {
+    this.router.navigate([], { queryParams: { tarea: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.service.getById(id).subscribe({
+      next: (task) => this.form.set({ task, status: task.status }),
+      error: (err) => this.toasts.error(errorMessage(err, 'La tarea ya no existe.')),
+    });
   }
 
   ngOnInit(): void {

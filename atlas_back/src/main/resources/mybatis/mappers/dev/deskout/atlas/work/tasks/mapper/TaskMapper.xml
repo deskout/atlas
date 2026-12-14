@@ -31,7 +31,7 @@
             </if>
             <if test="f.onlyOpen">AND t.status &lt;&gt; 'DONE'</if>
             <if test="f.hideOldDone">
-                AND NOT (t.status = 'DONE' AND t.completed_at &lt; now() - interval '14 days')
+                AND NOT (t.status = 'DONE' AND t.completed_at &lt; now() - interval '7 days')
             </if>
         </where>
         ORDER BY t.priority DESC, t.due_date NULLS LAST, t.task_id

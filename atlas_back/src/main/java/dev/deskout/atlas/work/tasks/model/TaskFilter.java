@@ -11,7 +11,7 @@ public class TaskFilter {
     private Long assigneeId;
     private boolean unassigned;
     private String q;
-    /** Esconde las hechas hace más de 14 días */
+    /** Esconde las hechas hace más de 7 días */
     private boolean hideOldDone = true;
     private boolean onlyOpen;
 }

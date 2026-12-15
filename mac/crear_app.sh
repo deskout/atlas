@@ -52,6 +52,13 @@ cat > "$APP/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
+# Firma local del paquete entero: la que pone el compilador no incluye el Info.plist (ni su identificador),
+# y sin eso macOS puede no dejar que la app enseñe notificaciones
+if [[ $NATIVE == 1 ]]; then
+  codesign --force --sign - "$APP" 2>>"$SWIFT_LOG" \
+    || echo "  ! No he podido firmar la app (log: $SWIFT_LOG): puede que no salgan las notificaciones"
+fi
+
 # Que el Finder, el Launchpad y Spotlight la vean ya con su icono
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP" 2>/dev/null || true
 touch "$APP"

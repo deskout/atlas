@@ -17,6 +17,77 @@
   white-space: nowrap;
 }
 
+.when {
+  display: flex;
+  gap: 8px;
+}
+
+/* Ajustados a lo que llevan dentro: el formato es siempre el mismo */
+.when .input {
+  width: auto;
+  flex: none;
+}
+
+/* El selector de hora es el nuestro (.clock): fuera el de Chrome */
+.when input[type='time']::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.clock {
+  position: fixed;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 296px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-lg);
+}
+
+.clock-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.clock-grid {
+  display: grid;
+  gap: 2px;
+}
+
+.clock-grid.hours {
+  grid-template-columns: repeat(8, 1fr);
+  margin-bottom: 10px;
+}
+
+.clock-grid.minutes {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.clock-grid button {
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.clock-grid button:hover {
+  background: var(--color-surface-hover);
+}
+
+.clock-grid button.active {
+  background: var(--color-accent-strong);
+  color: #fff;
+}
+
 .presets {
   display: flex;
   flex-wrap: wrap;

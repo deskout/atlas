@@ -27,9 +27,14 @@
     </div>
 
     <div class="field">
-      <label for="r-when">Cuándo</label>
-      <input id="r-when" class="input" type="datetime-local" name="when" required
-        [ngModel]="when()" (ngModelChange)="when.set($event)" />
+      <label for="r-day">Cuándo</label>
+      <div class="when">
+        <input id="r-day" class="input" type="date" name="day" required
+          [ngModel]="day()" (ngModelChange)="day.set($event)" />
+        <input #timeInput class="input" type="time" name="time" required aria-label="Hora"
+          [ngModel]="time()" (ngModelChange)="time.set($event)"
+          (click)="openClock(timeInput)" (blur)="clock.set(null)" />
+      </div>
       <div class="presets">
         @for (p of presets; track p.label) {
           <button type="button" class="btn btn-sm" (click)="setPreset(p.at())">{{ p.label }}</button>
@@ -55,4 +60,23 @@
       <button type="submit" class="btn btn-primary" [disabled]="!text().trim() || !when() || submitting()">Guardar</button>
     </div>
   </form>
+
+  <!-- Fuera del formulario para que su scroll no lo recorte. El mousedown no le quita el foco al campo de la hora -->
+  @if (clock(); as pos) {
+    <div class="clock" [style.left.px]="pos.left" [style.top.px]="pos.top"
+      (click)="$event.stopPropagation()" (mousedown)="$event.preventDefault()">
+      <span class="clock-label">Hora</span>
+      <div class="clock-grid hours">
+        @for (h of hours; track h) {
+          <button type="button" tabindex="-1" [class.active]="time().slice(0, 2) === h" (click)="pickHour(h)">{{ h }}</button>
+        }
+      </div>
+      <span class="clock-label">Minutos</span>
+      <div class="clock-grid minutes">
+        @for (m of minutes; track m) {
+          <button type="button" tabindex="-1" [class.active]="time().slice(3, 5) === m" (click)="pickMinute(m)">{{ m }}</button>
+        }
+      </div>
+    </div>
+  }
 </div>

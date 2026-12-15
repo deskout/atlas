@@ -1,9 +1,15 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../@core/components/icon/icon.component';
 import { errorMessage } from '../../../@core/utils/http-error';
 import { REPEAT_OPTIONS, Reminder, ReminderRepeat, at9, inMinutes, localIso } from '../../model/reminder';
 import { RemindersService } from '../../service/reminders.service';
+
+/** Tamaño del selector de hora (el ancho, como en el CSS), para que no se salga de la ventana */
+const CLOCK_WIDTH = 296;
+const CLOCK_HEIGHT = 240;
+
+const twoDigits = (n: number) => String(n).padStart(2, '0');
 
 /** Diálogo de crear o editar un recordatorio. Lo monta el shell con lo que haya en RemindersService.editing */
 @Component({
@@ -25,8 +31,15 @@ export class ReminderFormComponent implements OnInit {
   ];
 
   text = signal('');
-  /** yyyy-MM-ddTHH:mm, el formato de <input type="datetime-local"> */
-  when = signal('');
+  // Fecha y hora en campos separados: con un datetime-local, Atlas.app (WebKit) abre el calendario también al pulsar la hora
+  day = signal('');
+  time = signal('');
+  /** yyyy-MM-ddTHH:mm; vacío si falta la fecha o la hora */
+  when = computed(() => (this.day() && this.time() ? `${this.day()}T${this.time().slice(0, 5)}` : ''));
+  /** Selector de hora: dónde se pinta; null = cerrado. WebKit no trae ninguno para <input type="time"> */
+  clock = signal<{ left: number; top: number } | null>(null);
+  hours = Array.from({ length: 24 }, (_, i) => twoDigits(i));
+  minutes = Array.from({ length: 12 }, (_, i) => twoDigits(i * 5));
   repeat = signal<ReminderRepeat>('NONE');
   linkLabel = signal<string | null>(null);
 
@@ -41,7 +54,12 @@ export class ReminderFormComponent implements OnInit {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopImmediatePropagation();
-        this.close();
+        // Con el selector de hora abierto, Escape solo lo cierra a él
+        if (this.clock()) {
+          this.clock.set(null);
+        } else {
+          this.close();
+        }
       }
     };
     window.addEventListener('keydown', onKey, true);
@@ -51,13 +69,38 @@ export class ReminderFormComponent implements OnInit {
   ngOnInit(): void {
     const r = this.item();
     this.text.set(r.text);
-    this.when.set((r.remindAt || localIso(inMinutes(60))).slice(0, 16));
+    // Uno nuevo: hoy, a la hora actual en punto
+    this.setWhen(r.remindAt || `${localIso(new Date()).slice(0, 13)}:00`);
     this.repeat.set(r.repeatMode);
     this.linkLabel.set(r.linkLabel ?? null);
   }
 
   setPreset(at: Date): void {
-    this.when.set(localIso(at).slice(0, 16));
+    this.setWhen(localIso(at));
+  }
+
+  private setWhen(iso: string): void {
+    this.day.set(iso.slice(0, 10));
+    this.time.set(iso.slice(11, 16));
+  }
+
+  openClock(field: HTMLElement): void {
+    const box = field.getBoundingClientRect();
+    const below = box.bottom + 6;
+    this.clock.set({
+      left: Math.max(8, Math.min(box.left, window.innerWidth - CLOCK_WIDTH - 8)),
+      top: below + CLOCK_HEIGHT <= window.innerHeight ? below : Math.max(8, box.top - CLOCK_HEIGHT - 6),
+    });
+  }
+
+  pickHour(hour: string): void {
+    this.time.set(`${hour}:${this.time().slice(3, 5) || '00'}`);
+  }
+
+  /** Los minutos son lo último que se elige: se cierra */
+  pickMinute(minute: string): void {
+    this.time.set(`${this.time().slice(0, 2) || twoDigits(new Date().getHours())}:${minute}`);
+    this.clock.set(null);
   }
 
   removeLink(): void {
